@@ -65,6 +65,16 @@ import (
 	// normal virtual-IP Service. Only meaningful with type "ClusterIP".
 	clusterIP?: "None"
 
+	// externalTrafficPolicy chooses how external traffic reaches the pods.
+	// "Local" keeps the client source IP and skips the extra node hop;
+	// "Cluster" is the Kubernetes default. Omit to leave it to the API server.
+	// Valid only for type LoadBalancer or NodePort: the API server rejects it
+	// on a ClusterIP Service, so the schema refuses it there.
+	externalTrafficPolicy?: "Cluster" | "Local"
+	if type == "ClusterIP" {
+		externalTrafficPolicy?: _|_
+	}
+
 	// WHY: The #Expose wrapper defaults it to the
 	// component's `#names.dns.short`, the instance-scoped
 	// {instance}-{component} every default-named object already carries, so

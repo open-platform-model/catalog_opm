@@ -133,6 +133,7 @@ CUE module: `opmodel.dev/catalogs/opm@v4`
 | `#ServiceAccountSchema` | `resources/v1beta1/service_account.cue` |  |
 | `#WorkloadIdentitySchema` | `resources/v1beta1/service_account.cue` | Workload identity — used by #WorkloadIdentityTrait and as a #RoleSubjectSchema variant |
 | `#EmptyDirSchema` | `resources/v1beta1/volume.cue` |  |
+| `#ExternalClaimVolumeSourceSchema` | `resources/v1beta1/volume.cue` | Reference to an existing PersistentVolumeClaim this module does not own, mounted by its exact name (never instance-prefixed) |
 | `#ExternalObjectVolumeSourceSchema` | `resources/v1beta1/volume.cue` | Reference to a cluster object this module does not own, mounted by its exact name (never instance-prefixed) |
 | `#FileMode` | `resources/v1beta1/volume.cue` |  |
 | `#HostPathSchema` | `resources/v1beta1/volume.cue` | Mounts a file or directory from the host node |

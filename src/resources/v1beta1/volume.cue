@@ -95,6 +95,14 @@ import (
 	optional?:    bool
 }
 
+// Reference to an existing PersistentVolumeClaim this module does not own,
+// mounted by its exact name (never instance-prefixed). No PVC is
+// rendered for it. readOnly sets the pod-level claim readOnly flag.
+#ExternalClaimVolumeSourceSchema: {
+	name!:     string
+	readOnly?: bool
+}
+
 /////////////////////////////////////////////////////////////////
 //// Projected Volume Sources
 /////////////////////////////////////////////////////////////////
@@ -154,6 +162,9 @@ import (
 	configMapRef?: #ExternalObjectVolumeSourceSchema
 	secretRef?:    #ExternalObjectVolumeSourceSchema
 
+	// Existing PVC, mounted by exact claim name; renders no PVC.
+	persistentClaimRef?: #ExternalClaimVolumeSourceSchema
+
 	projected?: #ProjectedVolumeSourceSchema
 
 	matchN(1, [
@@ -165,6 +176,7 @@ import (
 		{nfs!: _},
 		{configMapRef!: _},
 		{secretRef!: _},
+		{persistentClaimRef!: _},
 		{projected!: _},
 	])
 

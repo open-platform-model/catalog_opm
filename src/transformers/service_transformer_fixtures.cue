@@ -197,6 +197,101 @@ _testServiceUDPTransformer: (#ServiceTransformer.#transform & {
 	#context: #runtimeName: "opm-test"
 }).output
 
+// externalTrafficPolicy: set renders on LoadBalancer and NodePort, unset is
+// absent. ClusterIP plus the field is refused by the schema (must-fail record
+// below). One component shape, three expose variants. Presence is pinned with
+// one-element list guards: a golden cannot catch a dropped key.
+_testServiceETPInstance: {
+	metadata: {
+		name:      "edge"
+		namespace: "apps"
+		fqn:       "opmodel.dev/modules/edge@0.1.0"
+		uuid:      "00000000-0000-0000-0000-000000000000"
+	}
+	#moduleMetadata: version: "0.1.0"
+}
+
+_testServiceETPBase: {
+	res.#Container
+	tr.#Expose
+
+	#instance: {name: "edge", namespace: "apps", uuid: "00000000-0000-0000-0000-000000000000"}
+
+	metadata: {
+		name: "router"
+		labels: "core.opmodel.dev/workload-type": "stateless"
+	}
+
+	spec: container: {
+		name: "router"
+		image: {
+			repository: "itzg/mc-router"
+			tag:        "1.0"
+			digest:     ""
+		}
+		ports: mc: {
+			name:       "mc"
+			targetPort: 25565
+		}
+	}
+}
+
+_testServiceETPLocalComponent: _testServiceETPBase & {
+	spec: expose: {
+		type:                  "LoadBalancer"
+		externalTrafficPolicy: "Local"
+		ports: mc: targetPort: 25565
+	}
+}
+
+_testServiceETPUnsetComponent: _testServiceETPBase & {
+	spec: expose: {
+		type: "LoadBalancer"
+		ports: mc: targetPort: 25565
+	}
+}
+
+_testServiceETPNodePortComponent: _testServiceETPBase & {
+	spec: expose: {
+		type:                  "NodePort"
+		externalTrafficPolicy: "Local"
+		ports: mc: targetPort: 25565
+	}
+}
+
+_testServiceETPLocalTransformer: (#ServiceTransformer.#transform & {
+	#component:      _testServiceETPLocalComponent
+	#moduleInstance: _testServiceETPInstance
+	#context: #runtimeName: "opm-test"
+}).output
+
+_testServiceETPUnsetTransformer: (#ServiceTransformer.#transform & {
+	#component:      _testServiceETPUnsetComponent
+	#moduleInstance: _testServiceETPInstance
+	#context: #runtimeName: "opm-test"
+}).output
+
+_testServiceETPNodePortTransformer: (#ServiceTransformer.#transform & {
+	#component:      _testServiceETPNodePortComponent
+	#moduleInstance: _testServiceETPInstance
+	#context: #runtimeName: "opm-test"
+}).output
+
+_testServiceETPLocalTransformer: spec: type:    "LoadBalancer"
+_testServiceETPNodePortTransformer: spec: type: "NodePort"
+
+// Presence: the guard yields one element only when the key rendered.
+_testServiceETPLocalPresent: [if _testServiceETPLocalTransformer.spec.externalTrafficPolicy != _|_ {_testServiceETPLocalTransformer.spec.externalTrafficPolicy}] & ["Local"]
+_testServiceETPNodePortPresent: [if _testServiceETPNodePortTransformer.spec.externalTrafficPolicy != _|_ {_testServiceETPNodePortTransformer.spec.externalTrafficPolicy}] & ["Local"]
+
+// Absence is asserted with the empty-comprehension guard, never by omission.
+_testServiceETPUnsetAbsent: [if _testServiceETPUnsetTransformer.spec.externalTrafficPolicy != _|_ {true}] & []
+
+// Must-fail record (not in the package: a refusal would fail vet). Measured on
+// cue v0.17.1 with the fixtures above:
+//   spec: expose: {type: "ClusterIP", externalTrafficPolicy: "Local"}
+//   -> refused by #ExposeSchema (field not allowed on a ClusterIP Service).
+
 // Resolution guards — deliberately NOT written as a golden.
 //
 // A golden only unifies, and unification is blind to a wrong default arm:

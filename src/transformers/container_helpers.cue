@@ -244,7 +244,7 @@ import (
 //   (#ToK8sVolumes & {"in": _component.spec.volumes, #instancePrefix: "my-instance"}).out
 
 // #ToK8sVolumes converts OPM volumes map to Kubernetes volumes list.
-// Handles all volume source types: emptyDir, persistentClaim, configMap, secret.
+// Handles all volume source types: emptyDir, persistentClaim, persistentClaimRef, configMap, secret.
 #ToK8sVolumes: {
 	X="in": [string]: res.#VolumeSchema
 	_prefix=#instancePrefix?: string
@@ -263,6 +263,14 @@ import (
 		}
 		if vol.persistentClaim != _|_ {
 			persistentVolumeClaim: claimName: "\(_prefix)-\(vName)"
+		}
+		if vol.persistentClaimRef != _|_ {
+			persistentVolumeClaim: {
+				claimName: vol.persistentClaimRef.name
+				if vol.persistentClaimRef.readOnly != _|_ {
+					readOnly: vol.persistentClaimRef.readOnly
+				}
+			}
 		}
 		if vol.configMap != _|_ {
 			// Compute the same K8s name the configmap-transformer will generate:

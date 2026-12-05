@@ -399,3 +399,62 @@ _testSeccompLocalhostProfileRefused: [
 		localhostProfile: "x"
 	} & res.#SeccompProfileSchema) != _|_ {"accepted"},
 ] & []
+
+// persistentClaimRef mounts an existing PVC by its exact claim name, never
+// instance-prefixed, and carries readOnly only when set. The own-claim entry
+// beside it keeps the prefixed name, proving the two arms stay distinct.
+_testToK8sVolumesPersistentClaimRef: {
+	in: {
+		"server-data": {
+			name: "server-data"
+			persistentClaimRef: {
+				name:     "mc-hub-data"
+				readOnly: true
+			}
+		}
+		"server-rw": {
+			name: "server-rw"
+			persistentClaimRef: name: "mc-smp-data"
+		}
+		own: {
+			name: "own"
+			persistentClaim: {
+				size:         "1Gi"
+				accessMode:   "ReadWriteOnce"
+				storageClass: "fast"
+			}
+		}
+	}
+
+	out: (#ToK8sVolumes & {
+		"in":            in
+		#instancePrefix: "ops-sidecar"
+	}).out
+
+	out: [
+		{
+			name: "server-data"
+			persistentVolumeClaim: {
+				claimName: "mc-hub-data"
+				readOnly:  true
+			}
+		},
+		{
+			name: "server-rw"
+			persistentVolumeClaim: claimName: "mc-smp-data"
+		},
+		{
+			name: "own"
+			persistentVolumeClaim: claimName: "ops-sidecar-own"
+		},
+	]
+
+	// Presence and absence of readOnly. Guarded on a render the golden above
+	// never unifies with: the golden would otherwise repair a dropped key.
+	_raw: (#ToK8sVolumes & {
+		"in":            in
+		#instancePrefix: "ops-sidecar"
+	}).out
+	_roPresent: [if _raw[0].persistentVolumeClaim.readOnly != _|_ {_raw[0].persistentVolumeClaim.readOnly}] & [true]
+	_rwAbsent: [if _raw[1].persistentVolumeClaim.readOnly != _|_ {true}] & []
+}
