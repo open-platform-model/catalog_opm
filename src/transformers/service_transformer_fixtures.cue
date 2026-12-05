@@ -198,8 +198,9 @@ _testServiceUDPTransformer: (#ServiceTransformer.#transform & {
 }).output
 
 // externalTrafficPolicy: set renders on LoadBalancer and NodePort, unset is
-// absent. ClusterIP plus the field is refused by the schema (must-fail record
-// below). One component shape, three expose variants. Presence is pinned with
+// absent, ClusterIP plus the field is accepted and dropped (the schema stays
+// additive; the API server rejects the field on ClusterIP). One component
+// shape, four expose variants. Presence is pinned with
 // one-element list guards: a golden cannot catch a dropped key.
 _testServiceETPInstance: {
 	metadata: {
@@ -259,6 +260,14 @@ _testServiceETPNodePortComponent: _testServiceETPBase & {
 	}
 }
 
+_testServiceETPClusterIPComponent: _testServiceETPBase & {
+	spec: expose: {
+		type:                  "ClusterIP"
+		externalTrafficPolicy: "Local"
+		ports: mc: targetPort: 25565
+	}
+}
+
 _testServiceETPLocalTransformer: (#ServiceTransformer.#transform & {
 	#component:      _testServiceETPLocalComponent
 	#moduleInstance: _testServiceETPInstance
@@ -277,6 +286,12 @@ _testServiceETPNodePortTransformer: (#ServiceTransformer.#transform & {
 	#context: #runtimeName: "opm-test"
 }).output
 
+_testServiceETPClusterIPTransformer: (#ServiceTransformer.#transform & {
+	#component:      _testServiceETPClusterIPComponent
+	#moduleInstance: _testServiceETPInstance
+	#context: #runtimeName: "opm-test"
+}).output
+
 _testServiceETPLocalTransformer: spec: type:    "LoadBalancer"
 _testServiceETPNodePortTransformer: spec: type: "NodePort"
 
@@ -286,11 +301,7 @@ _testServiceETPNodePortPresent: [if _testServiceETPNodePortTransformer.spec.exte
 
 // Absence is asserted with the empty-comprehension guard, never by omission.
 _testServiceETPUnsetAbsent: [if _testServiceETPUnsetTransformer.spec.externalTrafficPolicy != _|_ {true}] & []
-
-// Must-fail record (not in the package: a refusal would fail vet). Measured on
-// cue v0.17.1 with the fixtures above:
-//   spec: expose: {type: "ClusterIP", externalTrafficPolicy: "Local"}
-//   -> refused by #ExposeSchema (field not allowed on a ClusterIP Service).
+_testServiceETPClusterIPAbsent: [if _testServiceETPClusterIPTransformer.spec.externalTrafficPolicy != _|_ {true}] & []
 
 // Resolution guards — deliberately NOT written as a golden.
 //
