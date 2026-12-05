@@ -1,5 +1,17 @@
 # Changelog
 
+## [4.8.0](https://github.com/open-platform-model/catalog_opm/compare/opm-v4.7.0...opm-v4.8.0) (2026-12-05)
+
+
+### Features
+
+* add externalTrafficPolicy on expose and a persistentClaimRef volume ([#183](https://github.com/open-platform-model/catalog_opm/issues/183)) ([faed820](https://github.com/open-platform-model/catalog_opm/commit/faed820aed06457e8daa27021b0a227aff57706c))
+
+
+### Bug Fixes
+
+* keep externalTrafficPolicy additive on the v1beta1 expose trait ([#185](https://github.com/open-platform-model/catalog_opm/issues/185)) ([73d4931](https://github.com/open-platform-model/catalog_opm/commit/73d4931e9f8de89f2e711970823b9c7bd392b518))
+
 ## [4.7.0](https://github.com/open-platform-model/catalog_opm/compare/opm-v4.6.0...opm-v4.7.0) (2026-10-21)
 
 
