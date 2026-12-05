@@ -11,21 +11,20 @@
 ```cue
 #ExposeSchema: {
 	externalTrafficPolicy?: "Cluster" | "Local"
-	if type == "ClusterIP" {externalTrafficPolicy?: _|_}
 }
 #ExternalClaimVolumeSourceSchema: {name!: string, readOnly?: bool}
 #VolumeSchema: {persistentClaimRef?: #ExternalClaimVolumeSourceSchema, ...}
 ```
 
-The Service transformer renders the field when set; `#ToK8sVolumes` maps `persistentClaimRef` to `persistentVolumeClaim: {claimName: name, readOnly?}`.
+The Service transformer renders the field when set and the type is not ClusterIP; `#ToK8sVolumes` maps `persistentClaimRef` to `persistentVolumeClaim: {claimName: name, readOnly?}`.
 
 ## Research & Decisions
 
 ### ClusterIP plus externalTrafficPolicy
 **Context**: the API server rejects the field on ClusterIP Services.
 **Explored**: silently ignoring it in the transformer versus a schema refusal.
-**Decision**: the schema refuses it for ClusterIP with `if type == "ClusterIP" {externalTrafficPolicy?: _|_}`.
-**Rationale**: adding a refusal later would be a breaking tightening. The guard tests a string field, so the closedness regression in `AGENTS.md` (struct- or list-valued guards in `spec`) does not apply. `clusterIP` is no precedent: the transformer renders it on every Service type.
+**Decision**: the transformer drops it on ClusterIP; the schema accepts it on every type.
+**Rationale**: the first release shipped the schema refusal (`if type == "ClusterIP" {externalTrafficPolicy?: _|_}`), and the catalog publish compat gate refused opm 4.8.0 for it: `#ExposeTrait v1beta1 ... spec.expose domain narrowed (value not an instance)`. A conditional refusal makes the v1beta1 contract narrower than 4.7.0, so it is not additive. Dropping the field in the transformer keeps the change purely additive; the fixture `_testServiceETPClusterIPAbsent` pins that the field never renders on ClusterIP.
 
 ### persistentClaimRef shape
 **Decision**: `{name!: string, readOnly?: bool}` as a new `#VolumeSchema` arm, added to the `matchN(1, ...)` list.

@@ -4,7 +4,7 @@ NorthByte ports its Minecraft modules to OPM v1 and needs two things the catalog
 
 ## What Changes
 
-- `#ExposeSchema` gains optional `externalTrafficPolicy?: "Cluster" | "Local"`. The Service transformer renders it only when set. `#ExposeSchema` refuses it for type ClusterIP, where the API server rejects it.
+- `#ExposeSchema` gains optional `externalTrafficPolicy?: "Cluster" | "Local"`. The Service transformer renders it only when set and only for NodePort and LoadBalancer; on ClusterIP, where the API server rejects it, the transformer drops it.
 - `#VolumeSchema` gains the source arm `persistentClaimRef?: {name!: string, readOnly?: bool}`, beside `configMapRef` and `secretRef`. It mounts an existing PVC by exact name. `#PVCTransformer` renders nothing for it.
 - Both are additive optional fields; no `apiVersion` moves.
 
@@ -20,7 +20,7 @@ NorthByte ports its Minecraft modules to OPM v1 and needs two things the catalog
 **After**
 
 ```cue
-#ExposeSchema: {..., externalTrafficPolicy?: "Cluster" | "Local", if type == "ClusterIP" {externalTrafficPolicy?: _|_}}
+#ExposeSchema: {..., externalTrafficPolicy?: "Cluster" | "Local"}
 #ExternalClaimVolumeSourceSchema: {name!: string, readOnly?: bool}
 #VolumeSchema: {..., persistentClaimRef?: #ExternalClaimVolumeSourceSchema, matchN(1, [..., {secretRef!: _}, {persistentClaimRef!: _}])}
 ```
