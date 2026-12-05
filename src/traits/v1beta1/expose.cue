@@ -65,13 +65,14 @@ import (
 	// normal virtual-IP Service. Only meaningful with type "ClusterIP".
 	clusterIP?: "None"
 
+	// WHY: the schema accepts it on ClusterIP too. A refusal there would narrow
+	// this published v1beta1 contract (the compat gate's rule); the API server
+	// rejects it on ClusterIP, so the Service transformer drops it instead.
+
 	// externalTrafficPolicy chooses how external traffic reaches the pods.
 	// "Local" keeps the client source IP and skips the extra node hop;
 	// "Cluster" is the Kubernetes default. Omit to leave it to the API server.
-	// Meaningful only for type LoadBalancer or NodePort. The API server rejects
-	// it on a ClusterIP Service, so the Service transformer drops it there. The
-	// schema does not refuse it: a refusal would narrow this published v1beta1
-	// contract (the compat gate's rule), so the field stays purely additive.
+	// Rendered only for type LoadBalancer or NodePort.
 	externalTrafficPolicy?: "Cluster" | "Local"
 
 	// WHY: The #Expose wrapper defaults it to the
