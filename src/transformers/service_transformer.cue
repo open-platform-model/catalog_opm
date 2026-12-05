@@ -117,6 +117,13 @@ import (
 					clusterIP: _expose.clusterIP
 				}
 
+				// externalTrafficPolicy only exists on externally reachable
+				// Services; the API server rejects it on a ClusterIP Service,
+				// so it is dropped there rather than rendered.
+				if _expose.externalTrafficPolicy != _|_ if _expose.type != "ClusterIP" {
+					externalTrafficPolicy: _expose.externalTrafficPolicy
+				}
+
 				selector: #context.componentLabels
 
 				ports: _ports

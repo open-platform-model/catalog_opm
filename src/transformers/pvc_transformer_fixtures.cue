@@ -47,3 +47,32 @@ _testVolumeLabel: {
 	pvc0: "\(P[0].metadata.name)|\(P[0].metadata.labels["volume.opmodel.dev/name"])" & "app-db-data|data"
 	pvc1: "\(P[1].metadata.name)|\(P[1].metadata.labels["volume.opmodel.dev/name"])" & "app-db-exports|exports"
 }
+
+// Test: a persistentClaimRef volume is not owned by the module, so no PVC is
+// rendered for it; only the sibling own-claim volume produces one.
+_testVolumeClaimRefComponent: {
+	res.#Volumes
+	metadata: name: "ops"
+	spec: volumes: {
+		"server-data": persistentClaimRef: name: "mc-hub-data"
+		scratch: persistentClaim: {
+			size:         "1Gi"
+			accessMode:   "ReadWriteOnce"
+			storageClass: "fast"
+		}
+	}
+}
+
+_testVolumeClaimRefOutput: (#PVCTransformer.#transform & {
+	#moduleInstance: metadata: {
+		name:      "app"
+		namespace: "prod"
+	}
+	#component: _testVolumeClaimRefComponent
+	#context: #runtimeName: "opm-cli"
+}).output
+
+_testVolumeClaimRef: {
+	count: len(_testVolumeClaimRefOutput) & 1
+	name:  "\(_testVolumeClaimRefOutput[0].metadata.name)" & "app-ops-scratch"
+}
