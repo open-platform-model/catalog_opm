@@ -40,7 +40,6 @@ Release-please keeps `versioning: prerelease` with `prerelease: false` on `main`
 - A verify run on an OpenSpec change also applies `openspec/verify.md`, because the generated verify skill does not name that file.
 - Cite an enhancement as the id beside a reason in words, `(enhancement 0010)`. Never a decision number. The workspace `references/enhancements.md` has the rule.
 - A request in words to build, apply or implement an OpenSpec change, or to work through its tasks, loads `idea-to-code:build` and never `openspec-apply-change`.
-- Rules file: `RULES.md`
 
 ## Layout
 
