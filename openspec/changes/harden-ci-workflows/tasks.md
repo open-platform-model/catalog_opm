@@ -1,11 +1,11 @@
 ## 1. The scanner, its config and its tests
 
-- [ ] 1.1 Add the variables `ZIZMOR_VERSION` and `ZIZMOR_SHA256` and the tasks `workflows:scan:install`, `workflows:scan` and `workflows:scan:test` to `Taskfile.yml`, as `design.md` gives them
-- [ ] 1.2 Add `.github/zizmor.yml` with its two exceptions, each with its reason as a comment
-- [ ] 1.3 Add `.tasks/workflows-scan-test.sh` and the fixture trees under `.tasks/workflows-scan/testdata/`: the seven scan cases, the two cases of the scanner version and the install, the matching install, the config held to its two exceptions, no ignore comment in a workflow, and the two scanner steps of the job `ci`
-- [ ] 1.4 Add the steps "Install the pinned workflow scanner" and "Workflow scanner tests" to the job `ci` of `.github/workflows/ci.yml`, after "Test the cascade task (offline)" and before "Login to GHCR (read deps)"
-- [ ] 1.5 Show the Done when line: with the pinned scanner on `PATH`, `task workflows:scan` on the repository reports exactly six findings, five `template-injection` and one `github-app`
-- [ ] 1.6 `task workflows:scan:test` and `task check` green (commit type `ci`)
+- [x] 1.1 Add the variables `ZIZMOR_VERSION` and `ZIZMOR_SHA256` and the tasks `workflows:scan:install`, `workflows:scan` and `workflows:scan:test` to `Taskfile.yml`, as `design.md` gives them
+- [x] 1.2 Add `.github/zizmor.yml` with its two exceptions, each with its reason as a comment
+- [x] 1.3 Add `.tasks/workflows-scan-test.sh` and the fixture trees under `.tasks/workflows-scan/testdata/`: the seven scan cases, the two cases of the scanner version and the install, the matching install, the config held to its two exceptions, no ignore comment in a workflow, and the two scanner steps of the job `ci`
+- [x] 1.4 Add the steps "Install the pinned workflow scanner" and "Workflow scanner tests" to the job `ci` of `.github/workflows/ci.yml`, after "Test the cascade task (offline)" and before "Login to GHCR (read deps)"
+- [x] 1.5 Show the Done when line: with the pinned scanner on `PATH`, `task workflows:scan` on the repository reports exactly six findings, five `template-injection` and one `github-app`
+- [x] 1.6 `task workflows:scan:test` and `task check` green (commit type `ci`)
 
 ## 2. No script text holds an expression
 

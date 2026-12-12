@@ -104,6 +104,16 @@ jobs:
           CASCADE_TEST_SET: offline
         run: task -x deps:cascade:test
 
+      # Offline and before the registry login: the scanner is a downloaded
+      # binary, and no credential is on the runner while it runs.
+      - name: Install the pinned workflow scanner
+        run: |
+          task workflows:scan:install DIR="$RUNNER_TEMP/zizmor"
+          echo "$RUNNER_TEMP/zizmor" >> "$GITHUB_PATH"
+
+      - name: Workflow scanner tests
+        run: task workflows:scan:test
+
       - name: Login to GHCR (read deps)
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
 

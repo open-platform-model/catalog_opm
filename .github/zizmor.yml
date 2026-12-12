@@ -1,0 +1,18 @@
+rules:
+  unpinned-uses:
+    config:
+      policies:
+        # docs-kit's publish.yml is pinned by docs-kit release tag, never a
+        # SHA (owner decision, 2026-12-11): the ref moves together with
+        # .opm-docs-version in one pull request, and task docs:pins:check
+        # holds every docs-kit ref to that tag. The org ruleset tags-immutable
+        # refuses a moved or re-created tag. Every other action keeps the
+        # default, a full commit SHA.
+        "open-platform-model/docs-kit/*": ref-pin
+  dangerous-triggers:
+    ignore:
+      # cascade-gates.yml runs on pull_request_target by the release cascade's
+      # wiring contract: it checks out no code and runs no code of the pull
+      # request, and task cascade:wiring:check holds its trigger, grants and
+      # jobs to one fixed shape.
+      - cascade-gates.yml
