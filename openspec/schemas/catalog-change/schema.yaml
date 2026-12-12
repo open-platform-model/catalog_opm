@@ -95,12 +95,12 @@ artifacts:
       - Group tasks by kind directory (`src/resources/`, `src/traits/`, …) then by member
         file, under ## numbered headings
       - Each task MUST be a checkbox: `- [ ] X.Y Task description`
-      - Every ## section ends green and closes with a commit task naming its Conventional
-        Commit; at most about five sections
+      - Every ## section ends green and closes with its code commit naming its Conventional
+        Commit
       - Order tasks by dependency (what must be done first?)
       - Include `task generate:index` whenever definitions are added, removed or renamed
       - Include a task that lands each durable decision from design.md in `docs/` or `references/`
-      - Each section's last task runs the gates (`task check`) and makes the commit; there is
+      - Each section's last task runs the gates (`task check`); the build makes the commit, so write no task for it; there is
         no trailing Verification section
       - Delete the Durable decisions section when design.md says "None."
 
@@ -110,7 +110,7 @@ artifacts:
 
       - [ ] 1.1 Add the `mountPropagation` field with its constraint
       - [ ] 1.2 Update the doc comment and run `task generate:index`
-      - [ ] 1.3 `task check` green, then commit `feat(resources): add mountPropagation to volume`
+      - [ ] 1.3 `task check` green
       ```
 
       Reference the proposal for what needs to be built and the design for how to build it.
@@ -123,5 +123,5 @@ apply:
   tracks: tasks.md
   instruction: |
     Read context files, work through pending tasks section by section, mark complete as you go.
-    Each section closes with its commit task; pause only at a section boundary or on a blocker,
+    Each section closes with its code commit; pause only at a section boundary or on a blocker,
     and report uncommitted work when you do.
