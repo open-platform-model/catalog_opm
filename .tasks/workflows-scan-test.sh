@@ -5,9 +5,10 @@ set -euo pipefail
 
 # workflows-scan-test.sh — test the workflow scan: the scan task on fixture trees, the scan task
 # against a scanner of another version, the install task against a stand-in for curl, the scanner
-# config, the workflow files (an ignore comment, an expression in a script) and the required job. One line of output for each failed case, exit 1
-# when a case fails. It needs the pinned scanner (zizmor), task and mikefarah yq v4 on PATH, and no
-# network.
+# config, the workflow files (an ignore comment, an expression in a script, the scope of the App
+# token) and the required job (its steps and its scan). One line of output for each failed case,
+# exit 1 when a case fails. It needs the pinned scanner (zizmor), task and mikefarah yq v4 on PATH,
+# and no network.
 
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$here/.." && pwd)"
@@ -153,6 +154,32 @@ for wf in .github/workflows/*.yml; do
     fail "no script text of a workflow holds an expression" "$wf: $hit"
   fi
 done
+
+# The App token step names its scope: an owner, a repository, and exactly the two permissions.
+n=$((n + 1))
+app='.jobs.release-please.steps[] | select(.id == "app-token") | .with'
+inputs="$(yq "$app | keys | .[]" .github/workflows/release.yml)"
+perms="$(grep '^permission-' <<<"$inputs" | sort | paste -sd, - || true)"
+if ! grep -qx 'owner' <<<"$inputs" || ! grep -qx 'repositories' <<<"$inputs"; then
+  fail "the App token step names its scope" "owner or repositories is missing"
+elif [ "$perms" != "permission-contents,permission-pull-requests" ]; then
+  fail "the App token step names its scope" "permission inputs are '$perms'"
+else
+  [ "$(yq "$app.permission-contents" .github/workflows/release.yml)" = write ] &&
+    [ "$(yq "$app.permission-pull-requests" .github/workflows/release.yml)" = write ] ||
+    fail "the App token step names its scope" "a permission is not write"
+fi
+
+# The required job scans the repository: after the tests step, before the registry login.
+n=$((n + 1))
+scan="$(idx "Scan the workflows")"
+if [ -z "$scan" ] || [ -z "$tests" ] || [ -z "$login" ]; then
+  fail "the required job scans the repository" "a step is missing (tests '$tests', scan '$scan', login '$login')"
+elif ! { [ "$tests" -lt "$scan" ] && [ "$scan" -lt "$login" ]; }; then
+  fail "the required job scans the repository" "steps out of order (tests $tests, scan $scan, login $login)"
+elif [ "$(yq ".jobs.ci.steps[$scan].run" "$ci")" != "task workflows:scan" ]; then
+  fail "the required job scans the repository" "the scan step runs '$(yq ".jobs.ci.steps[$scan].run" "$ci")'"
+fi
 
 if [ "$bad" = 0 ]; then
   echo "OK: the workflow scan passes its $n cases."

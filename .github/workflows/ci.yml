@@ -114,6 +114,9 @@ jobs:
       - name: Workflow scanner tests
         run: task workflows:scan:test
 
+      - name: Scan the workflows
+        run: task workflows:scan
+
       - name: Login to GHCR (read deps)
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
