@@ -62,7 +62,8 @@ docs-kit.cue             the docs bundles config, outside the module root
 .opm-cli-version         the pinned opm CLI tag
 openspec/                OpenSpec workspace: config.yaml (constitution), schemas/catalog-change/, changes/
 .agents/skills/          generated openspec skills, never edited: every update rewrites them; .claude/skills/ links here
-.tasks/                  Taskfile script fragments; .tasks/cascade/ holds the cascade task and wiring check
+.tasks/                  Taskfile script fragments; .tasks/cascade/ holds the cascade task and wiring check; .tasks/workflows-scan/ holds the fixture trees and .tasks/workflows-scan-test.sh the tests of the workflow scan
+.github/zizmor.yml       the workflow scanner config: every exception, with its reason
 ```
 
 `src/` is the module root, so the import path has no per-version subdirectory and internal imports resolve from `src/`. Repo-level material (README, Taskfile, workflows, changelog) sits at the repo root. A breaking revision bumps the module major and never adds a sibling package. Raw `cue` runs from `src/`; the Taskfile points every task there through `MODULE_DIR`.
