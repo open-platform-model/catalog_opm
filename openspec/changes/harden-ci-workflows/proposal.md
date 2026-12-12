@@ -32,7 +32,7 @@ No catalog member changes, and nothing is published differently.
   starts the required check on the release branch.
 - `.github/zizmor.yml` (new), `Taskfile.yml`, `.tasks/workflows-scan-test.sh` (new) with its
   fixture trees under `.tasks/workflows-scan/testdata/` (new).
-- `references/release-publishing.md` and `AGENTS.md`.
+- `references/release-publishing.md`, `AGENTS.md` and `CONTEXT.md`.
 
 ### Out of scope
 

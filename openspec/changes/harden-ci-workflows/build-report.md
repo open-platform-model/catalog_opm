@@ -153,7 +153,7 @@ Each is a suggestion of the verify report that cites no written rule. None was c
   the same class of race that slice S4 removed from another case. With one step of each name
   `yq` prints one line, so the risk is remote.
 - The test script runs one `yq` expression twice in the case of the scan step, and the five login
-  steps repeat one `env:` block, which workflow YAML does not let them share.
+  steps repeat one `env:` block.
 - The tasks 1.6, 2.5, 3.11 and 4.2 carry the words "commit type `ci`". Each is a run of the
   gates and no delivery task.
 - The second new line of the checklist in `references/release-publishing.md` (on script text and
@@ -241,3 +241,52 @@ Each cites no written rule. None was changed.
 Project rules: i2c.yaml repo.rules.commit, repo.rules.release, AGENTS.md ## Text rules
 
 Check command: `task check:commit`, exit 0 before the commit of the round
+
+## Text fixes after the last verify pass
+
+The third verify pass, after the second round above, reported one finding, on text. The owner's
+answer of 2026-12-12 covers it: when a verify pass after the extra round still holds only text
+findings, "The session fixes the text and sends the result for your review". The text is
+corrected in one commit, the checks of the repo run again, and no further verify pass runs. The
+result review treats the third pass, with the fixes listed here, as the verify of the change.
+
+### The finding and its fix
+
+- **A false clause in this report (docs check). Fixed.** A lead of the first fix round said that
+  the five login steps repeat one `env:` block "which workflow YAML does not let them share". A
+  workflow file can share such a block with a YAML anchor, so the clause was false for the three
+  login steps of `release.yml`. The clause is removed from that lead.
+
+### A suggestion of that pass, corrected in the same commit
+
+- The In scope list of `proposal.md` did not name `CONTEXT.md`, which the second round changed.
+  The list now names it.
+
+### Leads of that pass
+
+Each cites no written rule, or is a suggestion. None was changed.
+
+- `decisions.md` says that the change is cut into three slices. The build added a fourth, a fix
+  slice. The file is a print of the ledger and takes no hand edit, and the plan's decision was
+  three slices; the Slices section of this report names the fourth.
+- The three login steps of `release.yml` repeat one `env:` block that a YAML anchor could share.
+  The plan fixed the form of each login step.
+- The paragraph at the top of `references/release-publishing.md` that says what the file covers
+  does not name the workflow scanner, though the router now sends scanner work to that file.
+- In `decisions.md`, the entry on where the scan runs shows the same text before and after,
+  because only its reason changed.
+- The commit `71cd5ae` has the scope `references` and also changes a comment of the required job,
+  the header comment of the test script, `AGENTS.md` and `CONTEXT.md`. The owner's standing
+  answer keeps the scopes of the branch commits.
+- The commit titles `3ace550` and `5e704e7` write "App" with a capital letter. The commit rule
+  says lowercase and does not say whether a product noun counts.
+- List items of one sentence in the proposal end with a period. The style guide of the workspace
+  limits itself to docs that people write.
+
+### Checks after the fix
+
+`task check:commit` and `task check` each ran alone on the corrected tree and passed.
+
+Project rules: i2c.yaml repo.rules.commit, repo.rules.release, AGENTS.md ## Text rules
+
+Check command: `task check:commit`, exit 0 before the commit
