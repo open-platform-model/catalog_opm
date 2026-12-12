@@ -1,0 +1,24 @@
+{
+  "plan": {
+    "outcome": "reviewed",
+    "source": "autonomy",
+    "criteria": [],
+    "reason": "The run is at the autonomy run, so the plan was shown to the owner and no criterion was judged. The owner approved it in the Plannotator Inbox on 2026-12-12 with approve and build, and gave no line comment.",
+    "result": "approve",
+    "comments": [],
+    "datetime": "2026-12-12T16:08:15Z"
+  },
+  "result": {
+    "outcome": "reviewed",
+    "source": "criteria",
+    "criteria": [
+      "fix-round",
+      "report",
+      "open-finding"
+    ],
+    "reason": "Verify needed two fix rounds and one last text fix that no verify pass read, as the owner chose. The build report names a bug that a fix slice removed and a stop (the build resumed after its first session ended). Leads are still open. The owner reviewed the diff of the working branch in the Plannotator Inbox, with the two wrong premises of the plan named first, and approved it.",
+    "result": "approve",
+    "comments": [],
+    "datetime": "2026-12-12T17:29:06Z"
+  }
+}

@@ -1,0 +1,11 @@
+name: CI
+on: push
+permissions: {}
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Greet
+        run: echo "${{ github.actor }}"

@@ -1,0 +1,41 @@
+--- orig/Taskfile.yml	2026-12-12 14:06:08.000000000 +0100
++++ tree/Taskfile.yml	2026-12-12 16:16:38.125437542 +0100
+@@ -17,6 +17,10 @@
+   # The commit of open-platform-model/enhancements that holds the enh tool; the
+   # enh-ref default of the .github cite-lint.yml that ci.yml calls.
+   CITE_LINT_REF: e0335b2ec44e659c0191bc3523d79d17f26f8e7d
++  # The workflow scanner (zizmor) and the sha256 of its release file
++  # zizmor-x86_64-unknown-linux-gnu.tar.gz. A bump moves both lines.
++  ZIZMOR_VERSION: 1.33.1
++  ZIZMOR_SHA256: 3e6a301c7a820a2501915f5a9de8c0486da82bdec7965f068477538a98743d43
+ 
+ tasks:
+   default:
+@@ -323,3 +327,27 @@
+       - task: docs:check
+       - task: openspec:check
+       - task: cascade:wiring:check
++
++  workflows:scan:install:
++    desc: Install zizmor at ZIZMOR_VERSION into DIR (linux amd64), checked against ZIZMOR_SHA256 before anything from it runs
++    requires:
++      vars: [DIR]
++    cmds:
++      - |
++        set -eu
++        name=zizmor-x86_64-unknown-linux-gnu.tar.gz
++        mkdir -p "{{.DIR}}"
++        curl -sSfL --proto '=https' --tlsv1.2 -o "{{.DIR}}/$name" \
++          "https://github.com/zizmorcore/zizmor/releases/download/v{{.ZIZMOR_VERSION}}/$name"
++        echo "{{.ZIZMOR_SHA256}}  {{.DIR}}/$name" | sha256sum -c -
++        tar -xzf "{{.DIR}}/$name" -C "{{.DIR}}" zizmor
++
++  workflows:scan:
++    desc: Scan the workflows and the Dependabot config with zizmor at ZIZMOR_VERSION, offline (DIR=<tree> scans another tree under .github/zizmor.yml)
++    vars:
++      DIR: '{{.DIR | default "."}}'
++    preconditions:
++      - sh: test "$(zizmor --version)" = "zizmor {{.ZIZMOR_VERSION}}"
++        msg: "zizmor is not {{.ZIZMOR_VERSION}} on PATH: run `task workflows:scan:install DIR=<a folder on PATH>` (linux amd64), or install that version"
++    cmds:
++      - zizmor --offline --no-progress "{{.DIR}}"

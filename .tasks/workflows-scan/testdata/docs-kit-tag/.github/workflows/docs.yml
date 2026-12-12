@@ -1,0 +1,8 @@
+name: Docs
+on: push
+permissions: {}
+jobs:
+  publish:
+    permissions:
+      contents: read
+    uses: open-platform-model/docs-kit/.github/workflows/publish.yml@v0.11.0

@@ -10,6 +10,7 @@ Router only. Facts and rules are in `AGENTS.md`.
 | Name a field that lands in a DNS label, or write a struct disjunction | `docs/`, the name-constraints or struct-disjunctions note | `references/authoring-rules.md` |
 | Change the Kubernetes kind table or bump `cue.dev/x/k8s.io` | `references/authoring-rules.md` | `tools/kindgen/` |
 | Release, a release PR, a burned or skipped version, or an edit to a release workflow | `references/release-publishing.md` | `references/releases.md` at the workspace root |
+| Add or change a scanner exception, bump the scanner, or fix a finding of `task workflows:scan` | `references/release-publishing.md` | `.tasks/` |
 | Choose a commit type or PR title, or force a version | `references/release-publishing.md` | `RELEASING.md` at the workspace root |
 | Cascade notify, `deps/cascade`, the `.github` pin, `.opm-cli-version` (not a release-flow edit) | `references/cascade-wiring.md` | `RELEASING.md` at the workspace root |
 | Publish or fix the docs bundles, or move the docs-kit pin | `references/docs-bundles.md` | `docs-kit.cue` |

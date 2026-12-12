@@ -1,0 +1,12 @@
+name: CI
+on: push
+permissions: {}
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
