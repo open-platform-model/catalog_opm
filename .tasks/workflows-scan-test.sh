@@ -5,7 +5,7 @@ set -euo pipefail
 
 # workflows-scan-test.sh — test the workflow scan: the scan task on fixture trees, the scan task
 # against a scanner of another version, the install task against a stand-in for curl, the scanner
-# config, the workflow files and the required job. One line of output for each failed case, exit 1
+# config, the workflow files (an ignore comment, an expression in a script) and the required job. One line of output for each failed case, exit 1
 # when a case fails. It needs the pinned scanner (zizmor), task and mikefarah yq v4 on PATH, and no
 # network.
 
@@ -144,6 +144,15 @@ else
   [ "$tests_run" = "task workflows:scan:test" ] ||
     fail "the required job installs the scanner and runs the tests" "the tests step runs '$tests_run'"
 fi
+
+# No script text holds an expression: every run: value of every workflow, at any depth.
+n=$((n + 1))
+for wf in .github/workflows/*.yml; do
+  hit="$(yq -o=json -I=0 '.. | select(tag == "!!map" and has("run")) | .run' "$wf" | grep -F -m1 '${{' || true)"
+  if [ -n "$hit" ]; then
+    fail "no script text of a workflow holds an expression" "$wf: $hit"
+  fi
+done
 
 if [ "$bad" = 0 ]; then
   echo "OK: the workflow scan passes its $n cases."

@@ -9,11 +9,11 @@
 
 ## 2. No script text holds an expression
 
-- [ ] 2.1 Give the five registry login steps (`ci.yml`, `branch-publish.yml`, three in `release.yml`) the token and the actor name through `env:` as `TOKEN` and `ACTOR`, both quoted in the script
-- [ ] 2.2 Make the script that starts the required check on the release branch read `$GITHUB_REPOSITORY`
-- [ ] 2.3 Add the case to `.tasks/workflows-scan-test.sh`: no `run:` value of any workflow holds `${{`
-- [ ] 2.4 Show the Done when line: `task workflows:scan` on the repository reports the one `github-app` finding and no other
-- [ ] 2.5 `task workflows:scan:test` and `task check` green (commit type `ci`)
+- [x] 2.1 Give the five registry login steps (`ci.yml`, `branch-publish.yml`, three in `release.yml`) the token and the actor name through `env:` as `TOKEN` and `ACTOR`, both quoted in the script
+- [x] 2.2 Make the script that starts the required check on the release branch read `$GITHUB_REPOSITORY`
+- [x] 2.3 Add the case to `.tasks/workflows-scan-test.sh`: no `run:` value of any workflow holds `${{`
+- [x] 2.4 Show the Done when line: `task workflows:scan` on the repository reports the one `github-app` finding and no other
+- [x] 2.5 `task workflows:scan:test` and `task check` green (commit type `ci`)
 
 ## 3. The App token names its scope, and the required job scans the repository
 
