@@ -165,3 +165,79 @@ Each is a suggestion of the verify report that cites no written rule. None was c
 Project rules: i2c.yaml repo.rules.commit, repo.rules.release, AGENTS.md ## Text rules
 
 Check command: `task check:commit`, exit 0 before the commit of the round
+
+## Fix round
+
+The second verify pass, after the round above, reported six findings, all on the text of docs and
+of the plan. The flow allows one round for each verify run, so the six went to the owner. The
+owner answered on 2026-12-12: "Yes, fix five and keep the list lines". This round ran on that
+word. One code writer fixed five findings and two errors of fact that the pass listed as
+suggestions.
+
+### Findings
+
+- **The sentence on the credential overstated a protection (docs check). Fixed.** The release
+  reference, a comment of the required job and the design said that no credential is on the
+  runner while the scanner runs. Code that runs in a job can reach the job's own GitHub token.
+  The texts now say what the order gives: the scan runs before the registry login, so the
+  registry credential is not yet in the docker config, and the job holds read rights only. The
+  decision on where the scan runs keeps its answer and holds the corrected reason: the ledger
+  holds a new entry that replaces the earlier one, and `decisions.md` shows both.
+- **A wrong download size in the proposal (docs check). Fixed.** About 10 MB, not about 6 MB.
+- **A workflow file named in a rule about `task check` (form rule of the docs). Fixed.** The
+  release reference now names the branch publish job in words.
+- **One rule in two files (form rule of the docs). Fixed.** The rule that `task check` never runs
+  the scanner stands only in the release reference. The row of the command table of `AGENTS.md`
+  no longer repeats it.
+- **No row in the router for scanner tasks (form rule of the docs). Fixed.** `CONTEXT.md` has one
+  new row, for a scanner exception, a scanner bump and a finding of the scan.
+- **Two checklist lines of the release reference end with a period (style guide). Kept, by the
+  owner's answer.** The three older lines of that list end with a period too. The record is
+  under Answers.
+
+Two suggestions of the pass were errors of fact, and the same writer corrected them:
+
+- The design and the header comment of the test script said that the script prints one line for
+  each failed case. They now say at least one line.
+- The third user story of the proposal said that a fault in the release job cannot reach another
+  repository. The token reached only this repository before the change, so the story now names
+  what the change gives: the fault cannot use another permission of the App.
+
+### Commits of the round
+
+- `71cd5ae docs(references): state what the scan order protects`
+
+### The owner's answers
+
+- On the six findings of the second pass, 2026-12-12: "Yes, fix five and keep the list lines".
+- A standing answer for every build of this stage, 2026-12-12: the commits of the branch keep
+  their scopes, also a scope that the repo guide does not list. No verify pass reported a scope
+  of this change, so this answer has no record line here.
+- The rule for the pull request title, from the same standing answers: the title lands on `main`,
+  and a repo-wide CI change with no fitting scope takes the form `ci: <description>`. The title
+  of the pull request of this change is now `ci: add the workflow scanner and fix its findings`.
+
+### Answers
+
+- Answer: past | 3ace55012c653a7a00d7fa169406b6f8f8fd99fb | keep | two one-sentence checklist lines of references/release-publishing.md end with a period, as the older lines of that list do | 2026-12-12T17:06Z
+
+### Leads
+
+Each cites no written rule. None was changed.
+
+- The helper `idx` of `.tasks/workflows-scan-test.sh` pipes `yq` into `head -1` under `pipefail`.
+  With one step of each name the risk is remote.
+- The test script runs one `yq` expression twice in the case of the scan step, and the five login
+  steps repeat one `env:` block.
+- The install task downloads the scanner with no retry. The steps that install the opm CLI retry
+  five times, so a download that fails once fails the required check.
+- The tasks 1.6, 2.5, 3.11 and 4.2 carry the words "commit type `ci`". Each is a run of the
+  gates and no delivery task.
+- The second new line of the checklist in `references/release-publishing.md` goes one line
+  further than task 3.8 asked.
+- The layout block of `AGENTS.md` holds a line for the file `.github/zizmor.yml`. The path is
+  fixed by the tool, and the block already lists files.
+
+Project rules: i2c.yaml repo.rules.commit, repo.rules.release, AGENTS.md ## Text rules
+
+Check command: `task check:commit`, exit 0 before the commit of the round
