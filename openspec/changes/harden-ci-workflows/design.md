@@ -413,3 +413,12 @@ May affect: none
 Depends on: S2
 Done when: `task workflows:scan` passes on the repository, and `task workflows:scan:test`, `task cascade:wiring:check` and `task check` pass.
 Evidence: `evidence/02-fixed-tree/README.md` (outside tool: the scan with every fix reports nothing); `evidence/04-outside-facts/README.md` (the releases of `library` with the same token scope, and the required check of `main`)
+
+### S4: The expression case reads its search input without a pipe
+
+Delivers: The case "no script text of a workflow holds an expression" of `.tasks/workflows-scan-test.sh` gives `grep` its input with no pipe, so that under `pipefail` the result of the search does not depend on a race
+Seam: The workflow and config files
+May affect: none
+Depends on: S2
+Done when: `shellcheck .tasks/workflows-scan-test.sh` exits 0 and reports no finding (shellcheck 0.12.0 reported SC2337 on the `grep -F -m1` after a pipe), and `task workflows:scan:test` passes its 16 cases.
+Evidence: none

@@ -149,7 +149,8 @@ fi
 # No script text holds an expression: every run: value of every workflow, at any depth.
 n=$((n + 1))
 for wf in .github/workflows/*.yml; do
-  hit="$(yq -o=json -I=0 '.. | select(tag == "!!map" and has("run")) | .run' "$wf" | grep -F -m1 '${{' || true)"
+  runs="$(yq -o=json -I=0 '.. | select(tag == "!!map" and has("run")) | .run' "$wf")"
+  hit="$(grep -F -m1 '${{' <<<"$runs" || true)"
   if [ -n "$hit" ]; then
     fail "no script text of a workflow holds an expression" "$wf: $hit"
   fi

@@ -28,3 +28,8 @@
 - [x] 3.9 Add the three tasks to the command table of `AGENTS.md`
 - [x] 3.10 Show the Done when line: `task workflows:scan` passes on the repository
 - [x] 3.11 `task workflows:scan:test` and `task check` green (commit type `ci`)
+
+## 4. The expression case reads its search input without a pipe
+
+- [x] 4.1 In `.tasks/workflows-scan-test.sh`, give the `grep` of the case "no script text of a workflow holds an expression" its input with no pipe, so that `shellcheck` reports no finding on the file
+- [x] 4.2 `task workflows:scan:test` and `task check` green (commit type `ci`)
