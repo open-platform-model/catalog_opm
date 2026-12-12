@@ -62,7 +62,7 @@ docs-kit.cue             the docs bundles config, outside the module root
 .opm-cli-version         the pinned opm CLI tag
 openspec/                OpenSpec workspace: config.yaml (constitution), schemas/catalog-change/, changes/
 .agents/skills/          generated openspec skills, never edited: every update rewrites them; .claude/skills/ links here
-.tasks/                  Taskfile script fragments; .tasks/cascade/ holds the cascade task and wiring check; .tasks/workflows-scan/ holds the fixture trees and .tasks/workflows-scan-test.sh the tests of the workflow scan
+.tasks/                  Taskfile script fragments; .tasks/cascade/ holds the cascade task and wiring check; the tests of the workflow scan and their fixture trees stand in .tasks/ too
 .github/zizmor.yml       the workflow scanner config: every exception, with its reason
 ```
 

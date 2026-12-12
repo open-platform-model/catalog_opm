@@ -279,6 +279,10 @@ folder for each scan case.
   in `references/release-publishing.md`.
 - The release App token names its repository and its permissions, and a new use of the token adds
   its permission on the step. Lands in `references/release-publishing.md`.
+- The fixture trees of the scan tests stand inside the repository, because the scan of the root of
+  a git checkout reads only the workflows of the root. When a bump of the scanner makes the scan of
+  the repository read the fixtures, they move out of the scanned tree. Lands in
+  `references/release-publishing.md`.
 
 ## Seam map
 

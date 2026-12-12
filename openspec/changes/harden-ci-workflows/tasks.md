@@ -28,6 +28,7 @@
 - [x] 3.9 Add the three tasks to the command table of `AGENTS.md`
 - [x] 3.10 Show the Done when line: `task workflows:scan` passes on the repository
 - [x] 3.11 `task workflows:scan:test` and `task check` green (commit type `ci`)
+- [x] 3.12 Land the durable decision on the scan fixtures in `references/release-publishing.md`: they stand inside the repository because the scan reads only the workflows of the root of a git checkout, and they move out when a scanner bump makes the scan read them
 
 ## 4. The expression case reads its search input without a pipe
 
