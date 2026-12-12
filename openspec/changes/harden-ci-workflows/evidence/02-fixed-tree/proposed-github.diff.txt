@@ -1,0 +1,104 @@
+diff -ru orig/.github/workflows/branch-publish.yml tree/.github/workflows/branch-publish.yml
+--- orig/.github/workflows/branch-publish.yml	2026-12-12 14:06:08.000000000 +0100
++++ tree/.github/workflows/branch-publish.yml	2026-12-12 16:16:38.099350007 +0100
+@@ -90,7 +90,10 @@
+           rm -rf "${tmp}" opm-linux-amd64.tar.gz checksums.txt
+ 
+       - name: Login to GHCR
+-        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
++        env:
++          TOKEN: ${{ secrets.GITHUB_TOKEN }}
++          ACTOR: ${{ github.actor }}
++        run: echo "$TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+ 
+       # The publish gates do not cover formatting or INDEX freshness — keep the
+       # full repo check in front, as the retired publish:branch task did.
+diff -ru orig/.github/workflows/ci.yml tree/.github/workflows/ci.yml
+--- orig/.github/workflows/ci.yml	2026-12-12 14:06:08.000000000 +0100
++++ tree/.github/workflows/ci.yml	2026-12-12 16:16:38.125584048 +0100
+@@ -104,8 +104,24 @@
+           CASCADE_TEST_SET: offline
+         run: task -x deps:cascade:test
+ 
++      # Offline and before the registry login: the scanner is a downloaded
++      # binary, and no credential is on the runner while it runs.
++      - name: Install the pinned workflow scanner
++        run: |
++          task workflows:scan:install DIR="$RUNNER_TEMP/zizmor"
++          echo "$RUNNER_TEMP/zizmor" >> "$GITHUB_PATH"
++
++      - name: Workflow scanner tests
++        run: task workflows:scan:test
++
++      - name: Scan the workflows
++        run: task workflows:scan
++
+       - name: Login to GHCR (read deps)
+-        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
++        env:
++          TOKEN: ${{ secrets.GITHUB_TOKEN }}
++          ACTOR: ${{ github.actor }}
++        run: echo "$TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+ 
+       - name: Check CUE formatting
+         run: task fmt:check
+diff -ru orig/.github/workflows/release.yml tree/.github/workflows/release.yml
+--- orig/.github/workflows/release.yml	2026-12-12 14:06:08.000000000 +0100
++++ tree/.github/workflows/release.yml	2026-12-12 16:16:38.099980242 +0100
+@@ -49,6 +49,10 @@
+         with:
+           client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
++          owner: ${{ github.repository_owner }}
++          repositories: ${{ github.event.repository.name }}
++          permission-contents: write
++          permission-pull-requests: write
+ 
+       - name: Clone the code
+         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+@@ -89,7 +93,10 @@
+ 
+       # The fixture exports resolve core from the registry.
+       - name: Login to GHCR (read deps)
+-        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
++        env:
++          TOKEN: ${{ secrets.GITHUB_TOKEN }}
++          ACTOR: ${{ github.actor }}
++        run: echo "$TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+ 
+       - name: Check every rendered-output fixture evaluates
+         run: task vet:fixtures
+@@ -177,7 +184,7 @@
+           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+         run: |
+           gh workflow run ci.yml \
+-            --repo "${{ github.repository }}" \
++            --repo "$GITHUB_REPOSITORY" \
+             --ref "release-please--branches--main--components--opm" \
+             || echo "no open release branch - nothing to trigger"
+ 
+@@ -230,7 +237,10 @@
+       # opm's push path reads the docker credential chain — docker login is the
+       # CI credential entry (opm registry login is interactive-only by design).
+       - name: Login to GHCR
+-        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
++        env:
++          TOKEN: ${{ secrets.GITHUB_TOKEN }}
++          ACTOR: ${{ github.actor }}
++        run: echo "$TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+ 
+       # Backstop for the fixture gate in the release-please job. release-please
+       # tags the merge commit of the merged release PR, not HEAD, so a release
+@@ -319,7 +329,10 @@
+       # docker login is the CI credential entry (opm registry login is
+       # interactive-only by design). The token carries packages: read only.
+       - name: Login to GHCR
+-        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
++        env:
++          TOKEN: ${{ secrets.GITHUB_TOKEN }}
++          ACTOR: ${{ github.actor }}
++        run: echo "$TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+ 
+       # Out-of-band verification of the build just pushed — an aid, not a gate
+       # (enhancement 0011 verifies a published catalog out of band): a finding
+Only in tree/.github: zizmor.yml

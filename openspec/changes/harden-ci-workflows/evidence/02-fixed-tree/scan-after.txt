@@ -1,0 +1,10 @@
+ INFO zizmor: 🌈 zizmor v1.33.1
+ INFO audit: zizmor: 🌈 completed ./.github/dependabot.yml
+ INFO audit: zizmor: 🌈 completed ./.github/workflows/branch-publish.yml
+ INFO audit: zizmor: 🌈 completed ./.github/workflows/cascade-gates.yml
+ INFO audit: zizmor: 🌈 completed ./.github/workflows/cascade-task.yml
+ INFO audit: zizmor: 🌈 completed ./.github/workflows/ci.yml
+ INFO audit: zizmor: 🌈 completed ./.github/workflows/deps-cascade.yml
+ INFO audit: zizmor: 🌈 completed ./.github/workflows/docs.yml
+ INFO audit: zizmor: 🌈 completed ./.github/workflows/release.yml
+No findings to report. Good job! (1 ignored, 16 suppressed)
