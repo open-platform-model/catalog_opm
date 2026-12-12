@@ -1,0 +1,7 @@
+$ bash .tasks/cascade/pins.sh HEAD   (the catalog reader, moved tree)
+opmodel.dev/core@v1	core	shipped	v1.2.0	
+github.com/open-platform-model/cli	opm CLI	release-tool	v1.0.0-beta.13	
+
+$ CASCADE_PINS_REPO=catalog_opm .github/scripts/cascade/wiring/pins.sh HEAD   (the mirror at .github 70abeb08, same commit)
+github.com/open-platform-model/cli	opm CLI	release-tool	v1.0.0-beta.13	
+exit 0

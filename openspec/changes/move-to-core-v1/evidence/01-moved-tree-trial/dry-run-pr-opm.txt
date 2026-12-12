@@ -1,0 +1,47 @@
+$ opm version
+opm version 1.0.0-beta.13 (2984b8667452146237dee0540e827d7b83b27e3d) built 2026-10-23T22:36:40Z with go1.26.10
+CUE SDK: v0.17.1
+$ opm catalog publish ./src --dry-run   (moved tree, committed version 4.8.0, as the CI step runs it)
+  kind            catalog
+  declaredPath    opmodel.dev/catalogs/opm@v4
+  cueModPath      opmodel.dev/catalogs/opm@v4
+  registryRepo    opmodel.dev/catalogs/opm
+  major           v4
+  tag             v4.8.0
+  tag from        the artifact's own Version
+  identity        ModulePath  concrete = opmodel.dev/catalogs/opm@v4
+  identity        Version     concrete = 4.8.0
+  local override  false
+  member gate     69 members checked, 0 refused
+  posture gate    26 traits checked, 0 refused
+  compat gate     36 compared, 2 refused, 8 alpha-exempt, 0 prerelease-exempt, 0 new
+
+  REFUSED — 3 refusals
+00:07:44 ERRO refused: opmodel.dev/catalogs/opm@v4 already holds v4.8.0
+
+  A published tag names fixed bytes permanently. Publishing cannot replace
+  it, and this command will not silently do nothing.
+
+  Bump and retry:  opm catalog version set 4.8.1
+00:07:44 ERRO refused: opmodel.dev/catalogs/opm would break a contract it already published
+
+  #StatefulWorkloadBlueprint  v1beta1  compared against opmodel.dev/catalogs/opm@4.7.0
+
+    #nameConstraint  domain narrowed (invalid value =~"^[a-z0-9]([a-z0-9-]*[a-z0-9])?$" (does not satisfy strings.MinRunes(1)): non-concrete value string (and 3 more errors))
+
+  At v1beta1 and above a contract may gain fields and options, never lose them,
+  and a default may not move. Modules compiled against 4.7.0 match on this key.
+
+  Make the change additive, or ship it alongside at a new apiVersion (v1beta2).
+00:07:44 ERRO refused: opmodel.dev/catalogs/opm would break a contract it already published
+
+  #ExposeTrait  v1beta1  compared against opmodel.dev/catalogs/opm@4.7.0
+
+    #nameConstraint   domain narrowed (invalid value =~"^[a-z]([a-z0-9-]*[a-z0-9])?$" (does not satisfy strings.MinRunes(1)): non-concrete value string (and 3 more errors))
+    spec.expose.name  domain narrowed (invalid value =~"^[a-z]([a-z0-9-]*[a-z0-9])?$" (does not satisfy strings.MinRunes(1)): non-concrete value string (and 3 more errors))
+
+  At v1beta1 and above a contract may gain fields and options, never lose them,
+  and a default may not move. Modules compiled against 4.7.0 match on this key.
+
+  Make the change additive, or ship it alongside at a new apiVersion (v1beta2).
+exit 2

@@ -1,0 +1,21 @@
+OK: src #resources lists every member (13).
+OK: src #traits lists every member (26).
+OK: src #blueprints lists every member (5).
+OK: src #transformers lists every member (25).
+OK: every src member has a description (69).
+OK: src — all 76 rendered-output fixtures evaluate.
+OK: src — all 30 files with fixtures carry @if(fixtures).
+OK: src/INDEX.md is up to date.
+ok  	github.com/open-platform-model/catalog_opm/tools/kindgen	0.004s
+opm-docs: installing v0.11.0 (linux/amd64) into .bin/
+opm-docs_0.11.0_linux_amd64.tar.gz: OK
+OK: every docs-kit publish.yml ref names v0.11.0.
+opm-docs build: catalog-opm: . has no GitHub origin, so the repository is named local/tree and every source link names it; this bundle is a preview, and push refuses it
+opm-docs check: catalog-opm OK (48 pages)
+opm-docs build: catalog-opm-docs: . has no GitHub origin, so the repository is named local/tree and every source link names it; this bundle is a preview, and push refuses it
+opm-docs check: catalog-opm-docs OK (7 pages)
+OK: no doc comment over 6 lines under src.
+OK: openspec-check.sh passes its 11 cases.
+cascade wiring: ok, .github 70abeb08e168b4c091c4d50542e1c8182d7aa4ee (.github main)
+cascade wiring: the copy was not compared with .github 70abeb08e168b4c091c4d50542e1c8182d7aa4ee (offline; --pin-on-main compares it)
+task check exit 0

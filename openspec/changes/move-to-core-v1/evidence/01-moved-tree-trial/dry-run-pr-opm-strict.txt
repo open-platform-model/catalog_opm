@@ -1,0 +1,26 @@
+$ opm-strict version
+opm version dev (unknown) built unknown with go1.27.5
+CUE SDK: v0.17.1
+$ opm-strict catalog publish ./src --dry-run   (moved tree, committed version 4.8.0, as the CI step runs it)
+  kind            catalog
+  declaredPath    opmodel.dev/catalogs/opm@v4
+  cueModPath      opmodel.dev/catalogs/opm@v4
+  registryRepo    opmodel.dev/catalogs/opm
+  major           v4
+  tag             v4.8.0
+  tag from        the artifact's own Version
+  identity        ModulePath  concrete = opmodel.dev/catalogs/opm@v4
+  identity        Version     concrete = 4.8.0
+  local override  false
+  member gate     69 members checked, 0 refused
+  posture gate    26 traits checked, 0 refused
+  compat gate     36 compared, 0 refused, 8 alpha-exempt, 0 prerelease-exempt, 0 new
+
+  REFUSED — 1 refusal
+00:07:46 ERRO refused: opmodel.dev/catalogs/opm@v4 already holds v4.8.0
+
+  A published tag names fixed bytes permanently. Publishing cannot replace
+  it, and this command will not silently do nothing.
+
+  Bump and retry:  opm catalog version set 4.8.1
+exit 2
