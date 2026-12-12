@@ -105,7 +105,8 @@ jobs:
         run: task -x deps:cascade:test
 
       # Offline and before the registry login: the scanner is a downloaded
-      # binary, and no credential is on the runner while it runs.
+      # binary, and the registry credential is not yet in the docker config
+      # while it runs. The job's own token holds read rights only.
       - name: Install the pinned workflow scanner
         run: |
           task workflows:scan:install DIR="$RUNNER_TEMP/zizmor"

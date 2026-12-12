@@ -513,7 +513,7 @@ entries:
     phase: "idea"
     scope: "architecture"
     kind: "choice"
-    status: "settled"
+    status: "replaced"
     opened_by: "q3"
     replaces: null
     asked: "2026-12-12T15:21:28Z"
@@ -1035,3 +1035,49 @@ entries:
     leads_to: "none"
     doubt: null
     observed: null
+  - id: "q29"
+    type: "decision"
+    phase: "verify"
+    scope: "architecture"
+    kind: "question"
+    status: "settled"
+    opened_by: "q3"
+    replaces: "q12"
+    asked: "2026-12-12T17:03:44Z"
+    question: "Where in CI does the scan run?"
+    background: null
+    options:
+      a: "As steps of the required Validate catalog job, after the offline checks and before the registry login"
+      b: "As a job of its own"
+      c: "As steps at the end of the Validate catalog job, after the docs pin check"
+    pros:
+      a: "A finding holds the pull request back, and the registry login has not run yet"
+      b: "A failed download of the scanner does not stop the other checks"
+      c: "Every other check has run before the scanner is downloaded"
+    cons:
+      a: "A failed download of the scanner stops the required check before the registry checks"
+      b: "The main branch requires only Validate catalog, so a job of its own would report a finding and not block the merge, until the owner changes the ruleset"
+      c: "The scanner is a downloaded binary, and after the registry login a credential for the registry stands on the runner"
+    recommended: "a"
+    reason: "Only the required check holds a pull request back. The scan runs before the registry login, so the registry credential is not yet in the docker config while the downloaded binary runs. The job's own GitHub token is reachable by every process of the job, and the job holds read rights only."
+    stakes: null
+    stopped: null
+    holds_up: null
+    predicted_answer: null
+    predicted_outcome: null
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T17:03:44Z"
+    thoughts: "The earlier entry rested on the sentence that no credential is on the runner before the login. GitHub's guide on the secure use of Actions says that code that runs in a job can reach the secrets of the job and its own token, so the order keeps only the registry login out of reach. The second verify pass found the sentence, and the owner asked on 2026-12-12 for its correction. The place of the scan stays the same."
+    evidence: "evidence/04-outside-facts"
+    leads_to: "none"
+    doubt: null
+    observed: null
+    asked_in:
+      via: "chat"
+      message: null
+      key: null

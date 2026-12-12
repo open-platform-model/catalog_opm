@@ -34,6 +34,14 @@ The ledger tool printed this file from questions.yaml. Do not edit it: the next 
 
 **Doubt:** A developer who runs task check after a workflow edit sees no finding before the pull request does, and the guide must say to run the scan by hand.
 
+## Changed in the build
+
+### Where in CI does the scan run?
+
+- **Before:** As steps of the required Validate catalog job, after the offline checks and before the registry login
+- **Now:** As steps of the required Validate catalog job, after the offline checks and before the registry login
+- **Decided by:** agent
+
 ## Product design
 
 | Decision | Decided | By |
@@ -155,7 +163,6 @@ No behaviour of this change is marked as critical.
 | --- | --- | --- |
 | Which scanner runs? | zizmor at the exact version 1.33.1 | agent |
 | How does CI get the scanner? | The release file of the scanner for linux amd64, checked against a committed sha256 before anything of it is extracted | agent |
-| Where in CI does the scan run? | As steps of the required Validate catalog job, after the offline checks and before the registry login | agent |
 | Where do the version and the sha256 of the scanner live? | Two variables of Taskfile.yml | agent |
 | Where are the scanner exceptions written? | In one config file, .github/zizmor.yml, each with its reason as a comment | agent |
 | How is the docs-kit tag pin excepted? | A pin policy for the docs-kit repository only: a ref is enough there, and every other action needs a full commit SHA | agent |
@@ -166,6 +173,7 @@ No behaviour of this change is marked as critical.
 | Test seam of the scanner install: where do its checks go? | The install task, with a stand-in for the download | agent |
 | Test seam of the workflow and config files: where do their checks go? | The files themselves, read as YAML | agent |
 | Test seam of what GitHub runs: where do its checks go? | Not proven by a test | agent |
+| Where in CI does the scan run? | As steps of the required Validate catalog job, after the offline checks and before the registry login | agent |
 
 ### Which scanner runs?
 
@@ -190,19 +198,6 @@ No behaviour of this change is marked as critical.
 
 - The official action of the scanner: The action downloads the scanner itself, so the repo would hold no checksum of what runs
 - An install from the Python package index: It needs one more tool on the runner, and the repo would hold no checksum of the file
-
----
-
-### Where in CI does the scan run?
-
-> As steps of the required Validate catalog job, after the offline checks and before the registry login
-
-**Why:** Only the required check holds a pull request back. Before the login no credential is on the runner: the checkout stores none, and the token reaches only the steps that name it.
-
-**Not chosen:**
-
-- As a job of its own: The main branch requires only Validate catalog, so a job of its own would report a finding and not block the merge, until the owner changes the ruleset
-- As steps at the end of the Validate catalog job, after the docs pin check: The scanner is a downloaded binary, and after the registry login a credential for the registry stands on the runner
 
 ---
 
@@ -309,6 +304,19 @@ No behaviour of this change is marked as critical.
 > Not proven by a test
 
 **Why:** No check of the repo can start a workflow. That the scoped App token is enough for release-please and for the push of the version commit, and that the three steps run in the required job, shows only in a real run: the pull request of this change runs the required job, and the first run of release.yml on main after the merge mints the token.
+
+---
+
+### Where in CI does the scan run?
+
+> As steps of the required Validate catalog job, after the offline checks and before the registry login
+
+**Why:** Only the required check holds a pull request back. The scan runs before the registry login, so the registry credential is not yet in the docker config while the downloaded binary runs. The job's own GitHub token is reachable by every process of the job, and the job holds read rights only.
+
+**Not chosen:**
+
+- As a job of its own: The main branch requires only Validate catalog, so a job of its own would report a finding and not block the merge, until the owner changes the ruleset
+- As steps at the end of the Validate catalog job, after the docs pin check: The scanner is a downloaded binary, and after the registry login a credential for the registry stands on the runner
 
 ## Program design
 

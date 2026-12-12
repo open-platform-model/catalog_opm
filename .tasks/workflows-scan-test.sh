@@ -6,8 +6,8 @@ set -euo pipefail
 # workflows-scan-test.sh — test the workflow scan: the scan task on fixture trees, the scan task
 # against a scanner of another version, the install task against a stand-in for curl, the scanner
 # config, the workflow files (an ignore comment, an expression in a script, the scope of the App
-# token) and the required job (its steps and its scan). One line of output for each failed case,
-# exit 1 when a case fails. It needs the pinned scanner (zizmor), task and mikefarah yq v4 on PATH,
+# token) and the required job (its steps and its scan). At least one line of output for each failed
+# case, exit 1 when a case fails. It needs the pinned scanner (zizmor), task and mikefarah yq v4 on PATH,
 # and no network.
 
 here="$(cd "$(dirname "$0")" && pwd)"

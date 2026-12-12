@@ -97,7 +97,7 @@ openspec/                OpenSpec workspace: config.yaml (constitution), schemas
 | `task openspec:check` | Check every active change's Durable decisions section and its target files | Before archiving |
 | `task cite-lint` | Fail on a decision number or a lone enhancement id in a Go or CUE comment (needs network and Go 1.26.9 or newer; not in `task check`; CI runs it) | Before a PR that edits comments |
 | `task cascade:wiring:check` | Run the cascade wiring check offline (needs mikefarah yq v4) | After a workflow edit |
-| `task workflows:scan` | Scan the workflows with the pinned zizmor, offline (needs it on `PATH`). `task check` never runs it; CI does | After a workflow edit |
+| `task workflows:scan` | Scan the workflows with the pinned zizmor, offline (needs it on `PATH`) | After a workflow edit |
 | `task workflows:scan:install DIR=<folder>` | Install the pinned zizmor into `<folder>`, checked against its sha256 (linux amd64, needs network) | Before a local scan |
 | `task workflows:scan:test` | Test the scan, the install, the scanner config and the workflow files (offline, needs the pinned zizmor and yq v4) | After a scan, config or workflow edit |
 | `task branch-tag` | Print the deterministic `-dev` tag for HEAD | To predict a branch build |

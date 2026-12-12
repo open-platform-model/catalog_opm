@@ -101,7 +101,8 @@ binary.
 `task check`: `evidence/04-outside-facts/README.md`.
 **Decision**: Three steps of the job `ci`, after the offline checks and before the registry login.
 `task check` does not run the scan.
-**Rationale**: Before the login no credential stands on the runner. `task check` also runs in the
+**Rationale**: Before the login the registry credential is not yet in the docker config, and the
+job's own GitHub token holds read rights only. `task check` also runs in the
 branch publish job, which can write packages, and a downloaded binary MUST NOT run there.
 
 ### The scanner as a new tool
@@ -183,7 +184,8 @@ The three steps of the job `ci` in `ci.yml`, after "Test the cascade task (offli
 
 ```yaml
       # Offline and before the registry login: the scanner is a downloaded
-      # binary, and no credential is on the runner while it runs.
+      # binary, and the registry credential is not yet in the docker config
+      # while it runs. The job's own token holds read rights only.
       - name: Install the pinned workflow scanner
         run: |
           task workflows:scan:install DIR="$RUNNER_TEMP/zizmor"
@@ -215,7 +217,7 @@ The App token step gains four inputs, as `proposal.md` shows. A step that needs 
 of the App later MUST add its `permission-` input in the same pull request.
 
 The tests are one shell script, `.tasks/workflows-scan-test.sh`, in the form of
-`.tasks/openspec-check-test.sh`: one line of output for each failed case, exit 1 when a case
+`.tasks/openspec-check-test.sh`: at least one line of output for each failed case, exit 1 when a case
 fails. It needs the pinned scanner, `task` and mikefarah `yq` v4 on `PATH`, and no network. Its
 cases:
 
@@ -319,7 +321,7 @@ Settled at Program design.
     audit in square brackets (`[unpinned-uses]`) and the file with its line.
   - Error: the task fails before it scans when the scanner on `PATH` is not the pinned version. The
     message names `task workflows:scan:install`.
-  - `task workflows:scan:test` prints one line for each failed case and fails when a case fails. It
+  - `task workflows:scan:test` prints at least one line for each failed case and fails when a case fails. It
     needs the pinned scanner, `task` and `yq` on `PATH`.
 - **What it hides:** the command line of the scanner, its level, and how it finds its config.
 

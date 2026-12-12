@@ -108,7 +108,7 @@ text.
 - The release path: the next run of `release.yml` on `main` mints the release App token with the
   narrower scope. If that scope were too narrow, the release job would fail on `main` until a fix
   lands. The design names what this rests on.
-- The required check gets slower by one download of about 6 MB and three short steps.
+- The required check gets slower by one download of about 10 MB and three short steps.
 - A workflow edit that adds a finding now fails `Validate catalog`.
 - Open pull requests: Dependabot pull request 182 edits the `uses:` line of the App token step,
   and 181 edits the Setup Go steps. This change edits neither line.
@@ -124,6 +124,6 @@ None.
 - As a maintainer, I want every scanner exception in one file with its reason, so that I can see
   what the scan does not hold.
 - As the owner of the org, I want the release App token to hold only what the release job uses, so
-  that a fault in that job cannot reach another repository or another permission.
+  that a fault in that job cannot use another permission of the App.
 - As a maintainer, I want to run the same scan on my machine with one task, so that I see a finding
   before the pull request does.
