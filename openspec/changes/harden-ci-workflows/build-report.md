@@ -105,3 +105,63 @@ check command passed after it.
   release pull request shows the push.
 - That the three scanner steps run in the required job on GitHub. The pull request of this change
   runs that job when the build commits are pushed.
+
+## Fix round
+
+The first verify pass (verify rules `openspec/verify.md`, base `main`) reported two findings. The
+session added a third from a lead of that report. All three went the route Fix, and one code
+writer fixed them. No finding needed a test, and none went to the owner.
+
+### Findings
+
+- **A false sentence in a doc (docs check). Fixed.** The new bullet on the release App token in
+  `references/release-publishing.md` said that a token with no scope reaches every repository of
+  the App installation. The token action says otherwise: with no `owner` and no `repositories`
+  the token reaches only the current repository, and with no `permission-` input it holds every
+  permission of the installation. So the change narrows the permissions, and it names the
+  repository that the token already had. The bullet now says that, and it says why the step sets
+  `owner` and `repositories` together: `owner` with an empty `repositories` gives a token for
+  every repository of the installation.
+- **A decision that stood only in the change folder (code review). Fixed.** The rule that the
+  fixture trees of the scan tests stand inside the repository, and move out when a bump of the
+  scanner makes the scan read them, is now a bullet of `references/release-publishing.md`. The
+  Durable decisions section of `design.md` lists it, and task 3.12 lands it.
+- **A test script named in the layout block of `AGENTS.md` (added by the session). Fixed.** The
+  verify report listed it as a lead, because the rule stands in the workspace file on the form of
+  the docs and not in this repo. That rule binds every repo of the workspace, so the session
+  routed it to Fix. The line for `.tasks/` now names folders only.
+
+### Commits of the round
+
+- `5e704e7 docs(references): correct the App token scope and add the fixture rule`
+
+### Questions to the owner
+
+None.
+
+### Leads
+
+Each is a suggestion of the verify report that cites no written rule. None was changed.
+
+- The proposal's third user story names the benefit "cannot reach another repository". The token
+  reached only this repository before the change too. The change narrows only the permissions.
+- `proposal.md` says the scanner download is about 6 MB. The pinned archive is about 10 MB.
+- `design.md` says that the test script prints one line for each failed case. The case on
+  expressions prints one line for each workflow file that holds one, and the case on the two
+  scanner steps can print two lines.
+- The helper `idx` of `.tasks/workflows-scan-test.sh` pipes `yq` into `head -1` under `pipefail`,
+  the same class of race that slice S4 removed from another case. With one step of each name
+  `yq` prints one line, so the risk is remote.
+- The test script runs one `yq` expression twice in the case of the scan step, and the five login
+  steps repeat one `env:` block, which workflow YAML does not let them share.
+- The tasks 1.6, 2.5, 3.11 and 4.2 carry the words "commit type `ci`". Each is a run of the
+  gates and no delivery task.
+- The second new line of the checklist in `references/release-publishing.md` (on script text and
+  on the permissions of the App token) goes one line further than task 3.8, which asked only for
+  the scan in the checklist.
+- The checkout holds an empty folder `openspec/specs/` that git does not track. The repo guide
+  says that the repo has no such folder. It was there before the build, and the build left it.
+
+Project rules: i2c.yaml repo.rules.commit, repo.rules.release, AGENTS.md ## Text rules
+
+Check command: `task check:commit`, exit 0 before the commit of the round
