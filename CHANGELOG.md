@@ -1,5 +1,13 @@
 # Changelog
 
+## [4.9.0](https://github.com/open-platform-model/catalog_opm/compare/opm-v4.8.0...opm-v4.9.0) (2026-12-13)
+
+
+### Features
+
+* **deps:** move the catalog to core 1.2.0 ([5dfe094](https://github.com/open-platform-model/catalog_opm/commit/5dfe094c4ada334398b52499d25223f65b74ecc7))
+* **deps:** this release needs OPM tools that are built on core 1; a tool built on a core 2 prerelease fails to render workloads with it ("output is not concrete"), so keep catalog 4.8.0 with such a tool (see the README) ([5dfe094](https://github.com/open-platform-model/catalog_opm/commit/5dfe094c4ada334398b52499d25223f65b74ecc7))
+
 ## [4.8.0](https://github.com/open-platform-model/catalog_opm/compare/opm-v4.7.0...opm-v4.8.0) (2026-12-05)
 
 
