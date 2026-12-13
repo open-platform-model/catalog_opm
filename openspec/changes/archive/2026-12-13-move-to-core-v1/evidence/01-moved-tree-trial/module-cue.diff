@@ -1,0 +1,14 @@
+diff --git a/src/cue.mod/module.cue b/src/cue.mod/module.cue
+index f78f790..2952c12 100644
+--- a/src/cue.mod/module.cue
++++ b/src/cue.mod/module.cue
+@@ -10,7 +10,7 @@ deps: {
+ 		v:       "v0.12.0"
+ 		default: true
+ 	}
+-	"opmodel.dev/core@v2": {
+-		v: "v2.0.0-beta.4"
++	"opmodel.dev/core@v1": {
++		v: "v1.2.0"
+ 	}
+ }

@@ -4,7 +4,7 @@ import (
 	"strings"
 
 	id "opmodel.dev/catalogs/opm/identity"
-	c "opmodel.dev/core@v2"
+	c "opmodel.dev/core@v1"
 	kinds "opmodel.dev/catalogs/opm/schemas/kinds"
 )
 

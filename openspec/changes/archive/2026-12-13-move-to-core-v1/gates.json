@@ -1,0 +1,20 @@
+{
+  "plan": {
+    "outcome": "reviewed",
+    "source": "autonomy",
+    "criteria": [],
+    "reason": "The autonomy of the run is run, so the plan gate showed the plan to the owner and judged no criterion. The owner approved the plan in the Plannotator Inbox on 2026-12-13 with approve and build, and gave no line comment. The build starts when the two things that land first have landed.",
+    "result": "approve",
+    "comments": [],
+    "datetime": "2026-12-13T09:16:30Z"
+  },
+  "result": {
+    "outcome": "reviewed",
+    "source": "criteria",
+    "criteria": ["report", "open-finding"],
+    "reason": "Verify passed on its first pass with no finding and no fix round, and its report holds five leads. The build report names a stop: the build waited after the second slice for the commit of the merged partner change. The owner reviewed the diff of the working branch in the Plannotator Inbox and approved it.",
+    "result": "approve",
+    "comments": [],
+    "datetime": "2026-12-13T12:51:30Z"
+  }
+}

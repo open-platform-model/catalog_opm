@@ -7,7 +7,7 @@ import (
 	"list"
 	"strings"
 
-	c "opmodel.dev/core@v2"
+	c "opmodel.dev/core@v1"
 )
 
 /////////////////////////////////////////////////////////////////

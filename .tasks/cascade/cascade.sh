@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # task deps:cascade for catalog_opm: move the repo's two upstream pins in the working tree.
 #
-#   core     opmodel.dev/core@v2                 src/cue.mod/module.cue   shipped
+#   core     opmodel.dev/core@v1                 src/cue.mod/module.cue   shipped
 #   opm CLI  github.com/open-platform-model/cli  .opm-cli-version         release-tool
 #
 # Phase 2 cascade contract §5.2 and §6.1; workspace RELEASING.md, "What each repo's task
@@ -27,7 +27,7 @@ R=$CASCADE_RESOLVER
 cd "$(git rev-parse --show-toplevel)"
 
 CORE_FILE=src/cue.mod/module.cue
-CORE_KEY=opmodel.dev/core@v2
+CORE_KEY=opmodel.dev/core@v1
 CORE_MOD=opmodel.dev/core
 CLI_FILE=.opm-cli-version
 CLI_KEY=github.com/open-platform-model/cli

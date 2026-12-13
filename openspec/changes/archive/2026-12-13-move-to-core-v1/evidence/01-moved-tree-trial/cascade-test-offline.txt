@@ -1,0 +1,14 @@
+PASS stub checksum
+PASS pins.sh WORKTREE and HEAD agree
+PASS older.tsv is older than the tree
+PASS S1 no-op
+PASS S3 resolver error (exit 1)
+PASS S6 dirty tree
+PASS S7 language and tidy warnings, --expect
+PASS S7 tidy raising a frozen key stops the task
+PASS S7 tidy touching language.version stops the task
+PASS S7 an off-shape opm CLI tag stops the task before any edit
+PASS S2 older pins (and a second run exits 3)
+PASS S4 frozen
+SKIP S5: CASCADE_RESOLVER_REAL is not set
+cascade test exit 0

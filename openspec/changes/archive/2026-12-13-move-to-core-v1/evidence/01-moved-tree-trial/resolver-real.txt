@@ -1,0 +1,23 @@
+$ cascade-resolve.sh newest cue opmodel.dev/core@v1 --current v1.1.0 --repo-root .
+cascade-resolve: warning: new major available: `v2.0.0-beta.4` (prerelease)
+v1.2.0
+exit 0
+
+$ cascade-resolve.sh newest cue opmodel.dev/core@v1 --current v1.2.0 --repo-root .
+cascade-resolve: warning: new major available: `v2.0.0-beta.4` (prerelease)
+exit 3
+
+$ cascade-resolve.sh newest cue opmodel.dev/core@v1 --current v1.1.0 --expect v1.2.0 --repo-root .
+cascade-resolve: warning: new major available: `v2.0.0-beta.4` (prerelease)
+v1.2.0
+exit 0
+
+$ cascade-resolve.sh newest cue opmodel.dev/core@v1 --current v1.2.0 --expect v2.0.0-beta.4 --repo-root .
+cascade-resolve: ignoring --expect `v2.0.0-beta.4`: it is another major
+cascade-resolve: warning: new major available: `v2.0.0-beta.4` (prerelease)
+exit 3
+
+$ cascade-resolve.sh newest cue opmodel.dev/core@v2 --current v2.0.0-beta.4 --expect v1.2.0 --repo-root .
+cascade-resolve: ignoring --expect `v1.2.0`: it is another major
+exit 3
+

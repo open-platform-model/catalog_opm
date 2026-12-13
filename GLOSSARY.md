@@ -1,6 +1,6 @@
 # OPM first-party catalog
 
-The CUE module `opmodel.dev/catalogs/opm@v4`, rooted at `src/`. It instantiates the schema of `opmodel.dev/core@v2` into the published set of OPM Kubernetes building blocks that platforms and modules consume.
+The CUE module `opmodel.dev/catalogs/opm@v4`, rooted at `src/`. It instantiates the schema of `opmodel.dev/core@v1` into the published set of OPM Kubernetes building blocks that platforms and modules consume.
 
 ## Language
 

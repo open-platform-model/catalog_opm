@@ -20,7 +20,7 @@ OLDER=$HERE/testdata/older.tsv
 S1_CALLS=$HERE/testdata/s1-calls.txt
 
 CORE_FILE=src/cue.mod/module.cue
-CORE_KEY=opmodel.dev/core@v2
+CORE_KEY=opmodel.dev/core@v1
 CLI_FILE=.opm-cli-version
 CLI_KEY=github.com/open-platform-model/cli
 
@@ -82,7 +82,7 @@ set_older() {
   local core cli
   core=$(older_of "$CORE_KEY")
   cli=$(older_of "$CLI_KEY")
-  sed -i "/\"opmodel.dev\/core@v2\"/,/}/ s/v: \"[^\"]*\"/v: \"$core\"/" "$1/$CORE_FILE"
+  sed -i "/\"opmodel.dev\/core@v1\"/,/}/ s/v: \"[^\"]*\"/v: \"$core\"/" "$1/$CORE_FILE"
   printf '%s\n' "$cli" >"$1/$CLI_FILE"
 }
 
@@ -177,7 +177,7 @@ cat >"$WORK/bin/cue" <<'FAKE'
 set -euo pipefail
 f=cue.mod/module.cue
 case "$1 $2" in
-  "mod get") sed -i "/\"opmodel.dev\/core@v2\"/,/}/ s/v: \"[^\"]*\"/v: \"${3#*@}\"/" "$f" ;;
+  "mod get") sed -i "/\"opmodel.dev\/core@v1\"/,/}/ s/v: \"[^\"]*\"/v: \"${3#*@}\"/" "$f" ;;
   "mod tidy")
     case "${FAKE_CUE_TIDY:-}" in
       raise-k8s) sed -i '/"cue.dev\/x\/k8s.io@v0"/,/}/ s/v:\([[:space:]]*\)"[^"]*"/v:\1"v0.99.0"/' "$f" ;;

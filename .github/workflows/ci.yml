@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 env:
-  # vet resolves opmodel.dev/core@v2 and cue.dev/x/k8s.io@v0 from the registry.
+  # vet resolves opmodel.dev/core@v1 and cue.dev/x/k8s.io@v0 from the registry.
   # opmodel.dev -> GHCR; everything else from registry.cue.works. opm reads
   # OPM_REGISTRY (never CUE_REGISTRY); raw cue reads CUE_REGISTRY.
   CUE_REGISTRY: 'opmodel.dev=ghcr.io/open-platform-model,registry.cue.works'
@@ -28,7 +28,7 @@ jobs:
     name: Cite lint
     permissions:
       contents: read
-    uses: open-platform-model/.github/.github/workflows/cite-lint.yml@70abeb08e168b4c091c4d50542e1c8182d7aa4ee # .github main
+    uses: open-platform-model/.github/.github/workflows/cite-lint.yml@bb1a288e411b24dd08bf94f5813a0f8fefebb984 # .github main
 
   ci:
     name: Validate catalog

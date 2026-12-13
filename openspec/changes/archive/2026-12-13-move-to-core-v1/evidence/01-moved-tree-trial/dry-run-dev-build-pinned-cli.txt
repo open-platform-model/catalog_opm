@@ -1,0 +1,19 @@
+$ opm catalog version set 4.8.0-0.dev.1797109074.g6023cd8 ./src   (pinned cli 1.0.0-beta.13, moved tree; the tag is the branch tag of main 6023cd8, as an example of the form)
+00:08:03 INFO ✔ Set catalog version 4.8.0 -> 4.8.0-0.dev.1797109074.g6023cd8 (identity/identity.cue)
+$ opm catalog publish ./src --dry-run
+  kind            catalog
+  declaredPath    opmodel.dev/catalogs/opm@v4
+  cueModPath      opmodel.dev/catalogs/opm@v4
+  registryRepo    opmodel.dev/catalogs/opm
+  major           v4
+  tag             v4.8.0-0.dev.1797109074.g6023cd8
+  tag from        the artifact's own Version
+  identity        ModulePath  concrete = opmodel.dev/catalogs/opm@v4
+  identity        Version     concrete = 4.8.0-0.dev.1797109074.g6023cd8
+  local override  false
+  member gate     69 members checked, 0 refused
+  posture gate    26 traits checked, 0 refused
+  compat gate     dev-exempt (dev builds are neither judged nor a baseline)
+
+  GO — pushing opmodel.dev/catalogs/opm:v4.8.0-0.dev.1797109074.g6023cd8
+exit 0

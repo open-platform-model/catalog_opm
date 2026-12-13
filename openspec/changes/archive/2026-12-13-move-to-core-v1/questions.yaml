@@ -1,0 +1,858 @@
+idea: "The catalog moves from core major 2 to opmodel.dev/core at v1.2.0 on module major 1, and releases the next 4.x minor"
+idea_history: []
+claims:
+  - id: "c1"
+    claim: "The catalog has no task of its own that moves the core pin to another major; the build runs cue mod get and cue mod tidy in src"
+    mark: true
+    source: "Taskfile.yml:264"
+    read_at: "6023cd8"
+  - id: "c2"
+    claim: "The cascade files of the catalog hold the key of core at major 2 in one place that the pin reader and the cascade task both read"
+    mark: false
+    source: ".tasks/cascade/pins.sh:21"
+    read_at: "6023cd8"
+  - id: "c3"
+    claim: "The org workflow repo holds a sha256 of the catalog's cascade files, so a changed key there needs a partner change in that repo first"
+    mark: true
+    source: "evidence/01-moved-tree-trial"
+    read_at: "6023cd8"
+  - id: "c4"
+    claim: "The resolver of the org workflows at the pinned commit takes a core 1 tag for a catalog that pins core at major 1, and ignores a core 2 tag"
+    mark: true
+    source: "evidence/01-moved-tree-trial"
+    read_at: "6023cd8"
+  - id: "c5"
+    claim: "Outside src, fewer than twenty live files name core at major 2 as the schema of the catalog"
+    mark: true
+    source: "AGENTS.md:3"
+    read_at: "6023cd8"
+  - id: "c6"
+    claim: "On a pull request the publish gates still compare the members with the published 4.8.0 although the committed version is already published"
+    mark: true
+    source: "evidence/01-moved-tree-trial"
+    read_at: "6023cd8"
+  - id: "c7"
+    claim: "The docs bundle of the catalog builds on the moved tree with no change of the docs config"
+    mark: true
+    source: "evidence/01-moved-tree-trial"
+    read_at: "6023cd8"
+  - id: "c8"
+    claim: "The catalog change must carry a new pin of the org workflows, to the commit that holds the partner change"
+    mark: true
+    source: "evidence/01-moved-tree-trial"
+    read_at: "6023cd8"
+  - id: "c9"
+    claim: "The wiring check of the catalog does not read the key of core, so the move leaves it green"
+    mark: true
+    source: ".tasks/cascade/wiring-check.yaml:1"
+    read_at: "6023cd8"
+  - id: "c10"
+    claim: "The branch publish of a dev build passes with the cli that the catalog pins today, because a dev build is outside the compat gate"
+    mark: true
+    source: "evidence/01-moved-tree-trial"
+    read_at: "6023cd8"
+  - id: "c11"
+    claim: "71 files under src import core at major 2, one line each, and the module file pins it at v2.0.0-beta.4"
+    mark: true
+    source: "src/cue.mod/module.cue:13"
+    read_at: "6023cd8"
+  - id: "c12"
+    claim: "Three cascade files and two of their test data files hold the key of core at major 2: the pin reader, the cascade task, the test script, the older-versions table and the expected resolver calls"
+    mark: true
+    source: ".tasks/cascade/pins.sh:21"
+    read_at: "6023cd8"
+  - id: "c13"
+    claim: "Eight live files outside src and outside the cascade files name core at major 2 as the schema of the catalog: the guide, the readme, the glossary, the OpenSpec config, one workflow comment and one docs note"
+    mark: true
+    source: "AGENTS.md:73"
+    read_at: "6023cd8"
+  - id: "c14"
+    claim: "The version of the catalog is written only on the release pull request, by the release workflow"
+    mark: true
+    source: "openspec/config.yaml:85"
+    read_at: "6023cd8"
+  - id: "c15"
+    claim: "In the catalog a feat title cuts a minor release, a title with an exclamation mark is never used, and a move across a major is a hand-made pull request"
+    mark: true
+    source: "i2c.yaml:153"
+    read_at: "6023cd8"
+  - id: "c16"
+    claim: "The release tool counts only commits that change a file under src"
+    mark: true
+    source: "references/release-publishing.md:57"
+    read_at: "6023cd8"
+  - id: "c17"
+    claim: "The check task passes on the moved tree: format, vet, listing, descriptions, 76 rendered-output fixtures, the index, the docs bundles and the wiring check"
+    mark: true
+    source: "evidence/01-moved-tree-trial"
+    read_at: "6023cd8"
+  - id: "c18"
+    claim: "With the cli that the catalog pins today, the publish gates dry run of the moved tree is refused for two members that did not change; with a build that holds the fix it reports no changed member"
+    mark: true
+    source: "evidence/01-moved-tree-trial"
+    read_at: "6023cd8"
+  - id: "c19"
+    claim: "The cascade suite of the catalog passes on the moved tree, offline and with the real resolver"
+    mark: true
+    source: "evidence/01-moved-tree-trial"
+    read_at: "6023cd8"
+  - id: "c20"
+    claim: "The catalog names the commit of the org workflows in six places of five workflow files, and keeps a copy of the wiring check"
+    mark: true
+    source: "references/cascade-wiring.md:31"
+    read_at: "6023cd8"
+  - id: "c21"
+    claim: "The org workflow repo names core at major 2 in the expected pair of a core release, in the changelog source of the breaking check and in its copy of the catalog pin reader, and it stores the sha256 of the catalog pin reader and cascade task"
+    mark: true
+    source: "evidence/01-moved-tree-trial"
+    read_at: "6023cd8"
+  - id: "c22"
+    claim: "A change of the shared library of the org workflows touches both cascade actions, so one live receiver moves first as the canary"
+    mark: true
+    source: "evidence/01-moved-tree-trial"
+    read_at: "6023cd8"
+  - id: "c23"
+    claim: "Two Dependabot pull requests are open in the catalog, both on action pins in workflow files, and one finished change of another session stands unarchived on main"
+    mark: true
+    source: "openspec/changes/expose-traffic-policy-and-claim-ref/tasks.md:1"
+    read_at: "6023cd8"
+  - id: "c24"
+    claim: "The catalog has no specs: its OpenSpec schema has no specs artifact, and a change carries skip_specs"
+    mark: true
+    source: "openspec/config.yaml:56"
+    read_at: "6023cd8"
+  - id: "c25"
+    claim: "No file under src changed on main since the release of 4.8.0"
+    mark: true
+    source: "src/cue.mod/module.cue:1"
+    read_at: "6023cd8"
+critical: []
+entries:
+  - id: "q1"
+    type: "decision"
+    phase: "idea"
+    scope: "product"
+    kind: "question"
+    status: "settled"
+    opened_by: "idea"
+    replaces: null
+    asked: "2026-12-12T23:12:35Z"
+    question: "Which core does the catalog build on, and what does it release?"
+    background: "The catalog is typed against core on module major 2, a beta line. Core 1.2.0 was released on module major 1 with the same schema. The road to version 1 of the tools puts every repo on core 1.2.0."
+    options:
+      a: "Core 1.2.0 on module major 1, released as the next minor of the 4 line"
+      b: "Core 1.2.0 on module major 1, released as a new major line of the catalog"
+    pros:
+      a: "A consumer keeps its import path of the catalog, and every member keeps its value"
+      b: "A consumer chooses the moment of the move by a change of its import path"
+    cons:
+      a: "A consumer on core 2 that takes the minor gets both core majors in its dependency graph"
+      b: "Every consumer must edit every import of the catalog, for a change that alters no member"
+    recommended: "a"
+    reason: "The owner decided it in the approved road, and the members keep their values."
+    stakes: null
+    stopped: null
+    holds_up: null
+    predicted_answer: "a"
+    predicted_outcome: "The release pull request after the merge proposes 4.9.0, and the compat gate reports no refused member"
+    answer:
+      choice: "a"
+      text: null
+      why: "The approved road of 2026-12-12, stage 3: 'The catalog moves and releases the next 4.x minor.' Its table of open lines says: 'The catalog stays on its version 4 line'."
+      by: "owner"
+      rule: null
+      at: "2026-12-12T23:12:35Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+    asked_in:
+      via: "chat"
+      message: null
+      key: null
+  - id: "q2"
+    type: "decision"
+    phase: "idea"
+    scope: "product"
+    kind: "question"
+    status: "settled"
+    opened_by: "q1"
+    replaces: null
+    asked: "2026-12-12T23:12:35Z"
+    question: "What comes first: the move of the catalog, or the fix of the publish gate in the cli?"
+    background: "The cli that publishes the catalog refuses the moved catalog as a stable version, for two members that did not change. The refusal is a defect of the cli. A prerelease or a dev build is outside that gate."
+    options:
+      a: "The gate is fixed first: the cli releases a beta with the fix, the catalog pins that cli, then the catalog moves"
+      b: "The catalog moves on a prerelease line first"
+      c: "The catalog moves last, after the tools"
+    pros:
+      a: "The order of the road stays, and the defect is gone for every catalog author"
+      b: "The moves start at once"
+      c: "The tools start at once"
+    cons:
+      a: "One cli release more before the catalog moves"
+      b: "The catalog gets prerelease settings that it does not have"
+      c: "It rests on the Go kernel working with both core majors in one graph, which nobody has run"
+    recommended: "a"
+    reason: "The fix is small and lives in one repo."
+    stakes: null
+    stopped: null
+    holds_up: null
+    predicted_answer: "a"
+    predicted_outcome: "The pin file of the catalog names a cli with the fix before this change is built, and the publish gates dry run of the pull request passes"
+    answer:
+      choice: "a"
+      text: null
+      why: "The owner's answer of 2026-12-12 in the thread of the road: 'The gate is fixed first (your recommendation)'."
+      by: "owner"
+      rule: null
+      at: "2026-12-12T23:12:35Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+    asked_in:
+      via: "chat"
+      message: null
+      key: null
+  - id: "q3"
+    type: "decision"
+    phase: "idea"
+    scope: "product"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q1"
+    replaces: null
+    asked: "2026-12-12T23:12:35Z"
+    question: "What does this change hold, and what stays out of it?"
+    options:
+      a: "The imports and the pin under src, the key of core in the cascade files and their test data, each live line that names core 2 as the schema of the catalog, and the pin of the org workflows to the commit that holds the partner change. Out: the bump of the pinned cli, the partner change in the org workflow repo, the changelog, the archive and the notes that record what was measured on an old core"
+      b: "The same, with the cascade files in a second pull request"
+      c: "The same, with the pinned cli bumped inside this change"
+    cons:
+      b: "Between the two merges the pin reader finds no core pin on main, so the cascade and its tests are blind to core"
+      c: "The bump of the pinned cli is a release-tool change of its own type, and the dry run of this pull request must already run on the fixed cli"
+    recommended: "a"
+    reason: "One pull request leaves main whole at each step: the pin reader, its tests and the source agree in every commit."
+    predicted_answer: null
+    predicted_outcome: "One pull request with three sections, and the cascade suite is green at each section"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T23:12:35Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q4"
+    type: "decision"
+    phase: "idea"
+    scope: "product"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q1"
+    replaces: null
+    asked: "2026-12-12T23:12:35Z"
+    question: "Which title type does the pull request take?"
+    options:
+      a: "feat with the scope deps: a minor release, 4.9.0"
+      b: "fix with the scope deps: a patch release, 4.8.1"
+    cons:
+      b: "The owner decided on a minor, and a patch would hide a change of the dependency graph of every consumer"
+    recommended: "a"
+    reason: "The release rules of the repo give a minor for a feat title, and the road names a minor."
+    predicted_answer: null
+    predicted_outcome: "The release pull request after the merge proposes 4.9.0"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T23:12:35Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q5"
+    type: "decision"
+    phase: "idea"
+    scope: "product"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q1"
+    replaces: null
+    asked: "2026-12-12T23:12:35Z"
+    question: "What does a consumer of the catalog have to do?"
+    options:
+      a: "Nothing to keep working on 4.8.0. A consumer that takes 4.9.0 while it is still on core 2 gets both core majors in its graph; the release waits for two checks of that case, which the session of the road runs on the dev build of the branch"
+      b: "Name the minor as safe for every consumer with no check"
+    cons:
+      b: "Nobody has run the Go kernel on a graph with both core majors, and a catalog release cannot be taken back"
+    recommended: "a"
+    reason: "The values of the members do not change, but the graph of a consumer does, and only a run can show that the kernel accepts it."
+    predicted_answer: null
+    predicted_outcome: "The proposal names the two checks as gates of the release, outside the slices"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T23:12:35Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: "The two checks on the dev build can show that a module on core 2 cannot take the minor, and then the version line of the release is the owner's decision again."
+    observed: null
+  - id: "q6"
+    type: "decision"
+    phase: "idea"
+    scope: "product"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q1"
+    replaces: null
+    asked: "2026-12-12T23:12:36Z"
+    question: "Which behaviours of this change are critical?"
+    options:
+      a: "Two, both by the criterion public contract, named in the design in words: every beta and GA member keeps its value against 4.8.0, and the output of every transformer stays the same"
+      b: "None"
+    cons:
+      b: "Platforms and modules pin the catalog, and a changed member breaks them with no change on their side"
+    recommended: "a"
+    reason: "A changed member or a changed output breaks code outside the repo."
+    predicted_answer: null
+    predicted_outcome: "The design holds a section on the two behaviours, and the seam map says which row catches each"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T23:12:36Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q7"
+    type: "decision"
+    phase: "idea"
+    scope: "flow"
+    kind: "choice"
+    status: "settled"
+    opened_by: "idea"
+    replaces: null
+    asked: "2026-12-12T23:13:57Z"
+    question: "Does this change deliver a task line of an enhancement entry?"
+    options:
+      a: "No: the proposal says None"
+      b: "Yes, a line of an entry"
+    cons:
+      b: "The move to core 1.2.0 is a step of the road to version 1, which is no enhancement entry"
+    recommended: "a"
+    reason: "The road to version 1 is tracked by one issue in the org workflow repo, not by an entry of the store."
+    predicted_answer: null
+    predicted_outcome: "The proposal holds an Enhancement section with the word None"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T23:13:57Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q8"
+    type: "decision"
+    phase: "idea"
+    scope: "flow"
+    kind: "choice"
+    status: "settled"
+    opened_by: "idea"
+    replaces: null
+    asked: "2026-12-12T23:13:57Z"
+    question: "Which issue tracks this change?"
+    options:
+      a: "The tracker issue of the road, open-platform-model/.github#38"
+      b: "A new issue in the catalog repo"
+    cons:
+      b: "A second issue would split the record of the road"
+    recommended: "a"
+    reason: "The session of the road named that issue for every change of the road."
+    predicted_answer: null
+    predicted_outcome: "The pull request names open-platform-model/.github#38"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T23:13:57Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q9"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q3"
+    replaces: null
+    asked: "2026-12-12T23:13:57Z"
+    question: "Which parts does the move have?"
+    options:
+      a: "Four parts in the repo: the moved module, the cascade files, the text that names the schema, and the pin of the org workflows. Two more that the repo cannot prove: a consumer that is still on core 2, and what GitHub runs after the merge"
+    cons: null
+    recommended: "a"
+    reason: "Each part has its own files and its own check, and the two outside parts are named so that the plan says who proves them."
+    predicted_answer: null
+    predicted_outcome: "The seam map holds seven rows"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T23:13:57Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q10"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q3"
+    replaces: null
+    asked: "2026-12-12T23:13:57Z"
+    question: "Where do the tests of the moved module go?"
+    options:
+      a: "The check task of the repo, task check, on the moved tree"
+    cons: null
+    recommended: "a"
+    reason: "It is the one seam of the module in this repo, and the fixtures compare the output of every transformer with a stored literal."
+    predicted_answer: null
+    predicted_outcome: "task check exits 0 on the moved tree"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T23:13:57Z"
+    thoughts: null
+    evidence: "evidence/01-moved-tree-trial"
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q11"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q3"
+    replaces: null
+    asked: "2026-12-12T23:13:57Z"
+    question: "Where do the tests go that every member keeps its value?"
+    options:
+      a: "The publish gates in a dry run, opm catalog publish ./src --dry-run, with the pinned cli, as the required job runs them"
+      b: "An own comparison of the exported values of the two trees"
+    cons:
+      b: "A second comparator beside the one that guards every release, which the repo would have to keep"
+    recommended: "a"
+    reason: "The gate that guards the real release is the one that must pass, and it reads the published 4.8.0 from the registry."
+    predicted_answer: null
+    predicted_outcome: "The dry run reports 36 compared and 0 refused, and its only refusal on a pull request is the version that is already published"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T23:13:57Z"
+    thoughts: null
+    evidence: "evidence/01-moved-tree-trial"
+    leads_to: "none"
+    doubt: "The gate compares 36 beta and GA members and skips the 8 alpha members, and the pass of the dry run was seen only on a local build of the cli, because the cli with the fix is not released."
+    observed: null
+  - id: "q12"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q3"
+    replaces: null
+    asked: "2026-12-12T23:13:57Z"
+    question: "Where do the tests of the cascade files go?"
+    options:
+      a: "The cascade suite, task deps:cascade:test, and the pin reader, bash .tasks/cascade/pins.sh"
+    cons: null
+    recommended: "a"
+    reason: "It is the one seam of these files, and it fails when the pin reader does not report the core pin of the tree."
+    predicted_answer: null
+    predicted_outcome: "The suite passes offline and with the real resolver, and the pin reader prints the core row with the key of major 1"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T23:13:57Z"
+    thoughts: null
+    evidence: "evidence/01-moved-tree-trial"
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q13"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q3"
+    replaces: null
+    asked: "2026-12-12T23:13:57Z"
+    question: "Where do the tests of the pin of the org workflows go?"
+    options:
+      a: "The wiring check with its online mode, bash .tasks/cascade/wiring-check.sh --pin-on-main, and a comparison of the three files with the table and the pin reader of the org workflows at the pinned commit"
+    cons: null
+    recommended: "a"
+    reason: "The wiring check proves one commit on the main branch in all six places, and the comparison proves that this commit knows the new files."
+    predicted_answer: null
+    predicted_outcome: "The wiring check prints its ok line with the new commit, the three sha256 equal the table at that commit, and the two pin readers print the same rows"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T23:13:57Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q14"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q3"
+    replaces: null
+    asked: "2026-12-12T23:13:58Z"
+    question: "Where do the tests of the text that names the schema go?"
+    options:
+      a: "A search of the tree for the old name, with a written list of the places that keep it: the changelog, the archive of changes, and the notes that record what was measured on an old core"
+    cons: null
+    recommended: "a"
+    reason: "A search is the only thing that reads the text, and the list of kept places is short."
+    predicted_answer: null
+    predicted_outcome: "The search prints no line outside the list"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T23:13:58Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q15"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q5"
+    replaces: null
+    asked: "2026-12-12T23:13:58Z"
+    question: "What proves that a consumer still on core 2 can take the moved catalog?"
+    options:
+      a: "Not proven by a test of this repo: the session of the road runs two checks on the dev build of the branch before the release pull request merges, a build of library on core 1.2.0 and a render of a module on core 2"
+      b: "A consumer fixture inside the catalog repo"
+    cons:
+      b: "A fixture cannot import the tree as a published dependency without a registry, and the rules forbid a second module in the repo"
+    recommended: "a"
+    reason: "Only a published build can be pinned by a consumer, and the dev build of the branch is one."
+    predicted_answer: null
+    predicted_outcome: "The design names the two checks as gates of the release"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T23:13:58Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q16"
+    type: "decision"
+    phase: "idea"
+    scope: "architecture"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q1"
+    replaces: null
+    asked: "2026-12-12T23:13:58Z"
+    question: "What proves the release as 4.9.0 and the first runs of the cascade on the new pin?"
+    options:
+      a: "Not proven by a test: the release pull request shows the version, its own run of the required job rehearses the publish gates on the new version, and the first cascade runs on the new pin are read by the session of the road"
+    cons: null
+    recommended: "a"
+    reason: "No check of a repo can start a workflow or the release tool."
+    predicted_answer: null
+    predicted_outcome: "The release pull request proposes 4.9.0"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T23:13:58Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q17"
+    type: "decision"
+    phase: "idea"
+    scope: "program-design"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q3"
+    replaces: null
+    asked: "2026-12-12T23:13:58Z"
+    question: "Which commands move the pin of core?"
+    options:
+      a: "In src: cue mod get opmodel.dev/core@v1.2.0, then the tidy task of the repo"
+      b: "The pin task of the workspace root"
+    cons:
+      b: "It is no file of this repo, it also moves the Kubernetes types, and it reads no hold"
+    recommended: "a"
+    reason: "The two commands are the ones that the cascade task of the repo itself runs, and they work in a lone clone."
+    predicted_answer: null
+    predicted_outcome: "The module file changes in two lines: the key and the version of core"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T23:13:58Z"
+    thoughts: null
+    evidence: "evidence/01-moved-tree-trial"
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q18"
+    type: "decision"
+    phase: "idea"
+    scope: "program-design"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q3"
+    replaces: null
+    asked: "2026-12-12T23:13:58Z"
+    question: "Does the pin of the org workflows ride this change, or a pull request of its own?"
+    options:
+      a: "It rides this change, as its last section"
+      b: "A pin pull request of its own, after this change merges"
+    cons:
+      b: "Between the two merges the org workflows refuse to push for the catalog, because its files differ from the copy that its pin knows"
+    recommended: "a"
+    reason: "The guide of the org workflow repo asks for it, and main is whole after one merge."
+    predicted_answer: null
+    predicted_outcome: "One pull request holds the cascade files and the six commit ids"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T23:13:58Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: "The guide of the catalog says that a pin pull request changes nothing but the six commit ids, so a reviewer can read this change as a break of that rule."
+    observed: null
+  - id: "q19"
+    type: "decision"
+    phase: "idea"
+    scope: "program-design"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q3"
+    replaces: null
+    asked: "2026-12-12T23:13:59Z"
+    question: "When are the bytes of the pin reader and the cascade task fixed?"
+    options:
+      a: "In the plan: the design gives the exact edit of each file and the sha256 of the result, so the partner change is written from the plan"
+      b: "After the build: the partner change reads the files from the branch"
+    cons:
+      b: "The build then waits in its middle for a merge in another repo"
+    recommended: "a"
+    reason: "The edit is one token in three lines, and the trial gave the sha256 of the result."
+    predicted_answer: null
+    predicted_outcome: "The sha256 of the two built files equal the two values in the design"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T23:13:59Z"
+    thoughts: null
+    evidence: "evidence/01-moved-tree-trial"
+    leads_to: "none"
+    doubt: "A fix round that changes one byte of the pin reader or of the cascade task after the partner change merged makes the stored sha256 wrong, and the partner change must be made a second time."
+    observed: null
+  - id: "q20"
+    type: "decision"
+    phase: "idea"
+    scope: "program-design"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q3"
+    replaces: null
+    asked: "2026-12-12T23:13:59Z"
+    question: "Does the repo get a lasting check that refuses a second core major?"
+    options:
+      a: "No: the search of this change runs once, and the module file shows a second major in every later diff"
+      b: "Yes: a task that refuses a module file with two core keys"
+    cons:
+      b: "One more gate for a case that the diff of the module file already shows"
+    recommended: "a"
+    reason: "The repo asks for the simplest thing that meets a real need, and no such import was ever added."
+    predicted_answer: null
+    predicted_outcome: "The change adds no task"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T23:13:59Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: "A later import of core at major 2 in one file passes every check of the repo, and only the review of the module file stops it."
+    observed: null
+  - id: "q21"
+    type: "decision"
+    phase: "idea"
+    scope: "program-design"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q3"
+    replaces: null
+    asked: "2026-12-12T23:13:59Z"
+    question: "Which sentences about a break of the core beta stay as they are?"
+    options:
+      a: "They stay: the change rewrites only the lines that name core 2 as the schema of the catalog"
+      b: "They are rewritten for core 1"
+    cons:
+      b: "It changes a rule of the owner on breaks, which the move does not ask for"
+    recommended: "a"
+    reason: "The rule is still true for any break of core, and its wording is the owner's."
+    predicted_answer: null
+    predicted_outcome: "The three sentences are unchanged in the diff"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T23:13:59Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q22"
+    type: "decision"
+    phase: "idea"
+    scope: "program-design"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q3"
+    replaces: null
+    asked: "2026-12-12T23:13:59Z"
+    question: "Where do the two rules land that a later author needs?"
+    options:
+      a: "In the cascade reference of the repo, references/cascade-wiring.md"
+    cons: null
+    recommended: "a"
+    reason: "The repo's rule on decisions names a file under docs or references as their home."
+    predicted_answer: null
+    predicted_outcome: "The reference gains one section, and the check of durable decisions passes"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "rule"
+      rule: "i2c.yaml"
+      at: "2026-12-12T23:13:59Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null
+  - id: "q23"
+    type: "decision"
+    phase: "idea"
+    scope: "slices"
+    kind: "choice"
+    status: "settled"
+    opened_by: "q3"
+    replaces: null
+    asked: "2026-12-12T23:13:59Z"
+    question: "How is the change cut into slices?"
+    options:
+      a: "Three slices: the catalog builds on core 1.2.0 (source, pin, cascade files and their test data); the text names core 1 (the eight files and the two rules for a later author); the org workflows are pinned at the commit that knows the new files"
+      b: "Two slices, with the text inside the first"
+    cons:
+      b: "The first slice ships, and text and source in one commit hide which lines are the contract"
+    recommended: "a"
+    reason: "Each slice ends green, the first crosses every layer, and the slice that needs the partner commit is the last."
+    predicted_answer: null
+    predicted_outcome: "Three task sections, each green under the check task and the cascade suite"
+    answer:
+      choice: "a"
+      text: null
+      why: null
+      by: "agent"
+      rule: null
+      at: "2026-12-12T23:13:59Z"
+    thoughts: null
+    evidence: null
+    leads_to: "none"
+    doubt: null
+    observed: null

@@ -18,7 +18,7 @@ top=$(git rev-parse --show-toplevel)
 cd "$top"
 
 CORE_FILE=src/cue.mod/module.cue
-CORE_KEY=opmodel.dev/core@v2
+CORE_KEY=opmodel.dev/core@v1
 CLI_FILE=.opm-cli-version
 CLI_KEY=github.com/open-platform-model/cli
 # Contract §2.2: a valid version.

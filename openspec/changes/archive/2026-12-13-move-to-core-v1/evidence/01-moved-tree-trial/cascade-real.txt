@@ -1,0 +1,15 @@
+$ task -x deps:cascade   (real resolver at .github 70abeb08, moved tree)
+cascade-resolve: warning: new major available: `v2.0.0-beta.4` (prerelease)
+task: Failed to run task "deps:cascade": exit status 3
+exit 3
+
+$ CASCADE_EXPECT="opmodel.dev/core@v2=v2.0.0-beta.4" task -x deps:cascade   (the pair a core 2 release sends today)
+cascade-resolve: warning: new major available: `v2.0.0-beta.4` (prerelease)
+task: Failed to run task "deps:cascade": exit status 3
+exit 3
+
+$ bash .tasks/cascade/pins.sh WORKTREE
+opmodel.dev/core@v1	core	shipped	v1.2.0	
+github.com/open-platform-model/cli	opm CLI	release-tool	v1.0.0-beta.13	
+
+$ git status --short

@@ -10,7 +10,7 @@ deps: {
 		v:       "v0.12.0"
 		default: true
 	}
-	"opmodel.dev/core@v2": {
-		v: "v2.0.0-beta.4"
+	"opmodel.dev/core@v1": {
+		v: "v1.2.0"
 	}
 }
