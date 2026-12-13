@@ -1,0 +1,11 @@
+{
+  "plan": {
+    "outcome": "reviewed",
+    "source": "autonomy",
+    "criteria": [],
+    "reason": "The autonomy of the run is run, so the plan gate showed the plan to the owner and judged no criterion. The owner approved the plan in the Plannotator Inbox on 2026-12-13 with approve and build, and gave no line comment. The build starts when the two things that land first have landed.",
+    "result": "approve",
+    "comments": [],
+    "datetime": "2026-12-13T09:16:30Z"
+  }
+}
