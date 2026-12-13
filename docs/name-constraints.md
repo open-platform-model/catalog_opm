@@ -1,6 +1,6 @@
 # Name constraints: where they go and how they behave
 
-Core (`opmodel.dev/core@v2`, from `v2.0.0-alpha.6`) gives every `#Resource`, `#Trait` and `#Blueprint` a hidden slot `#nameConstraint: _`, and `#Component` asserts the resolved `metadata.resourceName` against the conjunction of every attached primitive's slot (enhancement 0019: dot-hostile primitives declare a `#nameConstraint`, and the component asserts the resolved name against their conjunction). This note is the catalog side of that contract: what a catalog author declares, where, and two evaluator behaviours that are invisible in review.
+Core (`opmodel.dev/core@v1` from `v1.2.0`; on the major 2 line from `v2.0.0-alpha.6`) gives every `#Resource`, `#Trait` and `#Blueprint` a hidden slot `#nameConstraint: _`, and `#Component` asserts the resolved `metadata.resourceName` against the conjunction of every attached primitive's slot (enhancement 0019: dot-hostile primitives declare a `#nameConstraint`, and the component asserts the resolved name against their conjunction). This note is the catalog side of that contract: what a catalog author declares, where, and two evaluator behaviours that are invisible in review.
 
 ## The rule: the primitive that owns the reason declares the constraint
 

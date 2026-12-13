@@ -11,14 +11,14 @@
 
 ## 2. The text names core 1
 
-- [ ] 2.1 `AGENTS.md`: name `opmodel.dev/core@v1` in the first paragraph and in Dependencies, and give the row `main` of the branch table the sentence of `design.md`. Leave the Mentions rule and the sentence on a break of the core beta as they are
-- [ ] 2.2 `README.md`, `GLOSSARY.md` and `openspec/config.yaml`: name `opmodel.dev/core@v1` as the schema of the catalog, in the three lines that `design.md` lists
-- [ ] 2.3 `.github/workflows/ci.yml`: name `opmodel.dev/core@v1` in the comment of the workflow `env`
-- [ ] 2.4 `docs/name-constraints.md`: give the first sentence the words of `design.md`, and leave the measured lines as they are
-- [ ] 2.5 `references/cascade-wiring.md`: add the section "Moving core across a major" with the list of places that hold the key of core
-- [ ] 2.6 `references/cascade-wiring.md`: add to that section the rule that a change of the pin reader, the cascade task or the classes needs the matching change in the org workflow repo merged first, and carries the pin of that commit
-- [ ] 2.7 Show the Done when line: `git grep -n 'core@v2' -- . ':!CHANGELOG.md' ':!openspec/changes'` prints one line, the Mentions rule of `AGENTS.md`, and `references/cascade-wiring.md` holds the section "Moving core across a major" with its two rules
-- [ ] 2.8 `task check` green (commit type `docs`)
+- [x] 2.1 `AGENTS.md`: name `opmodel.dev/core@v1` in the first paragraph and in Dependencies, and give the row `main` of the branch table the sentence of `design.md`. Leave the Mentions rule and the sentence on a break of the core beta as they are
+- [x] 2.2 `README.md`, `GLOSSARY.md` and `openspec/config.yaml`: name `opmodel.dev/core@v1` as the schema of the catalog, in the three lines that `design.md` lists
+- [x] 2.3 `.github/workflows/ci.yml`: name `opmodel.dev/core@v1` in the comment of the workflow `env`
+- [x] 2.4 `docs/name-constraints.md`: give the first sentence the words of `design.md`, and leave the measured lines as they are
+- [x] 2.5 `references/cascade-wiring.md`: add the section "Moving core across a major" with the list of places that hold the key of core
+- [x] 2.6 `references/cascade-wiring.md`: add to that section the rule that a change of the pin reader, the cascade task or the classes needs the matching change in the org workflow repo merged first, and carries the pin of that commit
+- [x] 2.7 Show the Done when line: `git grep -n 'core@v2' -- . ':!CHANGELOG.md' ':!openspec/changes'` prints one line, the Mentions rule of `AGENTS.md`, and `references/cascade-wiring.md` holds the section "Moving core across a major" with its two rules
+- [x] 2.8 `task check` green (commit type `docs`)
 
 ## 3. The org workflows are pinned at the commit that knows the new files
 

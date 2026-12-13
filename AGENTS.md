@@ -1,6 +1,6 @@
 # catalog_opm repository guide
 
-This repo defines and publishes one first-party OPM catalog: the CUE module `opmodel.dev/catalogs/opm@v4`, rooted at `src/`. It is the canonical set of OPM Kubernetes building blocks (`#Resource`, `#Trait`, `#Blueprint`, `#ComponentTransformer`) that platform and module authors consume. It is typed against `opmodel.dev/core@v2`, instantiates its constructs and defines none. Members are intentional OPM abstractions (`container`, `volume`, `scaling`) that may differ from Kubernetes on purpose. Experimental candidates live here at `v1alpha1`: alpha promises nothing (enhancement 0010).
+This repo defines and publishes one first-party OPM catalog: the CUE module `opmodel.dev/catalogs/opm@v4`, rooted at `src/`. It is the canonical set of OPM Kubernetes building blocks (`#Resource`, `#Trait`, `#Blueprint`, `#ComponentTransformer`) that platform and module authors consume. It is typed against `opmodel.dev/core@v1`, instantiates its constructs and defines none. Members are intentional OPM abstractions (`container`, `volume`, `scaling`) that may differ from Kubernetes on purpose. Experimental candidates live here at `v1alpha1`: alpha promises nothing (enhancement 0010).
 
 The catalog is pure CUE plus the tooling to validate, index and publish it. The one Go program is `tools/kindgen/`, its own module, never shipped. It generates the Kubernetes kind table in `src/schemas/kinds/`. The catalog reference is not committed: docs-kit's `opm-docs` builds it from the module into the `catalog-opm` docs bundle.
 
@@ -8,7 +8,7 @@ The catalog is pure CUE plus the tooling to validate, index and publish it. The 
 
 | Branch | Line | What may land |
 | --- | --- | --- |
-| `main` | `opmodel.dev/catalogs/opm@v4`, stable `v4.x.x` | All catalog work. It stays stable through the OPM beta while it depends on the `core@v2` beta line. |
+| `main` | `opmodel.dev/catalogs/opm@v4`, stable `v4.x.x` | All catalog work. It depends on the stable core line, `opmodel.dev/core@v1`. |
 | `v1` | retired v1 line | Fixes only, `1.0.x` releases. Never merge `main` into it. |
 
 Release-please keeps `versioning: prerelease` with `prerelease: false` on `main`. A `feat!:` PR title bumps the major and the module path; a core beta break that would force an `opm` major needs owner sign-off.
@@ -70,7 +70,7 @@ openspec/                OpenSpec workspace: config.yaml (constitution), schemas
 
 ## Dependencies
 
-- `opmodel.dev/core@v2`: the schema the catalog instantiates.
+- `opmodel.dev/core@v1`: the schema the catalog instantiates.
 - `cue.dev/x/k8s.io@v0`: vendored Kubernetes types. A bump of its pin moves `KUBERNETES_VERSION` in `Taskfile.yml` and runs `task generate:kinds` in the same PR.
 - Go, at the version in `tools/kindgen/go.mod`: only for `task test:kindgen` and `task generate:kinds`.
 - `cue vet` needs a reachable registry. Export `CUE_REGISTRY` and `OPM_REGISTRY` as the workspace registry reference says before raw `cue` outside `task`.

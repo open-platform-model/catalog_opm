@@ -20,7 +20,7 @@ context: |
 
   This repo defines and publishes the first-party OPM catalog, one CUE module rooted at `src/`
   (`opmodel.dev/catalogs/opm@v4`, the abstraction catalog). It is typed entirely against
-  `opmodel.dev/core@v2` and instantiates its constructs (`#Resource`, `#Trait`, `#Blueprint`,
+  `opmodel.dev/core@v1` and instantiates its constructs (`#Resource`, `#Trait`, `#Blueprint`,
   `#ComponentTransformer`); it defines no new core constructs. Platforms subscribe to it and
   modules demand contracts from it, always as a published dependency, never by filesystem path.
   The catalog is pure CUE. The only Go code is `tools/kindgen/`, which generates

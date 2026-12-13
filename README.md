@@ -31,7 +31,7 @@ CHANGELOG.md             release notes, kept outside the module root so they do
 
 ## Dependencies
 
-- `opmodel.dev/core@v2` — the OPM schema the catalog instantiates.
+- `opmodel.dev/core@v1` — the OPM schema the catalog instantiates.
 - `cue.dev/x/k8s.io@v0` — vendored Kubernetes types.
 
 ## Release lifecycle

@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 env:
-  # vet resolves opmodel.dev/core@v2 and cue.dev/x/k8s.io@v0 from the registry.
+  # vet resolves opmodel.dev/core@v1 and cue.dev/x/k8s.io@v0 from the registry.
   # opmodel.dev -> GHCR; everything else from registry.cue.works. opm reads
   # OPM_REGISTRY (never CUE_REGISTRY); raw cue reads CUE_REGISTRY.
   CUE_REGISTRY: 'opmodel.dev=ghcr.io/open-platform-model,registry.cue.works'
