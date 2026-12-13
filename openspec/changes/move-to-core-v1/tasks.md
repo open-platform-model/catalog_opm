@@ -1,13 +1,13 @@
 ## 1. The catalog builds on core 1.2.0
 
-- [ ] 1.1 Check the start state: `.opm-cli-version` names a release of the opm CLI later than `v1.0.0-beta.13`. When it does not, stop and report: the bump of the pinned cli to a release with the fix of the publish gate lands first, as a pull request of its own
-- [ ] 1.2 In each of the 71 files under `src/` that import core, change the line `c "opmodel.dev/core@v2"` to `c "opmodel.dev/core@v1"`, and change no other line
-- [ ] 1.3 In `src/`, run `cue mod get opmodel.dev/core@v1.2.0`, then `task tidy`. The module file then holds the key `opmodel.dev/core@v1` at `v1.2.0`, no key of core at major 2, and no other changed line
-- [ ] 1.4 `.tasks/cascade/pins.sh` and `.tasks/cascade/cascade.sh`: set `CORE_KEY=opmodel.dev/core@v1`, and name `opmodel.dev/core@v1` in the header comment of `cascade.sh`, as `design.md` gives the lines
-- [ ] 1.5 `.tasks/cascade/test.sh`: set `CORE_KEY=opmodel.dev/core@v1` and name `core@v1` in its two `sed` programs. `.tasks/cascade/testdata/older.tsv`: the core row reads `opmodel.dev/core@v1`, a tab, `v1.1.0`. `.tasks/cascade/testdata/s1-calls.txt`: its two lines name `opmodel.dev/core@v1`
-- [ ] 1.6 `task generate:index:check` passes with no change of `src/INDEX.md`
-- [ ] 1.7 Show the Done when line: `git grep -n 'core@v2' -- src .tasks/cascade` prints nothing; `bash .tasks/cascade/pins.sh WORKTREE` prints the core row with `opmodel.dev/core@v1` and `v1.2.0`; `sha256sum .tasks/cascade/pins.sh .tasks/cascade/cascade.sh` prints the two values of `design.md`; `opm catalog publish ./src --dry-run` with the pinned cli reports 0 refused members in its compat gate, and its only refusal is the version that is already published
-- [ ] 1.8 `task deps:cascade:test` and `task check` green (commit type `feat(deps)`)
+- [x] 1.1 Check the start state: `.opm-cli-version` names a release of the opm CLI later than `v1.0.0-beta.13`. When it does not, stop and report: the bump of the pinned cli to a release with the fix of the publish gate lands first, as a pull request of its own
+- [x] 1.2 In each of the 71 files under `src/` that import core, change the line `c "opmodel.dev/core@v2"` to `c "opmodel.dev/core@v1"`, and change no other line
+- [x] 1.3 In `src/`, run `cue mod get opmodel.dev/core@v1.2.0`, then `task tidy`. The module file then holds the key `opmodel.dev/core@v1` at `v1.2.0`, no key of core at major 2, and no other changed line
+- [x] 1.4 `.tasks/cascade/pins.sh` and `.tasks/cascade/cascade.sh`: set `CORE_KEY=opmodel.dev/core@v1`, and name `opmodel.dev/core@v1` in the header comment of `cascade.sh`, as `design.md` gives the lines
+- [x] 1.5 `.tasks/cascade/test.sh`: set `CORE_KEY=opmodel.dev/core@v1` and name `core@v1` in its two `sed` programs. `.tasks/cascade/testdata/older.tsv`: the core row reads `opmodel.dev/core@v1`, a tab, `v1.1.0`. `.tasks/cascade/testdata/s1-calls.txt`: its two lines name `opmodel.dev/core@v1`
+- [x] 1.6 `task generate:index:check` passes with no change of `src/INDEX.md`
+- [x] 1.7 Show the Done when line: `git grep -n 'core@v2' -- src .tasks/cascade` prints nothing; `bash .tasks/cascade/pins.sh WORKTREE` prints the core row with `opmodel.dev/core@v1` and `v1.2.0`; `sha256sum .tasks/cascade/pins.sh .tasks/cascade/cascade.sh` prints the two values of `design.md`; `opm catalog publish ./src --dry-run` with the pinned cli reports 0 refused members in its compat gate, and its only refusal is the version that is already published
+- [x] 1.8 `task deps:cascade:test` and `task check` green (commit type `feat(deps)`)
 
 ## 2. The text names core 1
 

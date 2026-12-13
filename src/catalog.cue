@@ -12,7 +12,7 @@
 package opm
 
 import (
-	c "opmodel.dev/core@v2"
+	c "opmodel.dev/core@v1"
 	id "opmodel.dev/catalogs/opm/identity"
 	t "opmodel.dev/catalogs/opm/transformers"
 	res "opmodel.dev/catalogs/opm/resources/v1beta1"

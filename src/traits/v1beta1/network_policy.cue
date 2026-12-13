@@ -2,7 +2,7 @@ package v1beta1
 
 import (
 	id "opmodel.dev/catalogs/opm/identity"
-	c "opmodel.dev/core@v2"
+	c "opmodel.dev/core@v1"
 )
 
 // WHY: Modelled as a TRAIT on the workload rather than a standalone resource, and

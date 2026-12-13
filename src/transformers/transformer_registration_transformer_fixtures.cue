@@ -3,7 +3,7 @@
 package transformers
 
 import (
-	c "opmodel.dev/core@v2"
+	c "opmodel.dev/core@v1"
 	res "opmodel.dev/catalogs/opm/resources/v1alpha1"
 	tra "opmodel.dev/catalogs/opm/traits/v1alpha1"
 )
