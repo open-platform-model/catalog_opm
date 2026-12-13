@@ -22,8 +22,8 @@
 
 ## 3. The org workflows are pinned at the commit that knows the new files
 
-- [ ] 3.1 Check the start state: the session that runs the road has named the commit of the org workflow repo that holds the partner change, and `gh api repos/open-platform-model/.github/compare/<commit>...main --jq .status` prints `identical` or `ahead`. With no such commit, stop and report: the partner change lands first
-- [ ] 3.2 Replace the commit id in the six references that `references/cascade-wiring.md` lists, in `release.yml`, `deps-cascade.yml`, `cascade-gates.yml`, `ci.yml` and `cascade-task.yml`, and change nothing else in those lines
-- [ ] 3.3 Replace `.tasks/cascade/wiring-check.sh` with the file of the org workflow repo at that commit when the two differ, and move `CITE_LINT_REF` in `Taskfile.yml` when the default of the cite-lint workflow at that commit differs, as `references/cascade-wiring.md` says
-- [ ] 3.4 Show the Done when line: `bash .tasks/cascade/wiring-check.sh --pin-on-main` prints its ok line with the new commit; the sha256 of `pins.sh`, `classes` and `cascade.sh` equal the rows of `mirror_sources` for the catalog at that commit; `wiring/pins.sh` of that commit, with `CASCADE_PINS_REPO=catalog_opm`, prints the same rows as `bash .tasks/cascade/pins.sh HEAD`
-- [ ] 3.5 `task workflows:scan:test` green with the pinned scanner on `PATH`, and `task check` green (commit type `ci(deps)`)
+- [x] 3.1 Check the start state: the session that runs the road has named the commit of the org workflow repo that holds the partner change, and `gh api repos/open-platform-model/.github/compare/<commit>...main --jq .status` prints `identical` or `ahead`. With no such commit, stop and report: the partner change lands first
+- [x] 3.2 Replace the commit id in the six references that `references/cascade-wiring.md` lists, in `release.yml`, `deps-cascade.yml`, `cascade-gates.yml`, `ci.yml` and `cascade-task.yml`, and change nothing else in those lines
+- [x] 3.3 Replace `.tasks/cascade/wiring-check.sh` with the file of the org workflow repo at that commit when the two differ, and move `CITE_LINT_REF` in `Taskfile.yml` when the default of the cite-lint workflow at that commit differs, as `references/cascade-wiring.md` says
+- [x] 3.4 Show the Done when line: `bash .tasks/cascade/wiring-check.sh --pin-on-main` prints its ok line with the new commit; the sha256 of `pins.sh`, `classes` and `cascade.sh` equal the rows of `mirror_sources` for the catalog at that commit; `wiring/pins.sh` of that commit, with `CASCADE_PINS_REPO=catalog_opm`, prints the same rows as `bash .tasks/cascade/pins.sh HEAD`
+- [x] 3.5 `task workflows:scan:test` green with the pinned scanner on `PATH`, and `task check` green (commit type `ci(deps)`)
