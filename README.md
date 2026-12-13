@@ -34,6 +34,20 @@ CHANGELOG.md             release notes, kept outside the module root so they do
 - `opmodel.dev/core@v1` — the OPM schema the catalog instantiates.
 - `cue.dev/x/k8s.io@v0` — vendored Kubernetes types.
 
+### Which tools fit which release
+
+The catalog and the tool that renders with it must be built on the same major of core. The tools are the OPM library, the `opm` CLI and the opm-controller.
+
+| Catalog release | Built on | Tools that render with it |
+| --- | --- | --- |
+| `v4.9.0` and later | core 1.2.0 | tools built on core 1 |
+| `v4.8.0` and earlier | core 2 prereleases | tools built on a core 2 prerelease: every CLI up to `1.0.0-beta.14`, and each library and controller release from before its move to core 1.2.0 |
+
+With the wrong pair, the render of a workload fails with `output is not concrete`. The fix is to pin the catalog release that fits the tool:
+
+- In a module or a platform module, run `cue mod get opmodel.dev/catalogs/opm@v4.8.0`.
+- In a cluster, set the version of the catalog in the `Platform` named `cluster` to `4.8.0`. A fresh `opm controller install` writes the newest catalog release into that `Platform`, also when the CLI is older than the catalog.
+
 ## Release lifecycle
 
 The module has its own release cadence, independent of any consumer.
