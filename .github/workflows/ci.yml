@@ -28,7 +28,7 @@ jobs:
     name: Cite lint
     permissions:
       contents: read
-    uses: open-platform-model/.github/.github/workflows/cite-lint.yml@bb1a288e411b24dd08bf94f5813a0f8fefebb984 # .github main
+    uses: open-platform-model/.github/.github/workflows/cite-lint.yml@38b9c834bc71233a0e7ddf50a0a4595a3b285273 # .github main
 
   ci:
     name: Validate catalog
