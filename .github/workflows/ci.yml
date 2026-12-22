@@ -2,11 +2,11 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, v4]
   pull_request:
   # Dispatched by release.yml onto the release-please branch — a PR created
-  # with GITHUB_TOKEN never fires pull_request, so the required check on the
-  # protected main branch needs this route.
+  # with GITHUB_TOKEN never fires pull_request, so the required check on a
+  # protected release branch needs this route.
   workflow_dispatch:
 
 env:
@@ -61,6 +61,29 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash .tasks/cascade/wiring-check.sh --pin-on-main
+
+      # v4 releases 4.x only, and main releases no major that a branch holds.
+      # It refuses the release pull request that would break this, before
+      # release.yml checks it again. The dispatched run on a release branch has
+      # no base_ref, so the base is read from the branch name. Local: task
+      # release:line:check.
+      - name: Release line of the base branch
+        if: github.event_name == 'pull_request' || startsWith(github.ref_name, 'release-please--branches--')
+        env:
+          BASE_BRANCH: ${{ github.base_ref }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if [ -z "$BASE_BRANCH" ]; then
+            BASE_BRANCH="${REF_NAME#release-please--branches--}"
+            BASE_BRANCH="${BASE_BRANCH%%--*}"
+          fi
+          .github/scripts/release-line.sh check "$BASE_BRANCH"
+
+      # The script of the step above, against a throwaway origin. Local: task
+      # release:line:test.
+      - name: Release line scenarios (offline)
+        run: bash .github/scripts/release-line-test.sh
 
       # Offline: every active change declares its durable decisions (task check
       # runs the same). After the wiring check, which allows only SHA-pinned
@@ -169,6 +192,7 @@ jobs:
           rm -rf "${tmp}" opm-linux-amd64.tar.gz checksums.txt
 
       # Every publish gate runs, nothing is pushed. On a PR or a push to main
+      # or v4
       # the committed version is usually live already, so already-published as
       # the ONLY refusal still passes (the caller-side tolerance, since
       # enhancement 0011 makes an already-published version always a refusal —

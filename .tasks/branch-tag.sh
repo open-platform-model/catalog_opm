@@ -22,7 +22,7 @@ set -euo pipefail
 #                runs for a given commit
 #   short_sha    seven hex characters of HEAD, prefixed with 'g'
 #
-# Refuses to run on the main branch, and refuses to run with a dirty worktree
+# Refuses to run on a release branch (main, v4), and with a dirty worktree
 # (a dirty tree would lie about the SHA the consumer ends up with).
 #
 # Usage (from the repo root):
@@ -57,8 +57,8 @@ cd "$CUE_DIR"
 # ── Guardrails ────────────────────────────────────────────────────────────────
 
 branch=$(git rev-parse --abbrev-ref HEAD)
-if [[ "$branch" == "main" ]]; then
-  echo "Error: refuse to compute a branch tag on main — use the release-please flow." >&2
+if [[ "$branch" == "main" || "$branch" == "v4" ]]; then
+  echo "Error: refuse to compute a branch tag on $branch — use the release-please flow." >&2
   exit 2
 fi
 

@@ -3,7 +3,9 @@ name: Branch publish
 on:
   push:
     branches-ignore:
+      # The release branches publish releases, never dev catalogs.
       - main
+      - v4
       # Bot branches never publish dev catalogs: the release cascade's
       # deps/cascade, release-please's release heads and Dependabot's bumps.
       # Their trees are bot-written, so no packages: write token runs them
