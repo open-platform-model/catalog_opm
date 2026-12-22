@@ -8,8 +8,11 @@ The catalog is pure CUE plus the tooling to validate, index and publish it. The 
 
 | Branch | Line | What may land |
 | --- | --- | --- |
-| `main` | `opmodel.dev/catalogs/opm@v4`, stable `v4.x.x` | All catalog work. It depends on the stable core line, `opmodel.dev/core@v1`. |
-| `v1` | retired v1 line | Fixes only, `1.0.x` releases. Never merge `main` into it. |
+| `main` | `opmodel.dev/catalogs/opm@v4`, stable `v4.x.x` | All catalog work, by PR. It depends on the stable core line, `opmodel.dev/core@v1`. Once `v4` exists, `main` releases no `4.x` version. |
+| `v4` | fixes and minors of `opm` `4.x` | By PR. A fix lands on `main` first, then here as a cherry-pick; when `main` no longer has the code, it comes here directly and the PR says so. No breaking change. |
+| `v1` | retired v1 line | Fixes only, `1.0.x` releases. |
+
+Never merge `main` into `v4` or `v1`. `v4` is cut just before the first breaking change on `main`.
 
 Release-please keeps `versioning: prerelease` with `prerelease: false` on `main`. A `feat!:` PR title bumps the major and the module path; a core beta break that would force an `opm` major needs owner sign-off.
 
@@ -103,7 +106,8 @@ openspec/                OpenSpec workspace: config.yaml (constitution), schemas
 | `task branch-tag` | Print the deterministic `-dev` tag for HEAD | To predict a branch build |
 | `task deps:release-check` | Fail on a `-0.dev.` pin or a tracked local module file (CI runs it on release branches) | Anywhere, safe |
 | `task -x deps:cascade` (and `:title`, `:body`, `:test`) | The cascade's per-repo task. Always use `-x`: plain `task` turns exit 3 into 201 | Only in a cascade run or its test |
-| `task check` | fmt check, vet, listing, descriptions, fixtures, fixture tags, INDEX, kindgen tests, docs bundle check, doc-comment limit, durable decisions, cascade wiring | Before you finish |
+| `task release:line:check BRANCH=<branch>` (and `release:line:test`) | Refuse a manifest version that the branch may not release (reads `origin`; needs jq) / test that script (offline) | Before a release PR merges / after a script edit |
+| `task check` | fmt check, vet, listing, descriptions, fixtures, fixture tags, INDEX, kindgen tests, docs bundle check, doc-comment limit, durable decisions, cascade wiring, release line test | Before you finish |
 | `task check:commit` | fmt check, vet, durable decisions; no lint task exists | Before every commit except a tests commit |
 
 ## Style
