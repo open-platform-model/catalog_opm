@@ -303,6 +303,18 @@ tasks:
     cmds:
       - bash .tasks/cascade/test.sh
 
+  release:line:check:
+    desc: "Refuse a version of .release-please-manifest.json that BRANCH (default main) may not release"
+    vars:
+      BRANCH: '{{.BRANCH | default "main"}}'
+    cmds:
+      - .github/scripts/release-line.sh check '{{.BRANCH}}'
+
+  release:line:test:
+    desc: Scenario test of the release line script, against a throwaway origin (offline)
+    cmds:
+      - bash .github/scripts/release-line-test.sh
+
   ## Aggregate
 
   check:commit:
@@ -313,7 +325,7 @@ tasks:
       - task: openspec:check
 
   check:
-    desc: Format check, vet, listing, descriptions, rendered-output fixtures, fixture tags, INDEX freshness, the kind table generator tests, the docs bundle check, doc-comment report, the durable-decisions check, and the cascade wiring check
+    desc: Format check, vet, listing, descriptions, rendered-output fixtures, fixture tags, INDEX freshness, the kind table generator tests, the docs bundle check, doc-comment report, the durable-decisions check, the cascade wiring check, and the release line test
     cmds:
       - task: fmt:check
       - task: vet
@@ -327,6 +339,7 @@ tasks:
       - task: docs:check
       - task: openspec:check
       - task: cascade:wiring:check
+      - task: release:line:test
 
   workflows:scan:install:
     desc: Install zizmor at ZIZMOR_VERSION into DIR (linux amd64), checked against ZIZMOR_SHA256 before anything from it runs
