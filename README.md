@@ -56,7 +56,7 @@ The module has its own release cadence, independent of any consumer.
 - Merging the release PR tags `opm-vX.Y.Z` and creates the GitHub Release. Bare `vX.Y.Z` tags predate the component tags and stay resolvable.
 - The same `release.yml` run then publishes the module with `opm catalog publish` against `ghcr.io/open-platform-model` — the committed tree exactly, gated by the publish pipeline (enhancement 0011).
 
-The module path is pinned to major `@v4` and ships stable `v4.x.x` releases; a break is a new major (the `v2.x.x-alpha.x` line of the core-v2 rollout, enhancement 0010, closed at `2.0.0`). The `v1` maintenance branch keeps the retired v1 line on `1.0.x` fix releases.
+The module path is pinned to major `@v4` and ships stable `v4.x.x` releases; a break is a new major (the `v2.x.x-alpha.x` line of the core-v2 rollout, enhancement 0010, closed at `2.0.0`). Fixes and minors of `4.x` release from `main`, and from a branch `v4` once `main` moves to the next major. The `v1` maintenance branch keeps the retired v1 line on `1.0.x` fix releases.
 
 ## Retired: the `k8s` module
 

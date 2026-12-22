@@ -1,9 +1,15 @@
 name: Release
 
+# This one file releases from main and from v4 (the fixes and minors of
+# opm 4.x). Before release-please, release-line.sh refuses a version that the
+# branch may not release. Docs bundles publish from main only: a release on v4
+# starts docs.yml on main with its tag.
+
 on:
   push:
     branches:
       - main
+      - v4
 
 # Each job grants exactly what its steps use (the repo default token is
 # read-only). Git and PR writes in release-please go through the release App
@@ -19,11 +25,34 @@ env:
   CUE_REGISTRY: 'opmodel.dev=ghcr.io/open-platform-model,registry.cue.works'
 
 jobs:
+  release-line:
+    name: Release line
+    # Refuses, before any tag is made, a version that this branch may not
+    # release. It holds no Environment and no key. A refusal skips
+    # release-please, so no release is cut.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Clone the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # release-line.sh reads whether a tag is in the history.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check the release line of the branch
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: .github/scripts/release-line.sh check "$BRANCH"
+
   release-please:
     name: Release Please
+    needs: release-line
     runs-on: ubuntu-latest
     # The only job that reads RELEASE_APP_PRIVATE_KEY. Environment release
-    # deploys from main only, so no branch workflow can read the key.
+    # deploys from main and v4 only, so no other branch workflow can read the
+    # key.
     environment: release
     # GITHUB_TOKEN only logs in to GHCR for the fixture gate (packages: read)
     # and dispatches ci.yml onto the release branch (actions: write).
@@ -63,7 +92,7 @@ jobs:
           # advance below needs it, and passes it to its own git calls.
           persist-credentials: false
 
-      # The rendered-output fixture gate runs on the pushed main commit BEFORE
+      # The rendered-output fixture gate runs on the pushed commit BEFORE
       # release-please, which is what pushes the opm-vX.Y.Z tag when a release
       # PR has merged. The release PR passed Validate catalog, but branch
       # protection is not strict and an admin can merge past the check, so the
@@ -108,6 +137,9 @@ jobs:
           token: ${{ steps.app-token.outputs.token }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+          # The branch of the run: without it release-please works on the
+          # default branch, also when v4 was pushed.
+          target-branch: ${{ github.ref_name }}
 
       # The opm CLI pin lives in .opm-cli-version only, so a bump never edits a
       # workflow file. The grep refuses a missing, empty or malformed file here,
@@ -134,7 +166,7 @@ jobs:
       # command — no x-release-please-version annotation, which would be a
       # second writer and reintroduce drift). The
       # write is surgical and idempotent, so release-please force-updating its
-      # branch just makes this step converge again on the next main push.
+      # branch just makes this step converge again on the next push.
       # The write is a source edit and resolves nothing, so the step needs no
       # registry login (checked against an unreachable registry, 2026-10-03).
       #
@@ -156,7 +188,7 @@ jobs:
           app_git() { git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${auth}" "$@"; }
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          BRANCH="release-please--branches--main--components--opm"
+          BRANCH="release-please--branches--${GITHUB_REF_NAME}--components--opm"
           if ! app_git fetch origin "$BRANCH" 2>/dev/null; then
             echo "no open release branch - nothing to advance"
             exit 0
@@ -174,9 +206,9 @@ jobs:
 
       # A PR created with GITHUB_TOKEN never triggers pull_request workflows,
       # so the required CI check would sit pending forever on the protected
-      # main branch. workflow_dispatch events are exempt from that suppression
+      # branch. workflow_dispatch events are exempt from that suppression
       # — dispatch CI onto the release branch so the check run lands on the PR
-      # head SHA. Runs on every push to main so an updated release PR is
+      # head SHA. Runs on every push so an updated release PR is
       # re-checked too; if no release branch exists there is nothing to do.
       # Runs after the version advance so the check covers the pushed head.
       - name: Trigger required CI on the release PR
@@ -185,7 +217,7 @@ jobs:
         run: |
           gh workflow run ci.yml \
             --repo "$GITHUB_REPOSITORY" \
-            --ref "release-please--branches--main--components--opm" \
+            --ref "release-please--branches--${GITHUB_REF_NAME}--components--opm" \
             || echo "no open release branch - nothing to trigger"
 
   publish-cue:
@@ -350,7 +382,8 @@ jobs:
   # catalog-opm-docs), built from the released tag and published as <version>.0 by docs-kit's publish.yml
   # (docs-kit docs/contracts.md C5). It runs here, in the run the release-PR
   # merge starts, because publish.yml publishes only from refs/heads/main: a
-  # `release: published` trigger would run on the tag ref and be refused.
+  # `release: published` trigger would run on the tag ref and be refused. A
+  # run of v4 is refused too, so there dispatch-docs starts the publish.
   # It runs only when publish-cue pushed the module (its published output, set
   # right after the push), so the reference never describes a version GHCR
   # does not serve; always() keeps a post-job step that fails publish-cue
@@ -367,7 +400,7 @@ jobs:
   publish-docs:
     name: Publish the opm docs bundles
     needs: [release-please, publish-cue]
-    if: always() && needs.publish-cue.outputs.published == 'true'
+    if: always() && needs.publish-cue.outputs.published == 'true' && github.ref == 'refs/heads/main'
     strategy:
       fail-fast: false
       matrix:
@@ -381,6 +414,29 @@ jobs:
       project: ${{ matrix.project }}
       mode: release
       tag: ${{ needs.release-please.outputs.opm_tag_name }}
+
+  # A release on v4 cannot publish its own bundles (publish-docs above), so
+  # this job starts docs.yml on main in release mode with its tag, once per
+  # bundle. It checks nothing out and holds actions: write alone.
+  dispatch-docs:
+    name: Start the opm docs bundles on main
+    needs: [release-please, publish-cue]
+    if: always() && needs.publish-cue.outputs.published == 'true' && github.ref == 'refs/heads/v4'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [catalog-opm, catalog-opm-docs]
+    permissions:
+      actions: write
+    steps:
+      - name: Dispatch docs.yml on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PROJECT: ${{ matrix.project }}
+          TAG: ${{ needs.release-please.outputs.opm_tag_name }}
+        run: gh workflow run docs.yml --ref main -f project="$PROJECT" -f mode=release -f tag="$TAG"
 
   # The release cascade (workspace RELEASING.md, "Notify after publish"): tell library,
   # opm-controller and cli that opm-vX.Y.Z is on GHCR. It waits only for the push

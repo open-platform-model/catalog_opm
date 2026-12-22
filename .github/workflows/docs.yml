@@ -16,8 +16,9 @@ name: Docs
 #
 #   pull_request       check: build and lint, publish nothing
 #   push to main       edge: publish the commit as the edge build
-#   workflow_dispatch  release: the recovery when release.yml's publish-docs
-#                      job did not run for an opm release. Only for releases
+#   workflow_dispatch  release: started by release.yml's dispatch-docs job for
+#                      a release on v4, and by hand as the recovery when
+#                      release.yml published no bundle. Only for releases
 #                      whose tree declares the project in docs-kit.cue (the
 #                      tree's config is read first, C5): catalog-opm from the
 #                      first release with docs-kit.cue (earlier tags have the
