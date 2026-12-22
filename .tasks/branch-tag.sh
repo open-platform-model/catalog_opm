@@ -58,7 +58,7 @@ cd "$CUE_DIR"
 
 branch=$(git rev-parse --abbrev-ref HEAD)
 if [[ "$branch" == "main" || "$branch" == "v4" ]]; then
-  echo "Error: refuse to compute a branch tag on $branch — use the release-please flow." >&2
+  echo "Error: refuse to compute a branch tag on $branch; use the release-please flow." >&2
   exit 2
 fi
 

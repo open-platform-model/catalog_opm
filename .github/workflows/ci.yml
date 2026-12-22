@@ -63,7 +63,7 @@ jobs:
         run: bash .tasks/cascade/wiring-check.sh --pin-on-main
 
       # v4 releases 4.x only, and main releases no major that a branch holds.
-      # It refuses the release pull request that would break this, before
+      # This refuses the release pull request that would break that, before
       # release.yml checks it again. The dispatched run on a release branch has
       # no base_ref, so the base is read from the branch name. Local: task
       # release:line:check.
@@ -192,9 +192,8 @@ jobs:
           rm -rf "${tmp}" opm-linux-amd64.tar.gz checksums.txt
 
       # Every publish gate runs, nothing is pushed. On a PR or a push to main
-      # or v4
-      # the committed version is usually live already, so already-published as
-      # the ONLY refusal still passes (the caller-side tolerance, since
+      # or v4 the committed version is usually live already, so already-published
+      # as the ONLY refusal still passes (the caller-side tolerance, since
       # enhancement 0011 makes an already-published version always a refusal —
       # same pattern as cli's publish-templates.sh); any other refusal fails.
       # On the dispatched release-branch run the version has been advanced, so
