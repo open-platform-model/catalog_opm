@@ -42,7 +42,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: open-platform-model/.github
-          ref: bb1a288e411b24dd08bf94f5813a0f8fefebb984 # .github main
+          ref: 38b9c834bc71233a0e7ddf50a0a4595a3b285273 # .github main
           path: org-github
           persist-credentials: false
 
