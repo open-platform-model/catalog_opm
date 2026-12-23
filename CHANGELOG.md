@@ -1,5 +1,13 @@
 # Changelog
 
+## [4.9.2](https://github.com/open-platform-model/catalog_opm/compare/opm-v4.9.1...opm-v4.9.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* **blueprints:** render a workload that leaves its settings out ([#214](https://github.com/open-platform-model/catalog_opm/issues/214)) ([c6fe8ba](https://github.com/open-platform-model/catalog_opm/commit/c6fe8ba4119799e358225a87810c6cdf16b0b653))
+* **transformers:** refuse settings that kubernetes refuses for the kind ([#212](https://github.com/open-platform-model/catalog_opm/issues/212)) ([be004d9](https://github.com/open-platform-model/catalog_opm/commit/be004d9d9907c072dbd3fd285b8915110825475e))
+
 ## [4.9.1](https://github.com/open-platform-model/catalog_opm/compare/opm-v4.9.0...opm-v4.9.1) (2026-12-23)
 
 
