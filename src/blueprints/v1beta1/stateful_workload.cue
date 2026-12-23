@@ -83,6 +83,14 @@ import (
 	spec: {
 		statefulWorkload: #StatefulWorkloadSchema
 		container:        spec.statefulWorkload.container
+
+		// WHY: the defaults are load-bearing. The composed traits declare open
+		// values, and the kernel refuses a component that holds one, so a
+		// module that leaves a setting out would not render. They are the
+		// defaults of Kubernetes.
+		scaling: count: int | *1
+		restartPolicy: string | *"Always"
+		updateStrategy: type: string | *"RollingUpdate"
 	}
 	if spec.statefulWorkload.volumes != _|_ {
 		spec: volumes: spec.statefulWorkload.volumes

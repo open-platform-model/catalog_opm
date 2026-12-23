@@ -88,9 +88,13 @@ import (
 		statelessWorkload: #StatelessWorkloadSchema
 		container:         spec.statelessWorkload.container
 
-		// WHY: the defaults are load-bearing. The two traits declare an open
-		// `bool`, and the kernel refuses a component that holds one, so
-		// without them a module that sets neither field does not render.
+		// WHY: the defaults are load-bearing. The composed traits declare open
+		// values, and the kernel refuses a component that holds one, so a
+		// module that leaves a setting out would not render. They are the
+		// defaults of Kubernetes.
+		scaling: count: int | *1
+		restartPolicy: string | *"Always"
+		updateStrategy: type: string | *"RollingUpdate"
 		hostPid: bool | *false
 		hostIpc: bool | *false
 	}

@@ -68,6 +68,12 @@ import (
 	spec: {
 		taskWorkload: #TaskWorkloadSchema
 		container:    spec.taskWorkload.container
+
+		// WHY: the defaults are load-bearing. The composed traits declare open
+		// values, and the kernel refuses a component that holds one, so a
+		// module that leaves a setting out would not render. Kubernetes
+		// has no default that a Job accepts; this is the one of the transformer.
+		restartPolicy: string | *"OnFailure"
 	}
 	if spec.taskWorkload.jobConfig != _|_ {
 		spec: jobConfig: spec.taskWorkload.jobConfig

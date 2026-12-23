@@ -69,6 +69,12 @@ import (
 		scheduledTaskWorkload: #ScheduledTaskWorkloadSchema
 		container:             spec.scheduledTaskWorkload.container
 		cronJobConfig:         spec.scheduledTaskWorkload.cronJobConfig
+
+		// WHY: the defaults are load-bearing. The composed traits declare open
+		// values, and the kernel refuses a component that holds one, so a
+		// module that leaves a setting out would not render. Kubernetes
+		// has no default that a Job accepts; this is the one of the transformer.
+		restartPolicy: string | *"OnFailure"
 	}
 	if spec.scheduledTaskWorkload.restartPolicy != _|_ {
 		spec: restartPolicy: spec.scheduledTaskWorkload.restartPolicy
