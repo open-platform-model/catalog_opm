@@ -69,6 +69,13 @@ import (
 	spec: {
 		daemonWorkload: #DaemonWorkloadSchema
 		container:      spec.daemonWorkload.container
+
+		// WHY: the defaults are load-bearing. The composed traits declare open
+		// values, and the kernel refuses a component that holds one, so a
+		// module that leaves a setting out would not render. They are the
+		// defaults of Kubernetes.
+		restartPolicy: string | *"Always"
+		updateStrategy: type: string | *"RollingUpdate"
 	}
 	if spec.daemonWorkload.restartPolicy != _|_ {
 		spec: restartPolicy: spec.daemonWorkload.restartPolicy

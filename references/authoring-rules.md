@@ -62,7 +62,7 @@ Covers how to file, list, name and write a catalog member: version-segment filin
 - A string-literal key in a catalog map: use `(pkg.#X.metadata.fqn)`.
 - Bumping the x/k8s.io pin without `KUBERNETES_VERSION` and `task generate:kinds`.
 - Deriving the file location from the fqn: the segment never enters the fqn.
-- A blueprint that composes a trait with an open scalar (`hostPid: bool`) and sets no default in its wrapper: the kernel refuses every module that leaves the field unset, and `cue vet` accepts it. Give the flat field a default (`hostPid: bool | *false`).
+- A blueprint that composes a trait with an open value (`hostPid: bool`, or an enum such as `restartPolicy`) and sets no default in its wrapper: the kernel refuses every module that leaves the field unset, and `cue vet` accepts it. Give the flat field a default (`hostPid: bool | *false`), and add the blueprint to the fixtures of the unset settings.
 - Adding a trait to `composedTraits` of a published blueprint: the compat gate of a publish refuses it ("domain narrowed"). Embed the trait in the wrapper only, and say so in a comment.
 - A trait that several workload types share accepts a value that one Kubernetes kind refuses: do not narrow the published trait. In the transformer of that kind, unify the value with a definition that holds the accepted values, so that the render stops and names the field.
 
