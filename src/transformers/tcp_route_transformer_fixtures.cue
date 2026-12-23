@@ -82,3 +82,6 @@ _testTcpRouteBackendResolves: "\(_testTcpRouteTransformer.spec.rules[0].backendR
 	#component:      _testTcpRouteComponent
 	#context:        _testTcpRouteContext
 }).output.metadata.name)" & "shop-web"
+
+// Gateway API 1.6 serves TCPRoute at v1 only in its standard channel.
+_testTcpRouteApiVersion: "\(_testTcpRouteTransformer.apiVersion)" & "gateway.networking.k8s.io/v1"

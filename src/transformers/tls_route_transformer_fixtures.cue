@@ -61,6 +61,7 @@ _testTlsRouteComponent: {
 		}
 		tlsRoute: {
 			gatewayRef: name: "edge"
+			hostnames: ["shop.example.com"]
 			rules: [{backendPort: 80}]
 		}
 	}
@@ -82,3 +83,7 @@ _testTlsRouteBackendResolves: "\(_testTlsRouteTransformer.spec.rules[0].backendR
 	#component:      _testTlsRouteComponent
 	#context:        _testTlsRouteContext
 }).output.metadata.name)" & "shop-web"
+
+// Gateway API serves TLSRoute at v1 only in its standard channel.
+_testTlsRouteApiVersion: "\(_testTlsRouteTransformer.apiVersion)" & "gateway.networking.k8s.io/v1"
+_testTlsRouteHostnames: [for h in _testTlsRouteTransformer.spec.hostnames {h}] & ["shop.example.com"]
