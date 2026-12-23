@@ -47,6 +47,9 @@ import (
 		tr.#UpdateStrategyTrait,
 		tr.#SidecarContainersTrait,
 		tr.#InitContainersTrait,
+		tr.#SecurityContextTrait,
+		tr.#HostPIDTrait,
+		tr.#HostIPCTrait,
 	]
 
 	spec: statelessWorkload: #StatelessWorkloadSchema
@@ -66,6 +69,10 @@ import (
 	tr.#SidecarContainers
 
 	tr.#InitContainers
+	tr.#SecurityContext
+	tr.#HostPID
+
+	tr.#HostIPC
 
 	// WHY: The `if … != _|_` guards MUST stay hoisted at component level (outside
 	// the spec block): a guard whose condition references a nested non-scalar
@@ -78,6 +85,12 @@ import (
 	spec: {
 		statelessWorkload: #StatelessWorkloadSchema
 		container:         spec.statelessWorkload.container
+
+		// WHY: the defaults are load-bearing. The two traits declare an open
+		// `bool`, and the kernel refuses a component that holds one, so
+		// without them a module that sets neither field does not render.
+		hostPid: bool | *false
+		hostIpc: bool | *false
 	}
 	if spec.statelessWorkload.scaling != _|_ {
 		spec: scaling: spec.statelessWorkload.scaling
@@ -93,5 +106,14 @@ import (
 	}
 	if spec.statelessWorkload.initContainers != _|_ {
 		spec: initContainers: spec.statelessWorkload.initContainers
+	}
+	if spec.statelessWorkload.securityContext != _|_ {
+		spec: securityContext: spec.statelessWorkload.securityContext
+	}
+	if spec.statelessWorkload.hostPid != _|_ {
+		spec: hostPid: spec.statelessWorkload.hostPid
+	}
+	if spec.statelessWorkload.hostIpc != _|_ {
+		spec: hostIpc: spec.statelessWorkload.hostIpc
 	}
 }
