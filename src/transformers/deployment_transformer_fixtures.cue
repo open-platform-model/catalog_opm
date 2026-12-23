@@ -401,3 +401,66 @@ _testDeployNoSeccompPodRunAsNonRoot: [
 _testDeployNoSeccompPodProfileAbsent: [
 	if _testDeployNoSeccompTransformer.spec.template.spec.securityContext.seccompProfile != _|_ {"leaked"},
 ] & []
+
+// ---- Host namespaces: on renders, off renders nothing ---------------------
+// The stateless blueprint gives every component the two fields with the value
+// false, so an unguarded copy would add both to every Deployment.
+_testDeployHostOnComponent: {
+	#instance: {name: "istio", namespace: "istio-system", uuid: "00000000-0000-0000-0000-000000000000"}
+
+	res.#Container
+	tr.#HostPID
+	tr.#HostIPC
+
+	metadata: {
+		name: "istiod"
+		labels: "core.opmodel.dev/workload-type": "stateless"
+	}
+
+	spec: {
+		container: _testDeployContainer
+		hostPid:   true
+		hostIpc:   true
+	}
+}
+
+_testDeployHostOnTransformer: (#DeploymentTransformer.#transform & {
+	#moduleInstance: _testDeployModuleInstance
+	#component:      _testDeployHostOnComponent
+	#context:        _testDeployContext
+}).output
+
+_testDeployHostOnValues: [
+	if _testDeployHostOnTransformer.spec.template.spec.hostPID != _|_ {"hostPID \(_testDeployHostOnTransformer.spec.template.spec.hostPID)"},
+	if _testDeployHostOnTransformer.spec.template.spec.hostIPC != _|_ {"hostIPC \(_testDeployHostOnTransformer.spec.template.spec.hostIPC)"},
+] & ["hostPID true", "hostIPC true"]
+
+_testDeployHostOffComponent: {
+	#instance: {name: "istio", namespace: "istio-system", uuid: "00000000-0000-0000-0000-000000000000"}
+
+	res.#Container
+	tr.#HostPID
+	tr.#HostIPC
+
+	metadata: {
+		name: "istiod"
+		labels: "core.opmodel.dev/workload-type": "stateless"
+	}
+
+	spec: {
+		container: _testDeployContainer
+		hostPid:   false
+		hostIpc:   false
+	}
+}
+
+_testDeployHostOffTransformer: (#DeploymentTransformer.#transform & {
+	#moduleInstance: _testDeployModuleInstance
+	#component:      _testDeployHostOffComponent
+	#context:        _testDeployContext
+}).output
+
+_testDeployHostOffAbsent: [
+	if _testDeployHostOffTransformer.spec.template.spec.hostPID != _|_ {"hostPID"},
+	if _testDeployHostOffTransformer.spec.template.spec.hostIPC != _|_ {"hostIPC"},
+] & []

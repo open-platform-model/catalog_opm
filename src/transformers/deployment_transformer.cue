@@ -180,12 +180,13 @@ import (
 							runtimeClassName: #component.spec.runtimeClass
 						}
 
-						if #component.spec.hostPid != _|_ {
-							hostPID: #component.spec.hostPid
+						// Off is the Kubernetes default, so only `true` renders.
+						if #component.spec.hostPid != _|_ if #component.spec.hostPid {
+							hostPID: true
 						}
 
-						if #component.spec.hostIpc != _|_ {
-							hostIPC: #component.spec.hostIpc
+						if #component.spec.hostIpc != _|_ if #component.spec.hostIpc {
+							hostIPC: true
 						}
 
 						// SecurityContext: pod-level fields
