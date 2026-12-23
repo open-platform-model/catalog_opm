@@ -6,7 +6,9 @@ import (
 	res "opmodel.dev/catalogs/opm/resources/v1beta1"
 )
 
-// The restart policy of a workload's pods: Always, OnFailure or Never.
+// The restart policy of a workload's pods: Always, OnFailure or Never. The
+// render refuses what Kubernetes refuses: a stateless, stateful or daemon
+// workload takes only Always, a task or scheduled task never takes it.
 #RestartPolicyTrait: c.#Trait & {
 	metadata: {
 		modulePath:     "\(id.kindPrefix.traits)/v1beta1"

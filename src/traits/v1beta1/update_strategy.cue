@@ -7,7 +7,9 @@ import (
 )
 
 // How a workload replaces its pods on update: RollingUpdate, Recreate or
-// OnDelete.
+// OnDelete. The render refuses what Kubernetes refuses for the workload type:
+// OnDelete and partition when stateless, Recreate and maxSurge when stateful,
+// Recreate and partition for a daemon.
 #UpdateStrategyTrait: c.#Trait & {
 	metadata: {
 		modulePath:     "\(id.kindPrefix.traits)/v1beta1"

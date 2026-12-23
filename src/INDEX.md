@@ -687,6 +687,11 @@ CUE module: `opmodel.dev/catalogs/opm@v4`
 | `#TlsRouteTransformer` | `transformers/tls_route_transformer.cue` | TlsRouteTransformer creates Gateway API TLSRoutes from components with TlsRoute and Expose traits |
 | `#TransformerRegistrationTransformer` | `transformers/transformer_registration_transformer.cue` | TransformerRegistrationTransformer renders a provider module's claim as the cluster-scoped TransformerRegistration the controller accepts |
 | `#ValidatingWebhookTransformer` | `transformers/validating_webhook_transformer.cue` | ValidatingWebhookTransformer converts ValidatingWebhooks resources to Kubernetes ValidatingWebhookConfigurations |
+| `#DaemonSetStrategy` | `transformers/workload_helpers.cue` | #DaemonSetStrategy holds the update strategies of a DaemonSet |
+| `#DeploymentStrategy` | `transformers/workload_helpers.cue` | #DeploymentStrategy holds the update strategies of a Deployment |
+| `#ServiceRestartPolicy` | `transformers/workload_helpers.cue` | #ServiceRestartPolicy is the restart policy of a pod that keeps running, in a Deployment, a StatefulSet or a DaemonSet |
+| `#StatefulSetStrategy` | `transformers/workload_helpers.cue` | #StatefulSetStrategy holds the update strategies of a StatefulSet |
+| `#TaskRestartPolicy` | `transformers/workload_helpers.cue` | #TaskRestartPolicy is the restart policy of a pod that runs to its end, in a Job or a CronJob |
 
 ---
 
