@@ -1,5 +1,14 @@
 # Changelog
 
+## [4.9.1](https://github.com/open-platform-model/catalog_opm/compare/opm-v4.9.0...opm-v4.9.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **blueprints:** pass the pod security settings of stateless-workload on ([#207](https://github.com/open-platform-model/catalog_opm/issues/207)) ([309887d](https://github.com/open-platform-model/catalog_opm/commit/309887d3fe6dda11d9346f0bfc90f439d4ebac21))
+* **transformers:** refuse a percent target on a custom metric ([#209](https://github.com/open-platform-model/catalog_opm/issues/209)) ([0dda423](https://github.com/open-platform-model/catalog_opm/commit/0dda42374fd6e253c15faae5d752812866e1de22))
+* **transformers:** render the tls and tcp routes at v1 ([#208](https://github.com/open-platform-model/catalog_opm/issues/208)) ([15a9acb](https://github.com/open-platform-model/catalog_opm/commit/15a9acb7843561d62d26bb293a957bf3cf5d856c))
+
 ## [4.9.0](https://github.com/open-platform-model/catalog_opm/compare/opm-v4.8.0...opm-v4.9.0) (2026-12-13)
 
 
