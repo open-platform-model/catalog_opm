@@ -226,3 +226,55 @@ _testHPAOverRequestTransformer: (#HPATransformer.#transform & {
 }).output
 
 _testHPAOverRequestValue: (_testHPAOverRequestTransformer[0].spec.metrics[0].resource.target.averageUtilization + 0) & 150
+
+// ---- Custom metrics: Kubernetes takes an average value only ----------------
+_testHPACustomComponent: {
+	#instance: {name: "istio", namespace: "istio-system", uuid: "00000000-0000-0000-0000-000000000000"}
+
+	res.#Container
+	tr.#Scaling
+
+	metadata: {
+		name: "istiod"
+		labels: "core.opmodel.dev/workload-type": "stateless"
+	}
+
+	spec: {
+		container: _testHPAContainer
+		scaling: {
+			count: 1
+			auto: {
+				min: 1
+				max: 5
+				metrics: [{
+					type:       "custom"
+					metricName: "requests_per_second"
+					target: averageValue: "100"
+				}]
+			}
+		}
+	}
+}
+
+_testHPACustomTransformer: (#HPATransformer.#transform & {
+	#moduleInstance: _testHPAModuleInstance
+	#component:      _testHPACustomComponent
+	#context:        _testHPAContext
+}).output
+
+_testHPACustomTarget: [
+	if _testHPACustomTransformer[0].spec.metrics[0].pods.target.averageValue != _|_ {
+		let M = _testHPACustomTransformer[0].spec.metrics[0]
+		"\(M.type)|\(M.pods.metric.name)|\(M.pods.target.type)|\(M.pods.target.averageValue)"
+	},
+] & ["Pods|requests_per_second|AverageValue|100"]
+
+// A percentage has no meaning for a custom metric, alone or beside a value, so
+// the target is refused. The helper is asked directly: a refused target inside
+// a component would fail this whole package.
+_testHPAPodsPercentRefused: [
+	if (#ToK8sPodsMetricTarget & {#target: averageUtilization: 80}).out.type != _|_ {"rendered"},
+] & []
+_testHPAPodsBothRefused: [
+	if (#ToK8sPodsMetricTarget & {#target: {averageUtilization: 80, averageValue: "100"}}).out.type != _|_ {"rendered"},
+] & []
