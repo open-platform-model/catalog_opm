@@ -5,8 +5,8 @@ module that sets one passes every check, and its Deployment does not hold it.
 
 ## What Changes
 
-- The blueprint composes the `security-context`, `host-pid` and `host-ipc` traits and copies the three
-  settings to them.
+- The wrapper of the blueprint embeds the `security-context`, `host-pid` and `host-ipc` traits and copies
+  the three settings to them.
 - With nothing set, the two host settings are `false`.
 - The Deployment transformer renders `hostPID` and `hostIPC` only when they are `true`.
 
