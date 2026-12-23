@@ -173,7 +173,7 @@ import (
 							initContainers: (#ToK8sContainers & {"in": _initContainers}).out
 						}
 
-						restartPolicy: _restartPolicy
+						restartPolicy: _restartPolicy & #ServiceRestartPolicy
 
 						// The named RuntimeClass must already exist in the cluster;
 						// this only references it.
@@ -241,7 +241,7 @@ import (
 				}
 
 				if _updateStrategy != null {
-					updateStrategy: _updateStrategy
+					updateStrategy: _updateStrategy & #StatefulSetStrategy
 				}
 			}
 		}
