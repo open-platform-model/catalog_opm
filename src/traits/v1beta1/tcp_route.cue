@@ -6,8 +6,9 @@ import (
 	res "opmodel.dev/catalogs/opm/resources/v1beta1"
 )
 
-// Gateway API TCP routing rules for a workload. Renders a TCPRoute when the
-// component also attaches the expose trait.
+// Gateway API TCP routing rules for a workload. Renders a TCPRoute at v1 when
+// the component also attaches the expose trait, so the cluster needs Gateway
+// API 1.6 or newer.
 #TcpRouteTrait: c.#Trait & {
 	metadata: {
 		modulePath:     "\(id.kindPrefix.traits)/v1beta1"

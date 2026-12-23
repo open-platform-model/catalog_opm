@@ -6,8 +6,9 @@ import (
 	res "opmodel.dev/catalogs/opm/resources/v1beta1"
 )
 
-// Gateway API TLS routing rules for a workload. Renders a TLSRoute when the
-// component also attaches the expose trait.
+// Gateway API TLS routing rules for a workload. Renders a TLSRoute at v1 when
+// the component also attaches the expose trait, so the cluster needs Gateway
+// API 1.5 or newer. Set at least one entry in hostnames: v1 requires it.
 #TlsRouteTrait: c.#Trait & {
 	metadata: {
 		modulePath:     "\(id.kindPrefix.traits)/v1beta1"

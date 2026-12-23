@@ -70,7 +70,7 @@ import (
 		}
 
 		output: {
-			apiVersion: "gateway.networking.k8s.io/v1alpha2"
+			apiVersion: "gateway.networking.k8s.io/v1"
 			kind:       "TLSRoute"
 			metadata: {
 				name:      _name
@@ -90,9 +90,10 @@ import (
 					}]
 				}
 
-				if _tlsRoute.hostnames != _|_ {
-					hostnames: _tlsRoute.hostnames
-				}
+				// WHY: v1 requires at least one host name, and the trait keeps
+				// the field optional. The copy has no guard, so a route without
+				// one stops the render and names the field.
+				hostnames: _tlsRoute.hostnames & [_, ...]
 
 				rules: [for rule in _tlsRoute.rules {
 					backendRefs: [{
