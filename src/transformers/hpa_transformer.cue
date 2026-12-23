@@ -100,7 +100,7 @@ import (
 								type: "Pods"
 								pods: {
 									metric: name: _m.metricName
-									target: (#ToK8sMetricTarget & {#target: _m.target}).out
+									target: (#ToK8sPodsMetricTarget & {#target: _m.target}).out
 								}
 							}
 						}]
@@ -137,5 +137,21 @@ import (
 			type:         "AverageValue"
 			averageValue: #target.averageValue
 		}
+	}
+}
+
+// #ToK8sPodsMetricTarget maps the target of a custom metric to a Kubernetes
+// MetricTarget. Kubernetes takes only an average value for a Pods metric.
+#ToK8sPodsMetricTarget: {
+	#target!: tr.#MetricTargetSpec
+
+	// WHY: the closed struct refuses averageUtilization and a missing
+	// averageValue by name. The trait accepts both, because its schema is
+	// shared with cpu and memory, and a narrower one would be a break.
+	_accepted: close({averageValue!: string}) & #target
+
+	out: {
+		type:         "AverageValue"
+		averageValue: _accepted.averageValue
 	}
 }

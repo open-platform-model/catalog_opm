@@ -665,6 +665,7 @@ CUE module: `opmodel.dev/catalogs/opm@v4`
 | `#GrpcRouteTransformer` | `transformers/grpc_route_transformer.cue` | GrpcRouteTransformer creates Gateway API GRPCRoutes from components with GrpcRoute and Expose traits |
 | `#HPATransformer` | `transformers/hpa_transformer.cue` | HPATransformer realizes #ScalingTrait's `auto` block as a HorizontalPodAutoscaler |
 | `#ToK8sMetricTarget` | `transformers/hpa_transformer.cue` | #ToK8sMetricTarget maps OPM's #MetricTargetSpec to a Kubernetes MetricTarget |
+| `#ToK8sPodsMetricTarget` | `transformers/hpa_transformer.cue` | #ToK8sPodsMetricTarget maps the target of a custom metric to a Kubernetes MetricTarget |
 | `#HttpRouteTransformer` | `transformers/http_route_transformer.cue` | HttpRouteTransformer creates Gateway API HTTPRoutes from components with HttpRoute and Expose traits |
 | `#JobTransformer` | `transformers/job_transformer.cue` | JobTransformer converts task workload components to Kubernetes Jobs |
 | `#MutatingWebhookTransformer` | `transformers/mutating_webhook_transformer.cue` | MutatingWebhookTransformer converts MutatingWebhooks resources to Kubernetes MutatingWebhookConfigurations |

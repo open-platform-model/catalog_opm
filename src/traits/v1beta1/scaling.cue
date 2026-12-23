@@ -63,7 +63,9 @@ import (
 
 #MetricTargetSpec: {
 	// Target usage as a percentage of the pods' resource requests. It may
-	// exceed 100, which targets usage above the request.
+	// exceed 100, which targets usage above the request. Only for the cpu and
+	// memory metrics.
 	averageUtilization?: int & >=1
-	averageValue?:       string
+	// Target average per pod, as a Kubernetes quantity. A custom metric needs it.
+	averageValue?: string
 }
