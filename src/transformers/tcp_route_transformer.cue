@@ -70,7 +70,7 @@ import (
 		}
 
 		output: {
-			apiVersion: "gateway.networking.k8s.io/v1alpha2"
+			apiVersion: "gateway.networking.k8s.io/v1"
 			kind:       "TCPRoute"
 			metadata: {
 				name:      _name
