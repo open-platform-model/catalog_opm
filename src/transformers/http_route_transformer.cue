@@ -47,31 +47,7 @@ import (
 		// transformer's output, legacy (<= alpha.5) expose shape included.
 		_backendName: (#ServiceName & {#comp: #component}).out
 
-		// TLS hints: Gateway API HTTPRoute has no tls field (TLS lives on the
-		// Gateway listener), so surface the trait's tls attachment as
-		// annotations downstream controllers can read.
-		_tlsAnnotations: {
-			if _httpRoute.tls != _|_ {
-				if _httpRoute.tls.mode != _|_ {
-					"route.opmodel.dev/tls-mode": _httpRoute.tls.mode
-				}
-				if _httpRoute.tls.certificateRef != _|_ {
-					if _httpRoute.tls.certificateRef.namespace != _|_ {
-						"route.opmodel.dev/tls-certificate-ref": "\(_httpRoute.tls.certificateRef.namespace)/\(_httpRoute.tls.certificateRef.name)"
-					}
-					if _httpRoute.tls.certificateRef.namespace == _|_ {
-						"route.opmodel.dev/tls-certificate-ref": _httpRoute.tls.certificateRef.name
-					}
-				}
-			}
-		}
-
-		_routeAnnotations: {
-			if len(#context.componentAnnotations) > 0 {
-				#context.componentAnnotations
-			}
-			_tlsAnnotations
-		}
+		_routeAnnotations: (#RouteAnnotations & {#route: _httpRoute, #annotations: #context.componentAnnotations}).out
 
 		output: {
 			apiVersion: "gateway.networking.k8s.io/v1"

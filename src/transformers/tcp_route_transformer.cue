@@ -46,28 +46,7 @@ import (
 		// transformer's output, legacy (<= alpha.5) expose shape included.
 		_backendName: (#ServiceName & {#comp: #component}).out
 
-		_tlsAnnotations: {
-			if _tcpRoute.tls != _|_ {
-				if _tcpRoute.tls.mode != _|_ {
-					"route.opmodel.dev/tls-mode": _tcpRoute.tls.mode
-				}
-				if _tcpRoute.tls.certificateRef != _|_ {
-					if _tcpRoute.tls.certificateRef.namespace != _|_ {
-						"route.opmodel.dev/tls-certificate-ref": "\(_tcpRoute.tls.certificateRef.namespace)/\(_tcpRoute.tls.certificateRef.name)"
-					}
-					if _tcpRoute.tls.certificateRef.namespace == _|_ {
-						"route.opmodel.dev/tls-certificate-ref": _tcpRoute.tls.certificateRef.name
-					}
-				}
-			}
-		}
-
-		_routeAnnotations: {
-			if len(#context.componentAnnotations) > 0 {
-				#context.componentAnnotations
-			}
-			_tlsAnnotations
-		}
+		_routeAnnotations: (#RouteAnnotations & {#route: _tcpRoute, #annotations: #context.componentAnnotations}).out
 
 		output: {
 			apiVersion: "gateway.networking.k8s.io/v1"

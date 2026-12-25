@@ -1,11 +1,17 @@
 package transformers
 
 import (
+	"encoding/base64"
+
 	id "opmodel.dev/catalogs/opm/identity"
 	c "opmodel.dev/core@v1"
 	res "opmodel.dev/catalogs/opm/resources/v1beta1"
-	k8scorev1 "opmodel.dev/catalogs/opm/schemas/kubernetes/core/v1"
 )
+
+// WHY: never stringData. The API server only merges stringData into data, and a
+// server-side apply that owns stringData keys cannot remove them again. The
+// object is not unified with the Kubernetes #Secret type, which declares data
+// as CUE bytes: the output holds the base64 text itself.
 
 // WHY: The name is instance-scoped ({instance}-{component}-{name}) so two
 // instances of the same module coexist in one namespace. #ImmutableName
@@ -13,10 +19,10 @@ import (
 // #ToK8sVolumes computes for an inline secret volume, so a volume resolves
 // its object without extra wiring.
 
-// SecretTransformer converts Secrets resources to Kubernetes Secrets.
-// `data` is string-only and renders as stringData verbatim. The object is
-// named {instance}-{component}-{name}, with a content-hash suffix appended
-// when the secret is immutable.
+// SecretTransformer converts Secrets resources to Kubernetes Secrets. `data`
+// holds text, and renders as `data` in base64, so that a removed key leaves
+// the object. The object is named {instance}-{component}-{name}, with a
+// content-hash suffix appended when the secret is immutable.
 #SecretTransformer: c.#ComponentTransformer & {
 	metadata: {
 		modulePath:     id.kindPrefix.transformers
@@ -63,7 +69,7 @@ import (
 				data:      secret.data
 				immutable: secret.immutable
 			}).out {
-				k8scorev1.#Secret & {
+				{
 					apiVersion: "v1"
 					kind:       "Secret"
 					metadata: {
@@ -78,7 +84,11 @@ import (
 					if secret.immutable == true {
 						immutable: true
 					}
-					stringData: secret.data
+					data: {
+						for k, v in secret.data {
+							(k): base64.Encode(null, v)
+						}
+					}
 				}
 			},
 		]

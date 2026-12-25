@@ -182,23 +182,16 @@ import (
 							}
 						}
 
-						if #component.spec.workloadIdentity != _|_ {
-							serviceAccountName: #component.spec.workloadIdentity.name
-						}
+						(#PodIdentityFields & {#comp: #component}).out
 
 						// Image pull secrets: pod-level registry credentials
 						if #component.spec.imagePullSecrets != _|_ {
 							imagePullSecrets: #component.spec.imagePullSecrets
 						}
 
-						// Volumes: map persistent claim volumes to PVC references
+						// Volumes: every kind, as in the other workloads.
 						if #component.spec.volumes != _|_ {
-							volumes: [
-								for vName, vol in #component.spec.volumes if vol.persistentClaim != _|_ {
-									name: vol.name | *vName
-									persistentVolumeClaim: claimName: vol.name | *vName
-								},
-							]
+							volumes: (#ToK8sVolumes & {"in": #component.spec.volumes, #instancePrefix: "\(#context.#moduleInstanceMetadata.name)-\(#context.#componentMetadata.name)"}).out
 						}
 
 						// Graceful shutdown: pod-level termination grace period
