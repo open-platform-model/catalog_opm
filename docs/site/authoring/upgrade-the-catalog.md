@@ -21,20 +21,6 @@ The entries are in the order of danger. Before you apply, compare what the modul
 - **Keep the old result:** declare the volume as `persistentClaimRef: name: "data"`, which mounts that claim and creates none.
 - A Job that exists already cannot take another volume. Delete it, then apply.
 
-### A finished task stays, and runs no time limit
-
-- **Before:** a task was stopped after 300 seconds and deleted 100 seconds after it finished, unless `jobConfig` said otherwise. The next apply then ran it again.
-- **Now:** neither limit exists unless you set it. A finished Job stays, and it does not run again.
-- **Check:** every task whose image or settings you change later. Kubernetes cannot change a Job that exists, so the apply fails until you delete the finished Job. Check also a task that relied on the 300 second limit to end it.
-- **Keep the old result:** `jobConfig: {activeDeadlineSeconds: 300, ttlSecondsAfterFinished: 100}`.
-
-### A task with `parallelism` and no `completions` runs its pods at once
-
-- **Before:** the Job had `completions: 1`, so one pod ran.
-- **Now:** as in Kubernetes, the Job is a work queue: up to `parallelism` pods run at once.
-- **Check:** every task with `parallelism` above 1, above all one that must not run twice at once, such as a migration.
-- **Keep the old result:** set `completions: 1`, or remove `parallelism`.
-
 ### A network policy with egress rules governs egress
 
 - **Before:** without `policyTypes`, the policy governed ingress only. Egress rules had no effect.
@@ -51,14 +37,6 @@ The entries are in the order of danger. Before you apply, compare what the modul
 - `fsGroup` and `supplementalGroups` on a container had no effect and are now refused. Move them to the `securityContext` of the component.
 - A Job that exists already cannot change. Delete it, then apply.
 
-### A volume claim asks for the access mode that you wrote
-
-- **Before:** every claim was `ReadWriteOnce`.
-- **Now:** a claim has the `accessMode` of the volume. A claim that exists cannot change it, so the apply is refused.
-- **Check:** every `persistentClaim` with `ReadWriteMany` or `ReadOnlyMany`.
-- **Keep the old claim and its data:** set `accessMode: "ReadWriteOnce"`. Do not delete the claim to change the mode unless you have copied the data.
-- A volume with its own `name` now has that name in the pod. The volume mount must use the same name. The claim keeps the name of the map key.
-
 ### A removed identity takes effect
 
 - **Before:** when you removed `workloadIdentity` from a workload, its pods kept the old ServiceAccount.
@@ -66,6 +44,28 @@ The entries are in the order of danger. Before you apply, compare what the modul
 - **Check:** every workload that has no `workloadIdentity` and still runs under an account that it needs.
 - **Keep the old result:** add `workloadIdentity: name: "<account>"` to the component.
 - A workload that never had an identity does not restart. Its rendered output changes, so a controller applies it once.
+
+### A task with `parallelism` and no `completions` runs its pods at once
+
+- **Before:** the Job had `completions: 1`, so one pod ran.
+- **Now:** as in Kubernetes, the Job is a work queue: up to `parallelism` pods run at once.
+- **Check:** every task with `parallelism` above 1, above all one that must not run twice at once, such as a migration.
+- **Keep the old result:** set `completions: 1`, or remove `parallelism`.
+
+### A finished task stays, and runs no time limit
+
+- **Before:** a task was stopped after 300 seconds and deleted 100 seconds after it finished, unless `jobConfig` said otherwise. The next apply then ran it again.
+- **Now:** neither limit exists unless you set it. A finished Job stays, and it does not run again.
+- **Check:** every task whose image or settings you change later. Kubernetes cannot change a Job that exists, so the apply fails until you delete the finished Job. Check also a task that relied on the 300 second limit to end it.
+- **Keep the old result:** `jobConfig: {activeDeadlineSeconds: 300, ttlSecondsAfterFinished: 100}`.
+
+### A volume claim asks for the access mode that you wrote
+
+- **Before:** every claim was `ReadWriteOnce`.
+- **Now:** a claim has the `accessMode` of the volume. A claim that exists cannot change it, so the apply is refused.
+- **Check:** every `persistentClaim` with `ReadWriteMany` or `ReadOnlyMany`.
+- **Keep the old claim and its data:** set `accessMode: "ReadWriteOnce"`. Do not delete the claim to change the mode unless you have copied the data.
+- A volume with its own `name` now has that name in the pod. The volume mount must use the same name. The claim keeps the name of the map key.
 
 ### Secrets render `data`
 
@@ -83,11 +83,12 @@ The entries are in the order of danger. Before you apply, compare what the modul
 - **Keep the old result:** remove `automountToken`.
 - The trait creates no ServiceAccount, as before. Declare the account with the service account resource, or create it yourself.
 
-### Autoscaling on a daemon or a task creates no autoscaler
+### Routes and metric targets are checked
 
-- **Before:** `scaling.auto` on a daemon or a task created a HorizontalPodAutoscaler for a Deployment that did not exist.
-- **Now:** no autoscaler is created, the render warns that the trait is not handled, and the old object is removed at the next apply.
-- **Check:** nothing to keep. The old autoscaler did not scale anything.
+- **Before:** a misspelt or unknown field in a route was ignored, such as `hostname` for `hostnames`. A metric with `averageUtilization` and `averageValue` used the percentage.
+- **Now:** both stop the render.
+- **Check:** render your modules. A route that had `hostname` answered for every host: check what it published.
+- **Keep the old result:** remove the field. A route rule now takes `name` (Gateway API 1.4 or newer) and an HTTP rule takes `timeouts`.
 
 ### A scheduled task takes its start deadline
 
@@ -96,19 +97,18 @@ The entries are in the order of danger. Before you apply, compare what the modul
 - **Check:** every `startingDeadlineSeconds`: a run that starts later than this is skipped.
 - **Keep the old result:** remove the field.
 
-### Routes and metric targets are checked
-
-- **Before:** a misspelt or unknown field in a route was ignored, such as `hostname` for `hostnames`. A metric with `averageUtilization` and `averageValue` used the percentage.
-- **Now:** both stop the render.
-- **Check:** render your modules. A route that had `hostname` answered for every host: check what it published.
-- **Keep the old result:** remove the field. A route rule now takes `name` (Gateway API 1.4 or newer) and an HTTP rule takes `timeouts`.
-
 ### A NodePort Service no longer asks for its service port as the node port
 
 - **Before:** with type `NodePort`, `exposedPort` was also the node port, so a cluster refused `exposedPort: 80`.
 - **Now:** the node port is `nodePort` when you set it, else an `exposedPort` from 30000 to 32767, else Kubernetes picks one.
 - **Check:** a cluster with its own node port range, where a module relied on an `exposedPort` outside 30000 to 32767.
 - **Keep the old result:** set `nodePort` to that number.
+
+### Autoscaling on a daemon or a task creates no autoscaler
+
+- **Before:** `scaling.auto` on a daemon or a task created a HorizontalPodAutoscaler for a Deployment that did not exist.
+- **Now:** no autoscaler is created, the render warns that the trait is not handled, and the old object is removed at the next apply.
+- **Check:** nothing to keep. The old autoscaler did not scale anything.
 
 ### Modules that did not render now render
 
