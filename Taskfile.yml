@@ -98,6 +98,15 @@ tasks:
     cmds:
       - GOWORK=off go run -C tools/fieldcheck . -module "$(pwd)/{{.MODULE_DIR}}"
 
+  vet:platform:
+    desc: >
+      Refuse a catalog that no Platform can use: build a core #Platform with
+      the tree's catalog alone and read its gates, as the controller and
+      `opm platform check` do (no contract with two providers, no two
+      comparable transformers).
+    cmds:
+      - bash .tasks/platform-check.sh "{{.MODULE_DIR}}"
+
   vet:defaults:
     desc: >
       Refuse a field reference as an arm beside a marked default
@@ -350,6 +359,7 @@ tasks:
       - task: vet:fixtures
       - task: vet:fixtures:tagged
       - task: vet:fields
+      - task: vet:platform
       - task: vet:defaults
       - task: generate:index:check
       - task: test:kindgen

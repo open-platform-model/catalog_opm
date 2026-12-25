@@ -63,6 +63,7 @@ Covers how to file, list, name and write a catalog member: version-segment filin
 
 - A setting that a schema accepts and no transformer carries is dropped without a word. `task vet:fields` refuses one: set it in the `#EveryField` fixtures, and render it, refuse it (`#Refused`), or list it in `#Unrendered` with the reason.
 - Never write `x | *"a"` where `x` is a field: the default wins over the value of the author. `task vet:defaults` refuses it.
+- A transformer must not require everything that another one requires, plus more: it would match only components that the other one matches too, and a cluster refuses such a Platform. Make what the other one already requires optional. `task vet:platform` refuses such a pair.
 - A transformer that lists a trait counts it as handled. Match only the workload types that use it, so that the others warn.
 
 ## Pitfalls

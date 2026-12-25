@@ -38,7 +38,7 @@ Skip this when your cluster has no Platform: each module then brings its own cat
    spec:
      registry:
        opmodel.dev/catalogs/opm@v4:
-         version: "4.10.0"   # the version you run now
+         version: "4.10.1"   # the version you run now
        opmodel.dev/catalogs/opm@v5:
          version: "5.0.0"
    ```
@@ -59,7 +59,7 @@ Before:
 
 ```cue
 // cue.mod/module.cue
-deps: "opmodel.dev/catalogs/opm@v4": v: "v4.10.0"
+deps: "opmodel.dev/catalogs/opm@v4": v: "v4.10.1"
 
 // components.cue
 bp "opmodel.dev/catalogs/opm/blueprints/v1beta1"

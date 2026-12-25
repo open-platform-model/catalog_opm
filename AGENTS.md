@@ -90,6 +90,7 @@ openspec/                OpenSpec workspace: config.yaml (constitution), schemas
 | `task vet:fixtures` | Export every rendered-output transformer fixture | After a transformer or fixture edit |
 | `task vet:fixtures:tagged` | Refuse a `_test*` field in a file without `@if(fixtures)` (offline) | After adding a fixture |
 | `task vet:fields` | Refuse a setting that no output carries (`#EveryField`, `#Unrendered`, `#Refused` in the transformer fixtures) | After a schema or transformer edit |
+| `task vet:platform` | Refuse a catalog that no Platform can use (comparable transformers, two providers) | After a change of what a transformer requires |
 | `task vet:defaults` | Refuse a field reference beside a marked default, which always wins (offline) | After a CUE edit |
 | `task tidy` | Tidy the CUE module manifest | After a dependency change |
 | `task generate:index` / `task generate:index:check` | Regenerate / verify the generated index | After a definition change |

@@ -1,5 +1,25 @@
 # Changelog
 
+## [4.10.1](https://github.com/open-platform-model/catalog_opm/compare/opm-v4.10.0...opm-v4.10.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* **transformers:** let a Platform use the catalog again ([#223](https://github.com/open-platform-model/catalog_opm/issues/223)) ([d62e045](https://github.com/open-platform-model/catalog_opm/commit/d62e045d936d6d41cb82739e022453fe71cd0f34))
+
+## [4.10.0](https://github.com/open-platform-model/catalog_opm/compare/opm-v4.9.2...opm-v4.10.0) (2026-12-25)
+
+
+### Features
+
+* **transformers:** render blocks that a cluster can use ([#219](https://github.com/open-platform-model/catalog_opm/issues/219)) ([c73a752](https://github.com/open-platform-model/catalog_opm/commit/c73a752c62ce5719b277087d89c731021014b226))
+* **transformers:** render or refuse every accepted setting ([#220](https://github.com/open-platform-model/catalog_opm/issues/220)) ([82dfd2f](https://github.com/open-platform-model/catalog_opm/commit/82dfd2ff476660131624b8c80d01078663496bfc))
+
+
+### Bug Fixes
+
+* **transformers:** refuse several copies on one ReadWriteOnce claim ([#222](https://github.com/open-platform-model/catalog_opm/issues/222)) ([b4ccaa0](https://github.com/open-platform-model/catalog_opm/commit/b4ccaa0fedf9362063c5e099b39373006b9c4fcf))
+
 ## [4.9.2](https://github.com/open-platform-model/catalog_opm/compare/opm-v4.9.1...opm-v4.9.2) (2026-12-23)
 
 

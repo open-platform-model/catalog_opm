@@ -160,6 +160,11 @@ jobs:
       - name: Verify every member is listed in its catalog map
         run: task vet:listing
 
+      # A cluster refuses a catalog with two comparable transformers or a
+      # contract with two providers, and no check of a single member sees it.
+      - name: Verify a Platform can use the catalog
+        run: task vet:platform
+
       - name: Verify every member has a description
         run: task vet:descriptions
 
