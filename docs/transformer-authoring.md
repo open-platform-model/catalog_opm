@@ -163,3 +163,10 @@ unify the object with the Kubernetes `#Secret` type, which declares `data` as CU
 The API server copies `serviceAccountName` into the deprecated `serviceAccount`, nobody owns
 the copy, and it brings a removed account back. A pod template without an identity renders
 `serviceAccount: ""`. The name `default` would restart every such workload once.
+
+## 10. A refusal whose text must reach the user
+
+The CLI hides values in messages, so a conflict of two strings does not show them, and a
+value that is interpolated inside an `error()` call reads `(not shown)`. Build the message in a
+field of its own and hand that field to `error()` (`#SharedDisk`, measured 2026-12-25 with
+CLI 1.3.1). Keep the `error()` behind a guard, on a field of the output.

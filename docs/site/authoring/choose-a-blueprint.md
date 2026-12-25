@@ -20,7 +20,7 @@ Check against: opm/docs/site/authoring/your-first-module.md, catalog_opm/src/res
 
    <!-- Forks as conditions, one per real blueprint in catalog_opm/src/blueprints/v1beta1:
    - If the component runs continuously and any replica can serve any request, with no per-pod identity or storage, use `#StatelessWorkload` (label value `stateless`, renders a Deployment).
-   - If each pod needs a stable identity or its own persistent volume, use `#StatefulWorkload` (`stateful`, renders a StatefulSet). It also composes the Volumes resource. The component's resource name must then be a DNS label: no dots, at most 63 characters.
+   - If each pod needs a stable identity, or the component keeps data on a persistent volume, use `#StatefulWorkload` (`stateful`, renders a StatefulSet). It also composes the Volumes resource. All copies mount the same claim, so a component with a `ReadWriteOnce` claim runs one copy. The component's resource name must then be a DNS label: no dots, at most 63 characters.
    - If one pod must run on every node, or on selected nodes, use `#DaemonWorkload` (`daemon`, renders a DaemonSet). It composes no scaling.
    - If the component runs once to completion, use `#TaskWorkload` (`task`, renders a Job).
    - If it runs on a schedule, use `#ScheduledTaskWorkload` (`scheduled-task`, renders a CronJob). `cronJobConfig.scheduleCron` is required.

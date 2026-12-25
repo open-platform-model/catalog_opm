@@ -17,8 +17,8 @@ import (
 	initContainers?: [...tr.#InitContainersSchema]
 }
 
-// A workload whose pods keep a stable identity and their own storage
-// (StatefulSet).
+// A workload whose pods keep a stable identity (StatefulSet). All its copies
+// mount the same volume claims.
 #StatefulWorkloadBlueprint: c.#Blueprint & {
 	metadata: {
 		modulePath:     "\(id.kindPrefix.blueprints)/v1beta1"
@@ -26,7 +26,7 @@ import (
 		apiVersion:     "v1beta1"
 		catalogVersion: id.Version
 		fqn:            "\(id.kindPrefix.blueprints)/stateful-workload@v1beta1"
-		description:    "A workload whose pods keep a stable identity and their own storage (StatefulSet)"
+		description:    "A workload whose pods keep a stable identity (StatefulSet)"
 	}
 
 	// Answers the container resource's required matching key (enhancement 0010):

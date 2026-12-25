@@ -132,6 +132,8 @@ import (
 			_initContainers: #component.spec.initContainers
 		}
 
+		_shared: #SharedDisk & {#comp: #component, #name: #context.#componentMetadata.name}
+
 		// Build StatefulSet resource
 		output: k8sappsv1.#StatefulSet & {
 			apiVersion: "apps/v1"
@@ -160,8 +162,12 @@ import (
 					if #component.spec.expose != _|_ {(#ServiceName & {#comp: #component}).out},
 					#component.#names.dns.short,
 				][0]
-				if !_hasAuto {
+				// One claim cannot serve several writers; see #SharedDisk.
+				if len(_shared.volumes) == 0 if !_hasAuto {
 					replicas: _scalingCount
+				}
+				if len(_shared.volumes) > 0 {
+					replicas: error(_shared.message)
 				}
 				selector: matchLabels: #context.componentLabels
 				template: {

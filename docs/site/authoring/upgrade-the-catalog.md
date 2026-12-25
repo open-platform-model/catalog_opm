@@ -11,7 +11,53 @@ This page lists what a running application can see when its module moves to a ne
 
 **Upgrade the `opm` CLI to 1.4.0 and the controller to 1.3.0 first.** The catalog is released after them for this reason. An older CLI or controller that applies a render of 4.10.0 drops the record of the keys that a Secret held as `stringData`. A key that you remove from the module then stays in the cluster for good.
 
-The entries are in the order of danger. Before you apply, compare what the module renders now with what is in the cluster.
+**Who decides when an application moves.**
+
+- Where the cluster has a Platform, as with the controller, the catalog version of the Platform decides, for the controller and for the CLI. One change of the Platform moves every application at once.
+- Without a Platform, the version that the module pins decides, one application at a time.
+
+Several entries below say how to keep the old result. Each of those is a change to the module, so it needs the author of the module. If you use a module of somebody else, stay on 4.9.2 until the module has the change: keep the Platform on 4.9.2, or without a Platform do not move to a release of the module that pins 4.10.0.
+
+**Compare before you upgrade.** Use the CLI 1.4.0: `diff` in 1.3.1 does not show fields that are added or removed.
+
+1. With a Platform, write it to a folder: `opm platform pull ./next-platform`.
+2. In that folder set the catalog to 4.10.0 in both places: `v: "v4.10.0"` in `cue.mod/module.cue`, and `version: "4.10.0"` in `platform.cue`.
+3. For each instance run `opm instance diff <instance.cue> --platform ./next-platform`.
+
+Without a Platform, pin 4.10.0 in the module and run `opm instance diff <instance.cue>`. A render that 4.10.0 refuses shows here too.
+
+The entries are in the order of danger.
+
+### A stateful workload with several copies on one disk is refused
+
+- **Who:** a stateful workload with `scaling.count` or `scaling.auto.max` above 1 where a container can write to a `persistentClaim` with `accessMode: "ReadWriteOnce"`.
+- **Before:** it rendered. Every copy mounted the same claim, although the block promised each copy its own storage. Copies that write to one folder, such as two database servers, destroy each other's data, and Kubernetes says nothing.
+- **Now:** the render stops and names the component, the volume and the number of copies. Nothing in the cluster changes.
+- **Find out:** this lists each StatefulSet that runs, or that an autoscaler can bring to, more than one copy on a claim of the catalog. A claim taken with `persistentClaimRef` is not listed.
+
+  ```bash
+  kubectl get statefulset,horizontalpodautoscaler,persistentvolumeclaim -A -o json | jq -r '
+    .items as $all
+    | [$all[] | select(.kind == "PersistentVolumeClaim" and .metadata.labels["volume.opmodel.dev/name"])
+       | "\(.metadata.namespace)/\(.metadata.name)"] as $own
+    | ([$all[] | select(.kind == "HorizontalPodAutoscaler" and .spec.scaleTargetRef.kind == "StatefulSet")
+       | {key: "\(.metadata.namespace)/\(.spec.scaleTargetRef.name)", value: .spec.maxReplicas}] | from_entries) as $max
+    | $all[] | select(.kind == "StatefulSet")
+    | "\(.metadata.namespace)/\(.metadata.name)" as $name
+    | ([.spec.replicas, $max[$name] // 0] | max) as $copies | select($copies > 1)
+    | .metadata.namespace as $ns | .spec.template.spec.volumes[]? | .persistentVolumeClaim.claimName // empty
+    | select("\($ns)/\(.)" as $claim | $own | index($claim))
+    | "\($name) copies=\($copies) claim=\(.)"'
+  ```
+
+- **Such a database may already have lost data.** Before you restart, scale or upgrade anything, read the data through each running copy and compare: a running server can show rows that are not safe on the disk. Make a dump from each copy that differs.
+- **Then, one of these:**
+  - run one copy (`scaling.count: 1`, or `scaling.auto.max: 1`);
+  - for an application that is made for several writers, use a claim made for many (`accessMode: "ReadWriteMany"`). A claim that exists cannot change its mode, see the entry on access modes;
+  - for an application that is made to share, take the claim by name with `persistentClaimRef`;
+  - wait for catalog 5, which gives each copy its own disk.
+- A volume that every container mounts with `readOnly: true` is not refused.
+- A workload with one copy is not affected by this entry.
 
 ### A task or scheduled task mounts another claim
 
@@ -19,7 +65,7 @@ The entries are in the order of danger. Before you apply, compare what the modul
 - **Now:** a task mounts its volumes as every other workload does. A `persistentClaim` volume mounts `<instance>-<component>-<volume>`, and `configMap`, `secret`, `emptyDir`, `hostPath`, `nfs`, `projected` and the reference volumes reach the pod.
 - **Check:** whether a claim with the bare volume name exists in the namespace and holds data that a task uses.
 - **Keep the old result:** declare the volume as `persistentClaimRef: name: "data"`, which mounts that claim and creates none.
-- A Job that exists already cannot take another volume. Delete it, then apply.
+- A Job that exists already cannot take another volume. The CLI 1.4.0 and the controller 1.3.0 replace it when it is finished, and the task runs once more.
 
 ### A network policy with egress rules governs egress
 
@@ -32,16 +78,27 @@ The entries are in the order of danger. Before you apply, compare what the modul
 
 - **Before:** `privileged`, `readOnlyRootFilesystem`, `allowPrivilegeEscalation` and `capabilities` of the workload `securityContext` were dropped. A task lost `fsGroup` too.
 - **Now:** each container that does not set the field itself takes it: the main, sidecar and init containers. The container wins. `fsGroup` reaches the pod of a task.
+- Kubernetes refuses a container that forbids privilege escalation and is privileged or adds `SYS_ADMIN`. So `allowPrivilegeEscalation: false` of the workload does not reach such a container, and `privileged: true` or `SYS_ADMIN` of the workload does not reach a container that sets `allowPrivilegeEscalation: false`. When the workload sets both, `allowPrivilegeEscalation: false` is left out.
 - **Check:** every workload `securityContext`. A container that writes to its own file system, or needs a capability, can now fail. `privileged: true` gives every container of the workload that right. The pods restart.
 - **Keep the old result:** remove the field from the workload, or set it on one container.
 - `fsGroup` and `supplementalGroups` on a container had no effect and are now refused. Move them to the `securityContext` of the component.
-- A Job that exists already cannot change. Delete it, then apply.
+- A Job that exists already cannot change. The CLI 1.4.0 and the controller 1.3.0 replace it when it is finished, and the task runs once more.
 
 ### A removed identity takes effect
 
 - **Before:** when you removed `workloadIdentity` from a workload, its pods kept the old ServiceAccount.
 - **Now:** a workload without the trait clears the account. Such a workload moves to the `default` account at the first apply, which restarts its pods.
 - **Check:** every workload that has no `workloadIdentity` and still runs under an account that it needs.
+- **Find out:** this lists the workloads of OPM that run under an account of their own. Compare each with its module: one without `workloadIdentity` moves to `default`.
+
+  ```bash
+  kubectl get deployment,statefulset,daemonset,cronjob,job -A -l module.opmodel.dev/name -o json | jq -r '
+    .items[]
+    | (.spec.jobTemplate.spec.template.spec // .spec.template.spec) as $pod
+    | select(($pod.serviceAccountName // "default") != "default")
+    | "\(.kind) \(.metadata.namespace)/\(.metadata.name) \($pod.serviceAccountName)"'
+  ```
+
 - **Keep the old result:** add `workloadIdentity: name: "<account>"` to the component.
 - A workload that never had an identity does not restart. Its rendered output changes, so a controller applies it once.
 
@@ -56,7 +113,9 @@ The entries are in the order of danger. Before you apply, compare what the modul
 
 - **Before:** a task was stopped after 300 seconds and deleted 100 seconds after it finished, unless `jobConfig` said otherwise. The next apply then ran it again.
 - **Now:** neither limit exists unless you set it. A finished Job stays, and it does not run again.
-- **Check:** every task whose image or settings you change later. Kubernetes cannot change a Job that exists, so the apply fails until you delete the finished Job. Check also a task that relied on the 300 second limit to end it.
+- **The move to 4.10.0 runs each task once more.** The old Job is gone, because the old limit deleted it, so the first apply creates it again. That was so before too, at every change of the application. A task that must not run twice needs a look before you upgrade.
+- When you change the image or the settings of a finished task, the CLI 1.4.0 and the controller 1.3.0 replace the Job, and the new task runs. The logs of the old run go with the old Job. A task that still runs is never replaced: the update stops and says so.
+- **Check:** a task that relied on the 300 second limit to end it, and a task that must not run again after a change, such as a one-time import.
 - **Keep the old result:** `jobConfig: {activeDeadlineSeconds: 300, ttlSecondsAfterFinished: 100}`.
 
 ### A volume claim asks for the access mode that you wrote
@@ -64,21 +123,22 @@ The entries are in the order of danger. Before you apply, compare what the modul
 - **Before:** every claim was `ReadWriteOnce`.
 - **Now:** a claim has the `accessMode` of the volume. A claim that exists cannot change it, so the apply is refused.
 - **Check:** every `persistentClaim` with `ReadWriteMany` or `ReadOnlyMany`.
-- **Keep the old claim and its data:** set `accessMode: "ReadWriteOnce"`. Do not delete the claim to change the mode unless you have copied the data.
-- A volume with its own `name` now has that name in the pod. The volume mount must use the same name. The claim keeps the name of the map key.
+- **One copy, keep the claim and its data:** set `accessMode: "ReadWriteOnce"`.
+- **A stateful workload with several copies:** its copies share one `ReadWriteOnce` disk today, so read the first entry before anything else. `ReadWriteOnce` is then refused. Declare the volume as `persistentClaimRef: name: "<instance>-<component>-<volume>"`, the name of the claim that exists. The claim then leaves the render: do not apply with `--delete-data`, and do not use `dataPolicy: Delete`, or the claim and its data are deleted.
+- Do not delete a claim to change its mode unless you have copied the data.
 
 ### Secrets render `data`
 
 - **Before:** a Secret rendered `stringData`. A key that you removed from the module stayed in the cluster.
 - **Now:** a Secret renders `data` in base64. The cluster holds the same bytes, and no Secret name changes.
-- **Check:** each Secret for keys that you removed before. They can stay after the upgrade, so delete them by hand unless your `opm` CLI or controller says that it removes them.
+- **Check:** each Secret for old keys. Only a key that you removed before the first apply with 4.10.0, while an older CLI or controller applied the application, stays. Delete it by hand.
 - A tool that reads `stringData` from the rendered manifests must read `data`.
 - Write text in `data`, as before. A value that is base64 already stays that text.
 
-### `automountToken` of the identity reaches the pods
+### `automountToken: false` of the identity reaches the pods
 
 - **Before:** `workloadIdentity.automountToken` had no effect.
-- **Now:** the pod has `automountServiceAccountToken` with your value, and the pods restart.
+- **Now:** with `false`, the pod has `automountServiceAccountToken: false`, and the pods restart. `true` is the default of Kubernetes and is not rendered: nothing changes, and an account that itself forbids the token wins.
 - **Check:** every `automountToken: false`. An application that calls the Kubernetes API loses its token.
 - **Keep the old result:** remove `automountToken`.
 - The trait creates no ServiceAccount, as before. Declare the account with the service account resource, or create it yourself.
