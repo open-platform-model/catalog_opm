@@ -21,6 +21,12 @@ import (
 #ToK8sContainer: {
 	X="in": res.#ContainerSchema
 
+	// The pod-level security context of the component.
+	P="pod": {...}
+
+	// The volumes of the component, by key.
+	V="volumes": {...}
+
 	out: k8scorev1.#Container & {
 		name:            X.name
 		image:           X.image.reference
@@ -128,44 +134,77 @@ import (
 			}
 		}
 
-		// Container-level security context
-		if X.securityContext != _|_ {
-			let _sc = X.securityContext
-			securityContext: {
-				if _sc.privileged != _|_ {
-					privileged: _sc.privileged
-				}
-				if _sc.runAsNonRoot != _|_ {
-					runAsNonRoot: _sc.runAsNonRoot
-				}
-				if _sc.runAsUser != _|_ {
-					runAsUser: _sc.runAsUser
-				}
-				if _sc.runAsGroup != _|_ {
-					runAsGroup: _sc.runAsGroup
-				}
-				if _sc.readOnlyRootFilesystem != _|_ {
-					readOnlyRootFilesystem: _sc.readOnlyRootFilesystem
-				}
-				if _sc.allowPrivilegeEscalation != _|_ {
-					allowPrivilegeEscalation: _sc.allowPrivilegeEscalation
-				}
-				if _sc.capabilities != _|_ {
-					capabilities: {
-						if _sc.capabilities.add != _|_ {add: _sc.capabilities.add}
-						if _sc.capabilities.drop != _|_ {drop: _sc.capabilities.drop}
+		// Container-level security context. A setting that Kubernetes has on
+		// containers only comes from the pod level when the container has
+		// none of its own.
+		let _own = [if X.securityContext != _|_ {X.securityContext}, {}][0]
+
+		// WHY: Kubernetes refuses a container that forbids privilege escalation
+		// and is privileged or adds CAP_SYS_ADMIN. Both halves can come from
+		// two places, so the half of the pod level stays out; what the
+		// container says itself always stands.
+		let _ownForbids = [if _own.allowPrivilegeEscalation != _|_ {!_own.allowPrivilegeEscalation}, false][0]
+		let _privileged = [if _own.privileged != _|_ {_own.privileged}, if P.privileged != _|_ {P.privileged}, false][0]
+		let _caps = [if _own.capabilities != _|_ {_own.capabilities}, if P.capabilities != _|_ {P.capabilities}, {}][0]
+		let _added = [if _caps.add != _|_ for c in _caps.add if c == "SYS_ADMIN" || c == "CAP_SYS_ADMIN" {c}]
+		let _elevated = _privileged || len(_added) > 0
+
+		// The capabilities that the pod level adds, without CAP_SYS_ADMIN.
+		let _podRest = [if P.capabilities != _|_ if P.capabilities.add != _|_ for c in P.capabilities.add if c != "SYS_ADMIN" && c != "CAP_SYS_ADMIN" {c}]
+		let _fromPod = {
+			if _own.readOnlyRootFilesystem == _|_ if P.readOnlyRootFilesystem != _|_ {
+				readOnlyRootFilesystem: P.readOnlyRootFilesystem
+			}
+			if _own.privileged == _|_ if P.privileged != _|_ if !(_ownForbids && _privileged) {
+				privileged: P.privileged
+			}
+			if _own.allowPrivilegeEscalation == _|_ if P.allowPrivilegeEscalation != _|_ if P.allowPrivilegeEscalation || !_elevated {
+				allowPrivilegeEscalation: P.allowPrivilegeEscalation
+			}
+			if _own.capabilities == _|_ if P.capabilities != _|_ {
+				capabilities: {
+					if P.capabilities.add != _|_ {
+						if !_ownForbids {add: P.capabilities.add}
+						if _ownForbids if len(_podRest) > 0 {add: _podRest}
+					}
+					if P.capabilities.drop != _|_ {
+						drop: P.capabilities.drop
 					}
 				}
-				if _sc.seccompProfile != _|_ {
-					seccompProfile: _sc.seccompProfile
+			}
+		}
+		let _set = {
+			for k, v in _own {(k): v}
+			for k, v in _fromPod {(k): v}
+		}
+
+		// fsGroup and supplementalGroups are refused by #PodSecurityFields.
+		if X.securityContext != _|_ || len(_set) > 0 {
+			securityContext: {
+				for k in ["privileged", "runAsNonRoot", "runAsUser", "runAsGroup", "readOnlyRootFilesystem", "allowPrivilegeEscalation", "seccompProfile"]
+				if _set[k] != _|_ {
+					(k): _set[k]
+				}
+				if _set.capabilities != _|_ {
+					capabilities: {
+						if _set.capabilities.add != _|_ {add: _set.capabilities.add}
+						if _set.capabilities.drop != _|_ {drop: _set.capabilities.drop}
+					}
 				}
 			}
 		}
 
 		// Volume mounts: extract only K8s-valid fields (strip embedded volume source data)
 		if X.volumeMounts != _|_ {
+			// WHY: a pod volume is named by its key in spec.volumes, and a mount
+			// may be written with that key or with the volume's own name.
 			volumeMounts: [for _, vm in X.volumeMounts {
-				name:      vm.name
+				let _named = [for k, v in V if v.name != _|_ if v.name == vm.name {k}]
+				name: [
+					if V[vm.name] != _|_ {vm.name},
+					if len(_named) == 1 {_named[0]},
+					vm.name,
+				][0]
 				mountPath: vm.mountPath
 				if vm.subPath != _|_ {subPath: vm.subPath}
 				if vm.readOnly == true {readOnly: vm.readOnly}
@@ -200,8 +239,10 @@ import (
 //   (#ToK8sContainers & {"in": _initContainers}).out
 #ToK8sContainers: {
 	X="in": [...res.#ContainerSchema]
+	P="pod": {...}
+	V="volumes": {...}
 	out: [for c in X {
-		(#ToK8sContainer & {"in": c}).out
+		(#ToK8sContainer & {"in": c, pod: P, volumes: V}).out
 	}]
 }
 
@@ -250,7 +291,8 @@ import (
 	_prefix=#instancePrefix?: string
 
 	out: [for vName, vol in X {
-		name: vol.name | *vName
+		// The key, never vol.name: see the mounts of #ToK8sContainer.
+		name: vName
 		if vol.emptyDir != _|_ {
 			emptyDir: {
 				if vol.emptyDir.medium != _|_ if vol.emptyDir.medium == "memory" {

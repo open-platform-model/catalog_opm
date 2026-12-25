@@ -2,7 +2,7 @@
 
 This repo defines and publishes one first-party OPM catalog: the CUE module `opmodel.dev/catalogs/opm@v4`, rooted at `src/`. It is the canonical set of OPM Kubernetes building blocks (`#Resource`, `#Trait`, `#Blueprint`, `#ComponentTransformer`) that platform and module authors consume. It is typed against `opmodel.dev/core@v1`, instantiates its constructs and defines none. Members are intentional OPM abstractions (`container`, `volume`, `scaling`) that may differ from Kubernetes on purpose. Experimental candidates live here at `v1alpha1`: alpha promises nothing (enhancement 0010).
 
-The catalog is pure CUE plus the tooling to validate, index and publish it. The one Go program is `tools/kindgen/`, its own module, never shipped. It generates the Kubernetes kind table in `src/schemas/kinds/`. The catalog reference is not committed: docs-kit's `opm-docs` builds it from the module into the `catalog-opm` docs bundle.
+The catalog is pure CUE plus the tooling to validate, index and publish it. The two Go programs under `tools/` are modules of their own, never shipped: `tools/kindgen/` generates the Kubernetes kind table in `src/schemas/kinds/`, and `tools/fieldcheck/` finds settings that no output carries. The catalog reference is not committed: docs-kit's `opm-docs` builds it from the module into the `catalog-opm` docs bundle.
 
 ## Branch model
 
@@ -56,6 +56,7 @@ src/transformers/        #ComponentTransformer definitions, flat, with their fix
 src/schemas/             shared schema types and vendored Kubernetes types
 src/schemas/kinds/       generated Kubernetes kind table (tools/kindgen)
 tools/kindgen/           Go generator of the kind table (own go.mod)
+tools/fieldcheck/        Go check that every setting is rendered or refused (own go.mod)
 GLOSSARY.md              the domain terms of the catalog, one word per concept
 docs/                    authoring notes that outlive a change
 docs/site/               site pages (authoring/, extending/); the catalog-opm-docs bundle
@@ -88,6 +89,8 @@ openspec/                OpenSpec workspace: config.yaml (constitution), schemas
 | `task vet:descriptions` | Refuse a member without a non-blank `metadata.description` | After adding a member |
 | `task vet:fixtures` | Export every rendered-output transformer fixture | After a transformer or fixture edit |
 | `task vet:fixtures:tagged` | Refuse a `_test*` field in a file without `@if(fixtures)` (offline) | After adding a fixture |
+| `task vet:fields` | Refuse a setting that no output carries (`#EveryField`, `#Unrendered`, `#Refused` in the transformer fixtures) | After a schema or transformer edit |
+| `task vet:defaults` | Refuse a field reference beside a marked default, which always wins (offline) | After a CUE edit |
 | `task tidy` | Tidy the CUE module manifest | After a dependency change |
 | `task generate:index` / `task generate:index:check` | Regenerate / verify the generated index | After a definition change |
 | `task docs:check` | Fail on a doc comment over 6 lines | After a comment edit |
@@ -107,7 +110,7 @@ openspec/                OpenSpec workspace: config.yaml (constitution), schemas
 | `task deps:release-check` | Fail on a `-0.dev.` pin or a tracked local module file (CI runs it on release branches) | Anywhere, safe |
 | `task -x deps:cascade` (and `:title`, `:body`, `:test`) | The cascade's per-repo task. Always use `-x`: plain `task` turns exit 3 into 201 | Only in a cascade run or its test |
 | `task release:line:check BRANCH=<branch>` (and `release:line:test`) | Refuse a manifest version that the branch may not release (reads `origin`; needs jq) / test that script (offline) | Before a release PR merges / after a script edit |
-| `task check` | fmt check, vet, listing, descriptions, fixtures, fixture tags, INDEX, kindgen tests, docs bundle check, doc-comment limit, durable decisions, cascade wiring, release line test | Before you finish |
+| `task check` | fmt check, vet, listing, descriptions, fixtures, fixture tags, unrendered settings, hidden defaults, INDEX, kindgen tests, docs bundle check, doc-comment limit, durable decisions, cascade wiring, release line test | Before you finish |
 | `task check:commit` | fmt check, vet, durable decisions; no lint task exists | Before every commit except a tests commit |
 
 ## Style

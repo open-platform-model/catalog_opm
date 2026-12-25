@@ -12,7 +12,8 @@ package v1beta1
 	value!: string
 }
 
-// Base fields shared by all route rules.
+// Base fields shared by all route rules. A rule also takes `name` (Gateway API
+// 1.4 or newer). A field that no route transformer renders stops the render.
 #RouteRuleBase: {
 	backendPort!: uint & >=1 & <=65535
 	...

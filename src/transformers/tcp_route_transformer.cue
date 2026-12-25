@@ -46,27 +46,12 @@ import (
 		// transformer's output, legacy (<= alpha.5) expose shape included.
 		_backendName: (#ServiceName & {#comp: #component}).out
 
-		_tlsAnnotations: {
-			if _tcpRoute.tls != _|_ {
-				if _tcpRoute.tls.mode != _|_ {
-					"route.opmodel.dev/tls-mode": _tcpRoute.tls.mode
-				}
-				if _tcpRoute.tls.certificateRef != _|_ {
-					if _tcpRoute.tls.certificateRef.namespace != _|_ {
-						"route.opmodel.dev/tls-certificate-ref": "\(_tcpRoute.tls.certificateRef.namespace)/\(_tcpRoute.tls.certificateRef.name)"
-					}
-					if _tcpRoute.tls.certificateRef.namespace == _|_ {
-						"route.opmodel.dev/tls-certificate-ref": _tcpRoute.tls.certificateRef.name
-					}
-				}
-			}
-		}
+		_routeAnnotations: (#RouteAnnotations & {#route: _tcpRoute, #annotations: #context.componentAnnotations}).out
 
-		_routeAnnotations: {
-			if len(#context.componentAnnotations) > 0 {
-				#context.componentAnnotations
-			}
-			_tlsAnnotations
+		_fields: #RouteFields & {
+			#route: _tcpRoute
+			#fields: ["gatewayRef", "tls", "rules"]
+			#ruleFields: ["name", "backendPort"]
 		}
 
 		output: {
@@ -80,22 +65,30 @@ import (
 					annotations: _routeAnnotations
 				}
 			}
-			spec: {
-				if _tcpRoute.gatewayRef != _|_ {
-					parentRefs: [{
-						name: _tcpRoute.gatewayRef.name
-						if _tcpRoute.gatewayRef.namespace != _|_ {
-							namespace: _tcpRoute.gatewayRef.namespace
+			if _fields.ok {
+				spec: {
+					if _tcpRoute.gatewayRef != _|_ {
+						parentRefs: [{
+							name: _tcpRoute.gatewayRef.name
+							if _tcpRoute.gatewayRef.namespace != _|_ {
+								namespace: _tcpRoute.gatewayRef.namespace
+							}
+						}]
+					}
+
+					rules: [for rule in _tcpRoute.rules {
+						if rule.name != _|_ {
+							name: rule.name & string
 						}
+						backendRefs: [{
+							name: _backendName
+							port: rule.backendPort
+						}]
 					}]
 				}
-
-				rules: [for rule in _tcpRoute.rules {
-					backendRefs: [{
-						name: _backendName
-						port: rule.backendPort
-					}]
-				}]
+			}
+			if !_fields.ok {
+				spec: error(_fields.message)
 			}
 		}
 	}

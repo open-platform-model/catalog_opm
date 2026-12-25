@@ -8,6 +8,64 @@ package transformers
 //// in exactly one place.
 /////////////////////////////////////////////////////////////////
 
+// Pod-level security context from #SecurityContextTrait. The other fields of
+// the trait exist on containers only, and #ToK8sContainer renders them.
+#PodSecurityFields: {
+	#comp!: _
+	#containers!: [...]
+
+	// WHY: refused here, on the pod, and not where a container is converted:
+	// an error() in the main container, which reaches the pod through a hidden
+	// field and list.Concat, panics CUE v0.17.1 and the CLI with it.
+	_refused: [
+		for c in #containers if c.securityContext != _|_
+		for k, _ in c.securityContext if k == "fsGroup" || k == "supplementalGroups" {"\(c.name).\(k)"},
+	]
+
+	out: {
+		if len(_refused) > 0 {
+			securityContext: error("fsGroup and supplementalGroups are settings of the pod: move them from the container to the securityContext of the component")
+		}
+		if len(_refused) == 0 if #comp.spec.securityContext != _|_ {
+			let _sc = #comp.spec.securityContext
+			let _set = {
+				for k in ["runAsNonRoot", "runAsUser", "runAsGroup", "fsGroup", "supplementalGroups", "seccompProfile"]
+				if _sc[k] != _|_ {
+					(k): _sc[k]
+				}
+			}
+			if len(_set) > 0 {
+				securityContext: _set
+			}
+		}
+	}
+}
+
+// WHY: a component without an identity sets the deprecated serviceAccount field
+// to the empty string. The API server copies serviceAccountName into that field,
+// nobody owns the copy, and it brings a removed account back. The empty string
+// clears it and starts no rollout on a workload that never had an identity; the
+// name "default" would restart every such workload once.
+
+// Pod-spec account fields from #WorkloadIdentityTrait.
+#PodIdentityFields: {
+	#comp!: _
+
+	out: {
+		if #comp.spec.workloadIdentity != _|_ {
+			serviceAccountName: #comp.spec.workloadIdentity.name
+			// Only false: true is the Kubernetes default, writing it would
+			// restart the pods for nothing and overrule the account.
+			if #comp.spec.workloadIdentity.automountToken != _|_ if !#comp.spec.workloadIdentity.automountToken {
+				automountServiceAccountToken: false
+			}
+		}
+		if #comp.spec.workloadIdentity == _|_ {
+			serviceAccount: ""
+		}
+	}
+}
+
 // WHY: Usage:
 //   template: metadata: (#PodTemplateMetadata & {
 //       #comp:     #component

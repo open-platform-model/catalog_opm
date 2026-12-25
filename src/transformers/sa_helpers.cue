@@ -31,6 +31,8 @@ import (
 				annotations: context.componentAnnotations
 			}
 		}
-		automountServiceAccountToken: X.automountToken
+		if X.automountToken != _|_ {
+			automountServiceAccountToken: X.automountToken
+		}
 	}
 }

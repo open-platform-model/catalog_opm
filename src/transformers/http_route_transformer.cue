@@ -47,30 +47,12 @@ import (
 		// transformer's output, legacy (<= alpha.5) expose shape included.
 		_backendName: (#ServiceName & {#comp: #component}).out
 
-		// TLS hints: Gateway API HTTPRoute has no tls field (TLS lives on the
-		// Gateway listener), so surface the trait's tls attachment as
-		// annotations downstream controllers can read.
-		_tlsAnnotations: {
-			if _httpRoute.tls != _|_ {
-				if _httpRoute.tls.mode != _|_ {
-					"route.opmodel.dev/tls-mode": _httpRoute.tls.mode
-				}
-				if _httpRoute.tls.certificateRef != _|_ {
-					if _httpRoute.tls.certificateRef.namespace != _|_ {
-						"route.opmodel.dev/tls-certificate-ref": "\(_httpRoute.tls.certificateRef.namespace)/\(_httpRoute.tls.certificateRef.name)"
-					}
-					if _httpRoute.tls.certificateRef.namespace == _|_ {
-						"route.opmodel.dev/tls-certificate-ref": _httpRoute.tls.certificateRef.name
-					}
-				}
-			}
-		}
+		_routeAnnotations: (#RouteAnnotations & {#route: _httpRoute, #annotations: #context.componentAnnotations}).out
 
-		_routeAnnotations: {
-			if len(#context.componentAnnotations) > 0 {
-				#context.componentAnnotations
-			}
-			_tlsAnnotations
+		_fields: #RouteFields & {
+			#route: _httpRoute
+			#fields: ["gatewayRef", "tls", "hostnames", "rules"]
+			#ruleFields: ["name", "backendPort", "matches", "timeouts"]
 		}
 
 		output: {
@@ -84,45 +66,59 @@ import (
 					annotations: _routeAnnotations
 				}
 			}
-			spec: {
-				if _httpRoute.gatewayRef != _|_ {
-					parentRefs: [{
-						name: _httpRoute.gatewayRef.name
-						if _httpRoute.gatewayRef.namespace != _|_ {
-							namespace: _httpRoute.gatewayRef.namespace
-						}
-					}]
-				}
-
-				if _httpRoute.hostnames != _|_ {
-					hostnames: _httpRoute.hostnames
-				}
-
-				rules: [for rule in _httpRoute.rules {
-					backendRefs: [{
-						name: _backendName
-						port: rule.backendPort
-					}]
-					if rule.matches != _|_ {
-						matches: [for m in rule.matches {
-							if m.path != _|_ {
-								path: {
-									type:  m.path.type
-									value: m.path.value
-								}
-							}
-							if m.method != _|_ {
-								method: m.method
-							}
-							if m.headers != _|_ {
-								headers: [for h in m.headers {
-									name:  h.name
-									value: h.value
-								}]
+			if _fields.ok {
+				spec: {
+					if _httpRoute.gatewayRef != _|_ {
+						parentRefs: [{
+							name: _httpRoute.gatewayRef.name
+							if _httpRoute.gatewayRef.namespace != _|_ {
+								namespace: _httpRoute.gatewayRef.namespace
 							}
 						}]
 					}
-				}]
+
+					if _httpRoute.hostnames != _|_ {
+						hostnames: _httpRoute.hostnames
+					}
+
+					rules: [for rule in _httpRoute.rules {
+						if rule.name != _|_ {
+							name: rule.name & string
+						}
+						backendRefs: [{
+							name: _backendName
+							port: rule.backendPort
+						}]
+						if rule.timeouts != _|_ {
+							timeouts: {
+								if rule.timeouts.request != _|_ {request: rule.timeouts.request & string}
+								if rule.timeouts.backendRequest != _|_ {backendRequest: rule.timeouts.backendRequest & string}
+							}
+						}
+						if rule.matches != _|_ {
+							matches: [for m in rule.matches {
+								if m.path != _|_ {
+									path: {
+										type:  m.path.type
+										value: m.path.value
+									}
+								}
+								if m.method != _|_ {
+									method: m.method
+								}
+								if m.headers != _|_ {
+									headers: [for h in m.headers {
+										name:  h.name
+										value: h.value
+									}]
+								}
+							}]
+						}
+					}]
+				}
+			}
+			if !_fields.ok {
+				spec: error(_fields.message)
 			}
 		}
 	}

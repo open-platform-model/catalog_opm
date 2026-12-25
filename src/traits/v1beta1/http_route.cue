@@ -49,6 +49,8 @@ import (
 	method?: "GET" | "POST" | "PUT" | "DELETE" | "PATCH" | "HEAD" | "OPTIONS"
 }
 
+// A rule also takes `timeouts`, with `request` and `backendRequest` as Gateway
+// API durations such as "10s".
 #HttpRouteRuleSchema: #RouteRuleBase & {
 	matches?: [...#HttpRouteMatchSchema]
 }

@@ -46,27 +46,12 @@ import (
 		// transformer's output, legacy (<= alpha.5) expose shape included.
 		_backendName: (#ServiceName & {#comp: #component}).out
 
-		_tlsAnnotations: {
-			if _tlsRoute.tls != _|_ {
-				if _tlsRoute.tls.mode != _|_ {
-					"route.opmodel.dev/tls-mode": _tlsRoute.tls.mode
-				}
-				if _tlsRoute.tls.certificateRef != _|_ {
-					if _tlsRoute.tls.certificateRef.namespace != _|_ {
-						"route.opmodel.dev/tls-certificate-ref": "\(_tlsRoute.tls.certificateRef.namespace)/\(_tlsRoute.tls.certificateRef.name)"
-					}
-					if _tlsRoute.tls.certificateRef.namespace == _|_ {
-						"route.opmodel.dev/tls-certificate-ref": _tlsRoute.tls.certificateRef.name
-					}
-				}
-			}
-		}
+		_routeAnnotations: (#RouteAnnotations & {#route: _tlsRoute, #annotations: #context.componentAnnotations}).out
 
-		_routeAnnotations: {
-			if len(#context.componentAnnotations) > 0 {
-				#context.componentAnnotations
-			}
-			_tlsAnnotations
+		_fields: #RouteFields & {
+			#route: _tlsRoute
+			#fields: ["gatewayRef", "tls", "hostnames", "rules"]
+			#ruleFields: ["name", "backendPort"]
 		}
 
 		output: {
@@ -80,27 +65,35 @@ import (
 					annotations: _routeAnnotations
 				}
 			}
-			spec: {
-				if _tlsRoute.gatewayRef != _|_ {
-					parentRefs: [{
-						name: _tlsRoute.gatewayRef.name
-						if _tlsRoute.gatewayRef.namespace != _|_ {
-							namespace: _tlsRoute.gatewayRef.namespace
+			if _fields.ok {
+				spec: {
+					if _tlsRoute.gatewayRef != _|_ {
+						parentRefs: [{
+							name: _tlsRoute.gatewayRef.name
+							if _tlsRoute.gatewayRef.namespace != _|_ {
+								namespace: _tlsRoute.gatewayRef.namespace
+							}
+						}]
+					}
+
+					// WHY: v1 requires at least one host name, and the trait keeps
+					// the field optional. The copy has no guard, so a route without
+					// one stops the render and names the field.
+					hostnames: _tlsRoute.hostnames & [_, ...]
+
+					rules: [for rule in _tlsRoute.rules {
+						if rule.name != _|_ {
+							name: rule.name & string
 						}
+						backendRefs: [{
+							name: _backendName
+							port: rule.backendPort
+						}]
 					}]
 				}
-
-				// WHY: v1 requires at least one host name, and the trait keeps
-				// the field optional. The copy has no guard, so a route without
-				// one stops the render and names the field.
-				hostnames: _tlsRoute.hostnames & [_, ...]
-
-				rules: [for rule in _tlsRoute.rules {
-					backendRefs: [{
-						name: _backendName
-						port: rule.backendPort
-					}]
-				}]
+			}
+			if !_fields.ok {
+				spec: error(_fields.message)
 			}
 		}
 	}

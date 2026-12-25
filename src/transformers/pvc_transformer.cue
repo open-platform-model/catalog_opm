@@ -75,7 +75,7 @@ import (
 						}
 					}
 					spec: {
-						accessModes: [volume.persistentClaim.accessMode | *"ReadWriteOnce"]
+						accessModes: [volume.persistentClaim.accessMode]
 						resources: {
 							requests: {
 								storage: volume.persistentClaim.size

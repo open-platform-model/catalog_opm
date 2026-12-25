@@ -6,7 +6,10 @@ import (
 	res "opmodel.dev/catalogs/opm/resources/v1beta1"
 )
 
-// The ServiceAccount identity a workload's pods run as.
+// The ServiceAccount a workload's pods run as. The trait creates none: the
+// account must exist already, or a component must render it with the
+// service-account resource. automountToken: false keeps the token out of the
+// pods; true is not rendered, so an account that forbids the token wins.
 #WorkloadIdentityTrait: c.#Trait & {
 	metadata: {
 		modulePath:     "\(id.kindPrefix.traits)/v1beta1"
@@ -14,7 +17,7 @@ import (
 		apiVersion:     "v1beta1"
 		catalogVersion: id.Version
 		fqn:            "\(id.kindPrefix.traits)/workload-identity@v1beta1"
-		description:    "The ServiceAccount identity a workload's pods run as"
+		description:    "The ServiceAccount a workload's pods run as"
 		labels: {
 			"trait.opmodel.dev/category": "security"
 		}

@@ -237,6 +237,12 @@ import (
 	hostIP?:      string
 	hostPort?:    uint & >=1 & <=65535
 	exposedPort?: uint & >=1 & <=65535
+
+	// The port the Service opens on every node, read by the expose trait for
+	// type NodePort or LoadBalancer. A cluster takes 30000 to 32767 unless it
+	// is configured otherwise. Unset, an exposedPort in that range is used,
+	// else Kubernetes picks a free port.
+	nodePort?: uint & >=1 & <=65535
 }
 
 /////////////////////////////////////////////////////////////////
