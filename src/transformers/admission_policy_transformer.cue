@@ -3,7 +3,7 @@ package transformers
 import (
 	id "opmodel.dev/catalogs/opm/identity"
 	c "opmodel.dev/core@v1"
-	res "opmodel.dev/catalogs/opm/resources/v1alpha1"
+	res "opmodel.dev/catalogs/opm/resources/v1alpha2"
 )
 
 // AdmissionPolicyTransformer converts ValidatingAdmissionPolicies resources to

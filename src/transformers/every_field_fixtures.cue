@@ -6,10 +6,10 @@ import (
 	"list"
 
 	c "opmodel.dev/core@v1"
-	bp "opmodel.dev/catalogs/opm/blueprints/v1beta1"
-	res "opmodel.dev/catalogs/opm/resources/v1beta1"
-	resa "opmodel.dev/catalogs/opm/resources/v1alpha1"
-	tr "opmodel.dev/catalogs/opm/traits/v1beta1"
+	bp "opmodel.dev/catalogs/opm/blueprints/v1beta2"
+	res "opmodel.dev/catalogs/opm/resources/v1beta2"
+	resa "opmodel.dev/catalogs/opm/resources/v1alpha2"
+	tr "opmodel.dev/catalogs/opm/traits/v1beta2"
 )
 
 // The inputs of task vet:fields (tools/fieldcheck). Together they set every
@@ -297,6 +297,8 @@ _everyStateful: {
 		statefulWorkload: {
 			container: _everyContainer
 			volumes:   _everyVolumes
+			// A claim template, the one volume source that no other workload renders.
+			volumes: "zz-own": {name: "zz-own", readOnly: false, persistentClaim: {size: "9Gi", accessMode: "ReadWriteOnce", storageClass: "zz-ownclass"}}
 			scaling: {count: 54, auto: _everyAuto}
 			restartPolicy: "Always"
 			updateStrategy: {type: "RollingUpdate", rollingUpdate: {maxUnavailable: 55, partition: 56}}
@@ -467,7 +469,7 @@ _everyRegistration: {
 	spec: transformerRegistration: {
 		catalog: "opmodel.dev/catalogs/zz@v1"
 		version: "1.2.3"
-		provides: ["opmodel.dev/catalogs/opm/traits/backup@v1alpha1"]
+		provides: ["opmodel.dev/catalogs/opm/traits/backup@v1alpha2"]
 	}
 }
 

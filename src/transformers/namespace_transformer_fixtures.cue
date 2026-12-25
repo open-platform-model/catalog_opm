@@ -3,7 +3,7 @@
 package transformers
 
 import (
-	res "opmodel.dev/catalogs/opm/resources/v1alpha1"
+	res "opmodel.dev/catalogs/opm/resources/v1alpha2"
 )
 
 /////////////////////////////////////////////////////////////////

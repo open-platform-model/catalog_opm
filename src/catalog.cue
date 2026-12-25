@@ -15,11 +15,11 @@ import (
 	c "opmodel.dev/core@v1"
 	id "opmodel.dev/catalogs/opm/identity"
 	t "opmodel.dev/catalogs/opm/transformers"
-	res "opmodel.dev/catalogs/opm/resources/v1beta1"
-	resa "opmodel.dev/catalogs/opm/resources/v1alpha1"
-	tr "opmodel.dev/catalogs/opm/traits/v1beta1"
-	tra "opmodel.dev/catalogs/opm/traits/v1alpha1"
-	bp "opmodel.dev/catalogs/opm/blueprints/v1beta1"
+	res "opmodel.dev/catalogs/opm/resources/v1beta2"
+	resa "opmodel.dev/catalogs/opm/resources/v1alpha2"
+	tr "opmodel.dev/catalogs/opm/traits/v1beta2"
+	tra "opmodel.dev/catalogs/opm/traits/v1alpha2"
+	bp "opmodel.dev/catalogs/opm/blueprints/v1beta2"
 )
 
 c.#Catalog
@@ -38,7 +38,7 @@ metadata: {
 	(res.#ServiceAccountResource.metadata.fqn): res.#ServiceAccountResource
 	(res.#VolumesResource.metadata.fqn):        res.#VolumesResource
 
-	// Experimental abstraction candidates (v1alpha1 contracts; ex
+	// Experimental abstraction candidates (v1alpha2 contracts; ex
 	// catalog_opm_experimental — enhancement 0010).
 	(resa.#MutatingWebhooksResource.metadata.fqn):            resa.#MutatingWebhooksResource
 	(resa.#NamespacesResource.metadata.fqn):                  resa.#NamespacesResource
@@ -74,7 +74,7 @@ metadata: {
 	(tr.#UpdateStrategyTrait.metadata.fqn):    tr.#UpdateStrategyTrait
 	(tr.#WorkloadIdentityTrait.metadata.fqn):  tr.#WorkloadIdentityTrait
 
-	// Experimental abstraction candidates (v1alpha1 contracts — enhancement 0010).
+	// Experimental abstraction candidates (v1alpha2 contracts — enhancement 0010).
 	// Both are provider-fulfilled: listing them is what makes them visible
 	// to a subscribing platform, and no transformer here implements them.
 	(tra.#BackupTrait.metadata.fqn):        tra.#BackupTrait
@@ -111,7 +111,7 @@ metadata: {
 	(t.#TcpRouteTransformer.metadata.fqn):               t.#TcpRouteTransformer
 	(t.#TlsRouteTransformer.metadata.fqn):               t.#TlsRouteTransformer
 
-	// Experimental abstraction candidates (v1alpha1 contracts; ex
+	// Experimental abstraction candidates (v1alpha2 contracts; ex
 	// catalog_opm_experimental — enhancement 0010).
 	(t.#AdmissionPolicyTransformer.metadata.fqn):         t.#AdmissionPolicyTransformer
 	(t.#MutatingWebhookTransformer.metadata.fqn):         t.#MutatingWebhookTransformer

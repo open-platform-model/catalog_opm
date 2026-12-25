@@ -106,7 +106,7 @@ artifacts:
 
       Example:
       ```
-      ## 1. src/resources/v1beta1/volume.cue
+      ## 1. src/resources/v1beta2/volume.cue
 
       - [ ] 1.1 Add the `mountPropagation` field with its constraint
       - [ ] 1.2 Update the doc comment and run `task generate:index`

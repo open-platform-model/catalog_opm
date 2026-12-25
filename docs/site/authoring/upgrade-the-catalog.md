@@ -7,6 +7,15 @@ weight: 30
 
 This page lists what a running application can see when its module moves to a newer version of `opmodel.dev/catalogs/opm`. A module moves when it pins the new version. Read the entries of each version that you skip, the oldest first.
 
+## 5.0.0
+
+Catalog 5 is a new major: a module moves to it by changing its import lines, and catalog 4 keeps working beside it. "Move to catalog 5" has the steps.
+
+- **Each copy of a stateful workload gets its own disk.** A `ReadWriteOnce` claim of a stateful workload has another name and another shape in the cluster. **An application that runs needs its disk moved once,** by hand, before the new version applies. See [Move to catalog 5](/docs/authoring/move-to-catalog-5/).
+- A claim template cannot change later: not its size, its storage class or the list of volumes.
+- Every resource, trait and blueprint has a new version: `v1beta2` and `v1alpha2`. A provider of `backup` or `backupCommand` must serve the new versions.
+- The refusal of 4.10.0 for several copies on one disk is gone: each copy has its own.
+
 ## 4.10.0
 
 **Upgrade the `opm` CLI to 1.4.0 and the controller to 1.3.0 first.** The catalog is released after them for this reason. An older CLI or controller that applies a render of 4.10.0 drops the record of the keys that a Secret held as `stringData`. A key that you remove from the module then stays in the cluster for good.

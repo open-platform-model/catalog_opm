@@ -5,7 +5,7 @@ import (
 
 	id "opmodel.dev/catalogs/opm/identity"
 	c "opmodel.dev/core@v1"
-	res "opmodel.dev/catalogs/opm/resources/v1beta1"
+	res "opmodel.dev/catalogs/opm/resources/v1beta2"
 )
 
 // WHY: never stringData. The API server only merges stringData into data, and a

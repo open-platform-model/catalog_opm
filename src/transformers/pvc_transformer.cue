@@ -3,7 +3,7 @@ package transformers
 import (
 	id "opmodel.dev/catalogs/opm/identity"
 	c "opmodel.dev/core@v1"
-	res "opmodel.dev/catalogs/opm/resources/v1beta1"
+	res "opmodel.dev/catalogs/opm/resources/v1beta2"
 	k8scorev1 "opmodel.dev/catalogs/opm/schemas/kubernetes/core/v1"
 )
 
@@ -45,11 +45,17 @@ import (
 		// Extract required Volumes resource (will be bottom if not present)
 		_volumes: #component.spec.volumes
 
-		// Emit one PVC per volume that declares a persistentClaim. Output is
+		// The volumes that the StatefulSet claims itself, one claim per copy.
+		_ownDisks: (#OwnDisks & {#comp: #component}).out
+
+		// Emit one PVC per volume that declares a persistentClaim and is not in
+		// _ownDisks. Output is
 		// a list of resources; the renderer dispatches on cue.Kind and
 		// produces one Compiled per list element.
 		output: [
-			for volumeName, volume in _volumes if volume.persistentClaim != _|_ {
+			for volumeName, volume in _volumes
+			if volume.persistentClaim != _|_
+			if _ownDisks[volumeName] == _|_ {
 				k8scorev1.#PersistentVolumeClaim & {
 					apiVersion: "v1"
 					kind:       "PersistentVolumeClaim"

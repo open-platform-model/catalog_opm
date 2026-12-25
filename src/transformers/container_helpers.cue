@@ -5,7 +5,7 @@ import (
 
 	k8scorev1 "opmodel.dev/catalogs/opm/schemas/kubernetes/core/v1"
 	schemas "opmodel.dev/catalogs/opm/schemas"
-	res "opmodel.dev/catalogs/opm/resources/v1beta1"
+	res "opmodel.dev/catalogs/opm/resources/v1beta2"
 )
 
 // WHY: Env var dispatch:

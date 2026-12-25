@@ -1,6 +1,6 @@
 # catalog_opm repository guide
 
-This repo defines and publishes one first-party OPM catalog: the CUE module `opmodel.dev/catalogs/opm@v4`, rooted at `src/`. It is the canonical set of OPM Kubernetes building blocks (`#Resource`, `#Trait`, `#Blueprint`, `#ComponentTransformer`) that platform and module authors consume. It is typed against `opmodel.dev/core@v1`, instantiates its constructs and defines none. Members are intentional OPM abstractions (`container`, `volume`, `scaling`) that may differ from Kubernetes on purpose. Experimental candidates live here at `v1alpha1`: alpha promises nothing (enhancement 0010).
+This repo defines and publishes one first-party OPM catalog: the CUE module `opmodel.dev/catalogs/opm@v5`, rooted at `src/`. It is the canonical set of OPM Kubernetes building blocks (`#Resource`, `#Trait`, `#Blueprint`, `#ComponentTransformer`) that platform and module authors consume. It is typed against `opmodel.dev/core@v1`, instantiates its constructs and defines none. Members are intentional OPM abstractions (`container`, `volume`, `scaling`) that may differ from Kubernetes on purpose. Experimental candidates live here at `v1alpha2`: alpha promises nothing (enhancement 0010).
 
 The catalog is pure CUE plus the tooling to validate, index and publish it. The two Go programs under `tools/` are modules of their own, never shipped: `tools/kindgen/` generates the Kubernetes kind table in `src/schemas/kinds/`, and `tools/fieldcheck/` finds settings that no output carries. The catalog reference is not committed: docs-kit's `opm-docs` builds it from the module into the `catalog-opm` docs bundle.
 
@@ -8,11 +8,11 @@ The catalog is pure CUE plus the tooling to validate, index and publish it. The 
 
 | Branch | Line | What may land |
 | --- | --- | --- |
-| `main` | `opmodel.dev/catalogs/opm@v4`, stable `v4.x.x` | All catalog work, by PR. It depends on the stable core line, `opmodel.dev/core@v1`. Once `v4` exists, `main` releases no `4.x` version. |
+| `main` | `opmodel.dev/catalogs/opm@v5`, stable `v5.x.x` | All catalog work, by PR. It depends on the stable core line, `opmodel.dev/core@v1`. It releases no `4.x` version. |
 | `v4` | fixes and minors of `opm` `4.x` | By PR. A fix lands on `main` first, then here as a cherry-pick; when `main` no longer has the code, it comes here directly and the PR says so. No breaking change. |
 | `v1` | retired v1 line | Fixes only, `1.0.x` releases. |
 
-Never merge `main` into `v4` or `v1`. `v4` is cut just before the first breaking change on `main`.
+Never merge `main` into `v4` or `v1`. `v4` was cut just before the first breaking change on `main`, the one that opened `5.x`.
 
 Release-please keeps `versioning: prerelease` with `prerelease: false` on `main`. A `feat!:` PR title bumps the major and the module path; a core beta break that would force an `opm` major needs owner sign-off.
 
@@ -24,10 +24,10 @@ Release-please keeps `versioning: prerelease` with `prerelease: false` on `main`
 - Never run the publish flow against a live registry by hand. CI publishes with `opm catalog publish`. There is no publish task, so a laptop publish needs `OPM_REGISTRY` pointed at the local registry on purpose.
 - Release tags are immutable: `opm-v*`, the retired `k8s-v*` and the older bare `v*`. Never overwrite a published catalog version. A wrong release is fixed by the next version.
 - The directory is `src/`; the module path, the release-please component and the tag prefix are `opm`. release-please's package key is the path (`src`), so its manifest entry and outputs (`src--tag_name`, `src--version`) read `src`. Anything that needs both names the directory and the component separately. Never derive one from the other.
-- Keep one module. Do not add a sibling module or a passthrough member family: a Kubernetes object no abstraction models goes through `objects@v1alpha1`.
+- Keep one module. Do not add a sibling module or a passthrough member family: a Kubernetes object no abstraction models goes through `objects@v1alpha2`.
 - Never place an `if spec.<nested>.<field> != _|_` guard inside a component's `spec` block for a struct- or list-valued field. Hoist it to component level. The in-spec form trips a CUE closedness regression still present in `v0.17.1`. Do not "modernize" the hoisted form away.
 - The `vet:listing` gate keys on a member's `fqn` field, not on its location. A definition with no `fqn` is not a member and gets no entry in the catalog map.
-- A provider-fulfilled member (`fulfilment: "provider"`) ships no transformer here, and never a stub. A stub would make `opm@v4` a provider and break the contract for any real provider elsewhere.
+- A provider-fulfilled member (`fulfilment: "provider"`) ships no transformer here, and never a stub. A stub would make `opm@v5` a provider and break the contract for any real provider elsewhere.
 - Never hand-edit `Version` in the identity package (`src/identity/`), `apiVersion`, `catalogVersion` or `fqn` to chase a release. The release workflow writes `Version` on the release PR with `opm catalog version set`.
 - Merge a catalog release PR only when its head is the `chore: advance opm identity.Version to <v>` commit and CI has passed on that head: `gh pr merge <N> --squash --body '' --match-head-commit <sha>`, never `--admin`. An earlier head burns the version.
 - The opm CLI that CI installs is pinned in `.opm-cli-version` and nowhere else. No version literal for it goes under `.github/workflows/`.
@@ -47,9 +47,9 @@ Release-please keeps `versioning: prerelease` with `prerelease: false` on `main`
 ## Layout
 
 ```text
-src/                     the CUE module root: opmodel.dev/catalogs/opm@v4, with the catalog manifest and generated index
+src/                     the CUE module root: opmodel.dev/catalogs/opm@v5, with the catalog manifest and generated index
 src/identity/            ModulePath and Version (the publish-time stamping anchor)
-src/resources/<v>/       #Resource definitions per apiVersion segment; v1alpha1 holds candidates and objects
+src/resources/<v>/       #Resource definitions per apiVersion segment; v1alpha2 holds candidates and objects
 src/traits/<v>/          #Trait definitions per apiVersion segment
 src/blueprints/<v>/      #Blueprint definitions per apiVersion segment
 src/transformers/        #ComponentTransformer definitions, flat, with their fixtures

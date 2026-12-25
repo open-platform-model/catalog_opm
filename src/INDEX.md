@@ -1,6 +1,6 @@
 # opm — Definition Index
 
-CUE module: `opmodel.dev/catalogs/opm@v4`
+CUE module: `opmodel.dev/catalogs/opm@v5`
 
 ---
 
@@ -8,11 +8,11 @@ CUE module: `opmodel.dev/catalogs/opm@v4`
 
 ```
 +-- blueprints/
-|   +-- v1beta1/
+|   +-- v1beta2/
 +-- identity/
 +-- resources/
-|   +-- v1alpha1/
-|   +-- v1beta1/
+|   +-- v1alpha2/
+|   +-- v1beta2/
 +-- schemas/
 |   +-- kinds/
 |   +-- kubernetes/
@@ -31,8 +31,8 @@ CUE module: `opmodel.dev/catalogs/opm@v4`
 |       +-- policy/
 |           +-- v1/
 +-- traits/
-|   +-- v1alpha1/
-|   +-- v1beta1/
+|   +-- v1alpha2/
+|   +-- v1beta2/
 +-- transformers/
 ```
 
@@ -40,115 +40,115 @@ CUE module: `opmodel.dev/catalogs/opm@v4`
 
 ## Blueprints
 
-### v1beta1
+### v1beta2
 
 | Definition | File | Description |
 |---|---|---|
-| `#DaemonWorkload` | `blueprints/v1beta1/daemon_workload.cue` |  |
-| `#DaemonWorkloadBlueprint` | `blueprints/v1beta1/daemon_workload.cue` | A workload that runs one pod on every node, or on selected nodes (DaemonSet) |
-| `#DaemonWorkloadSchema` | `blueprints/v1beta1/daemon_workload.cue` |  |
-| `#ScheduledTaskWorkload` | `blueprints/v1beta1/scheduled_task_workload.cue` |  |
-| `#ScheduledTaskWorkloadBlueprint` | `blueprints/v1beta1/scheduled_task_workload.cue` | A task workload that runs on a cron schedule (CronJob) |
-| `#ScheduledTaskWorkloadSchema` | `blueprints/v1beta1/scheduled_task_workload.cue` |  |
-| `#StatefulWorkload` | `blueprints/v1beta1/stateful_workload.cue` |  |
-| `#StatefulWorkloadBlueprint` | `blueprints/v1beta1/stateful_workload.cue` | A workload whose pods keep a stable identity (StatefulSet) |
-| `#StatefulWorkloadSchema` | `blueprints/v1beta1/stateful_workload.cue` |  |
-| `#StatelessWorkload` | `blueprints/v1beta1/stateless_workload.cue` |  |
-| `#StatelessWorkloadBlueprint` | `blueprints/v1beta1/stateless_workload.cue` | A workload of interchangeable pods with no stable identity (Deployment) |
-| `#StatelessWorkloadSchema` | `blueprints/v1beta1/stateless_workload.cue` |  |
-| `#TaskWorkload` | `blueprints/v1beta1/task_workload.cue` |  |
-| `#TaskWorkloadBlueprint` | `blueprints/v1beta1/task_workload.cue` | A task that runs to completion once (Job) |
-| `#TaskWorkloadSchema` | `blueprints/v1beta1/task_workload.cue` |  |
+| `#DaemonWorkload` | `blueprints/v1beta2/daemon_workload.cue` |  |
+| `#DaemonWorkloadBlueprint` | `blueprints/v1beta2/daemon_workload.cue` | A workload that runs one pod on every node, or on selected nodes (DaemonSet) |
+| `#DaemonWorkloadSchema` | `blueprints/v1beta2/daemon_workload.cue` |  |
+| `#ScheduledTaskWorkload` | `blueprints/v1beta2/scheduled_task_workload.cue` |  |
+| `#ScheduledTaskWorkloadBlueprint` | `blueprints/v1beta2/scheduled_task_workload.cue` | A task workload that runs on a cron schedule (CronJob) |
+| `#ScheduledTaskWorkloadSchema` | `blueprints/v1beta2/scheduled_task_workload.cue` |  |
+| `#StatefulWorkload` | `blueprints/v1beta2/stateful_workload.cue` |  |
+| `#StatefulWorkloadBlueprint` | `blueprints/v1beta2/stateful_workload.cue` | A workload whose pods keep a stable identity (StatefulSet) |
+| `#StatefulWorkloadSchema` | `blueprints/v1beta2/stateful_workload.cue` |  |
+| `#StatelessWorkload` | `blueprints/v1beta2/stateless_workload.cue` |  |
+| `#StatelessWorkloadBlueprint` | `blueprints/v1beta2/stateless_workload.cue` | A workload of interchangeable pods with no stable identity (Deployment) |
+| `#StatelessWorkloadSchema` | `blueprints/v1beta2/stateless_workload.cue` |  |
+| `#TaskWorkload` | `blueprints/v1beta2/task_workload.cue` |  |
+| `#TaskWorkloadBlueprint` | `blueprints/v1beta2/task_workload.cue` | A task that runs to completion once (Job) |
+| `#TaskWorkloadSchema` | `blueprints/v1beta2/task_workload.cue` |  |
 
 ---
 
 ## Resources
 
-### v1alpha1
+### v1alpha2
 
 | Definition | File | Description |
 |---|---|---|
-| `#AdmissionResourceRule` | `resources/v1alpha1/admission_policy.cue` |  |
-| `#ValidatingAdmissionPolicies` | `resources/v1alpha1/admission_policy.cue` |  |
-| `#ValidatingAdmissionPoliciesResource` | `resources/v1alpha1/admission_policy.cue` | CEL ValidatingAdmissionPolicies with their bindings, rendered with exact names |
-| `#ValidatingAdmissionPolicySchema` | `resources/v1alpha1/admission_policy.cue` |  |
-| `#NamespaceSchema` | `resources/v1alpha1/namespace.cue` | Kubernetes Namespace, emitted with its exact name |
-| `#Namespaces` | `resources/v1alpha1/namespace.cue` |  |
-| `#NamespacesResource` | `resources/v1alpha1/namespace.cue` | Cluster namespaces owned by this module, rendered with exact names |
-| `#ObjectSchema` | `resources/v1alpha1/objects.cue` | One Kubernetes object, written as the API server takes it |
-| `#Objects` | `resources/v1alpha1/objects.cue` |  |
-| `#ObjectsResource` | `resources/v1alpha1/objects.cue` | Kubernetes objects rendered as written, one output object per map entry |
-| `#PreBoundRegistration` | `resources/v1alpha1/transformer_registration.cue` | #TransformerRegistration pre-bound for a provider catalog: pass the catalog's own identity package and its own #transformers map and the module authors no spec field |
-| `#TransformerRegistration` | `resources/v1alpha1/transformer_registration.cue` |  |
-| `#TransformerRegistrationResource` | `resources/v1alpha1/transformer_registration.cue` | A provider module's claim that its catalog implements platform contracts |
-| `#MutatingWebhookConfigurationSchema` | `resources/v1alpha1/webhook.cue` |  |
-| `#MutatingWebhookSchema` | `resources/v1alpha1/webhook.cue` | Mutating-only extension: the mutating admission API additionally supports reinvocationPolicy |
-| `#MutatingWebhooks` | `resources/v1alpha1/webhook.cue` |  |
-| `#MutatingWebhooksResource` | `resources/v1alpha1/webhook.cue` | MutatingWebhookConfigurations rendered with exact names |
-| `#ValidatingWebhookConfigurationSchema` | `resources/v1alpha1/webhook.cue` | The webhooks lists are declared per variant (not on the shared meta schema) so the mutating elements can carry reinvocationPolicy without fighting the closed base #WebhookSchema |
-| `#ValidatingWebhooks` | `resources/v1alpha1/webhook.cue` |  |
-| `#ValidatingWebhooksResource` | `resources/v1alpha1/webhook.cue` | ValidatingWebhookConfigurations rendered with exact names |
-| `#WebhookConfigurationMetaSchema` | `resources/v1alpha1/webhook.cue` | Shared config-level metadata |
-| `#WebhookSchema` | `resources/v1alpha1/webhook.cue` |  |
+| `#AdmissionResourceRule` | `resources/v1alpha2/admission_policy.cue` |  |
+| `#ValidatingAdmissionPolicies` | `resources/v1alpha2/admission_policy.cue` |  |
+| `#ValidatingAdmissionPoliciesResource` | `resources/v1alpha2/admission_policy.cue` | CEL ValidatingAdmissionPolicies with their bindings, rendered with exact names |
+| `#ValidatingAdmissionPolicySchema` | `resources/v1alpha2/admission_policy.cue` |  |
+| `#NamespaceSchema` | `resources/v1alpha2/namespace.cue` | Kubernetes Namespace, emitted with its exact name |
+| `#Namespaces` | `resources/v1alpha2/namespace.cue` |  |
+| `#NamespacesResource` | `resources/v1alpha2/namespace.cue` | Cluster namespaces owned by this module, rendered with exact names |
+| `#ObjectSchema` | `resources/v1alpha2/objects.cue` | One Kubernetes object, written as the API server takes it |
+| `#Objects` | `resources/v1alpha2/objects.cue` |  |
+| `#ObjectsResource` | `resources/v1alpha2/objects.cue` | Kubernetes objects rendered as written, one output object per map entry |
+| `#PreBoundRegistration` | `resources/v1alpha2/transformer_registration.cue` | #TransformerRegistration pre-bound for a provider catalog: pass the catalog's own identity package and its own #transformers map and the module authors no spec field |
+| `#TransformerRegistration` | `resources/v1alpha2/transformer_registration.cue` |  |
+| `#TransformerRegistrationResource` | `resources/v1alpha2/transformer_registration.cue` | A provider module's claim that its catalog implements platform contracts |
+| `#MutatingWebhookConfigurationSchema` | `resources/v1alpha2/webhook.cue` |  |
+| `#MutatingWebhookSchema` | `resources/v1alpha2/webhook.cue` | Mutating-only extension: the mutating admission API additionally supports reinvocationPolicy |
+| `#MutatingWebhooks` | `resources/v1alpha2/webhook.cue` |  |
+| `#MutatingWebhooksResource` | `resources/v1alpha2/webhook.cue` | MutatingWebhookConfigurations rendered with exact names |
+| `#ValidatingWebhookConfigurationSchema` | `resources/v1alpha2/webhook.cue` | The webhooks lists are declared per variant (not on the shared meta schema) so the mutating elements can carry reinvocationPolicy without fighting the closed base #WebhookSchema |
+| `#ValidatingWebhooks` | `resources/v1alpha2/webhook.cue` |  |
+| `#ValidatingWebhooksResource` | `resources/v1alpha2/webhook.cue` | ValidatingWebhookConfigurations rendered with exact names |
+| `#WebhookConfigurationMetaSchema` | `resources/v1alpha2/webhook.cue` | Shared config-level metadata |
+| `#WebhookSchema` | `resources/v1alpha2/webhook.cue` |  |
 
-### v1beta1
+### v1beta2
 
 | Definition | File | Description |
 |---|---|---|
-| `#ConfigMapSchema` | `resources/v1beta1/configmap.cue` | ConfigMap specification |
-| `#ConfigMaps` | `resources/v1beta1/configmap.cue` |  |
-| `#ConfigMapsResource` | `resources/v1beta1/configmap.cue` | ConfigMaps of non-sensitive key-value configuration, keyed by name |
-| `#ContentHash` | `resources/v1beta1/configmap.cue` | Deterministic 10-character hex hash of a string data map |
-| `#ImmutableName` | `resources/v1beta1/configmap.cue` | K8s resource name for a ConfigMap |
-| `#Container` | `resources/v1beta1/container.cue` |  |
-| `#ContainerResource` | `resources/v1beta1/container.cue` | The main container of a workload: image, ports, environment, probes and resources |
-| `#ContainerSchema` | `resources/v1beta1/container.cue` | Container specification |
-| `#EnvFromSource` | `resources/v1beta1/container.cue` | Bulk injection source — inject all keys from a ConfigMap or Secret as env vars |
-| `#EnvVarSchema` | `resources/v1beta1/container.cue` | Environment variable |
-| `#FieldRefSchema` | `resources/v1beta1/container.cue` | Downward API field reference |
-| `#GpuResourceSchema` | `resources/v1beta1/container.cue` | GPU extended resource claim |
-| `#Image` | `resources/v1beta1/container.cue` | Image specification for container images |
-| `#PortSchema` | `resources/v1beta1/container.cue` |  |
-| `#ProbeSchema` | `resources/v1beta1/container.cue` | Probe specification used by liveness/readiness/startup probes |
-| `#ResourceFieldRefSchema` | `resources/v1beta1/container.cue` | Container resource field reference |
-| `#ResourceRequirementsSchema` | `resources/v1beta1/container.cue` |  |
-| `#SeccompProfileSchema` | `resources/v1beta1/container.cue` | A seccomp profile in the Kubernetes shape, accepting only type RuntimeDefault |
-| `#SecurityContextSchema` | `resources/v1beta1/container.cue` |  |
-| `#CRDSchema` | `resources/v1beta1/crd.cue` | Kubernetes CustomResourceDefinition |
-| `#CRDVersionSchema` | `resources/v1beta1/crd.cue` | A single version entry in a CRD |
-| `#CRDs` | `resources/v1beta1/crd.cue` |  |
-| `#CRDsResource` | `resources/v1beta1/crd.cue` | CustomResourceDefinitions to install in the cluster, keyed by name |
-| `#NonResourcePolicyRuleSchema` | `resources/v1beta1/role.cue` | ClusterRole (scope: "cluster") only — enforced in review/docs, not schema |
-| `#PolicyRuleSchema` | `resources/v1beta1/role.cue` | Single RBAC permission rule, exactly one of the two k8s forms |
-| `#ResourcePolicyRuleSchema` | `resources/v1beta1/role.cue` |  |
-| `#Role` | `resources/v1beta1/role.cue` |  |
-| `#RoleResource` | `resources/v1beta1/role.cue` | An RBAC role with its rules and any subjects it binds, at namespace or cluster scope |
-| `#RoleSchema` | `resources/v1beta1/role.cue` |  |
-| `#RoleSubjectSchema` | `resources/v1beta1/role.cue` | Role subject — embeds an identity directly via CUE reference |
-| `#SecretSchema` | `resources/v1beta1/secret.cue` | Secret specification |
-| `#Secrets` | `resources/v1beta1/secret.cue` |  |
-| `#SecretsResource` | `resources/v1beta1/secret.cue` | Secrets of sensitive key-value data, keyed by name |
-| `#ServiceAccount` | `resources/v1beta1/service_account.cue` |  |
-| `#ServiceAccountResource` | `resources/v1beta1/service_account.cue` | A ServiceAccount rendered on its own, apart from any workload |
-| `#ServiceAccountSchema` | `resources/v1beta1/service_account.cue` |  |
-| `#WorkloadIdentitySchema` | `resources/v1beta1/service_account.cue` | Workload identity — used by #WorkloadIdentityTrait and as a #RoleSubjectSchema variant |
-| `#EmptyDirSchema` | `resources/v1beta1/volume.cue` |  |
-| `#ExternalClaimVolumeSourceSchema` | `resources/v1beta1/volume.cue` | Reference to an existing PersistentVolumeClaim this module does not own, mounted by its exact name (never instance-prefixed) |
-| `#ExternalObjectVolumeSourceSchema` | `resources/v1beta1/volume.cue` | Reference to a cluster object this module does not own, mounted by its exact name (never instance-prefixed) |
-| `#FileMode` | `resources/v1beta1/volume.cue` |  |
-| `#HostPathSchema` | `resources/v1beta1/volume.cue` | Mounts a file or directory from the host node |
-| `#NFSVolumeSourceSchema` | `resources/v1beta1/volume.cue` | Mounts a directory from an NFS server |
-| `#ObjectProjectionSchema` | `resources/v1beta1/volume.cue` |  |
-| `#PersistentClaimSchema` | `resources/v1beta1/volume.cue` | To mount a CIFS/SMB share use a storageClass that matches a pre-installed SMB StorageClass (e |
-| `#ProjectedSourceSchema` | `resources/v1beta1/volume.cue` | One entry in a projected volume |
-| `#ProjectedVolumeSourceSchema` | `resources/v1beta1/volume.cue` | Combines several sources into a single mounted directory |
-| `#SecretVolumeItemSchema` | `resources/v1beta1/volume.cue` |  |
-| `#SecretVolumeSourceSchema` | `resources/v1beta1/volume.cue` |  |
-| `#ServiceAccountTokenProjectionSchema` | `resources/v1beta1/volume.cue` | A short-lived, audience-bound ServiceAccount token |
-| `#VolumeMountSchema` | `resources/v1beta1/volume.cue` | Volume mount spec — defines container mount point |
-| `#VolumeSchema` | `resources/v1beta1/volume.cue` | Volume specification — defines storage source |
-| `#Volumes` | `resources/v1beta1/volume.cue` |  |
-| `#VolumesResource` | `resources/v1beta1/volume.cue` | Volumes a workload mounts, from scratch space to persistent claims, keyed by name |
+| `#ConfigMapSchema` | `resources/v1beta2/configmap.cue` | ConfigMap specification |
+| `#ConfigMaps` | `resources/v1beta2/configmap.cue` |  |
+| `#ConfigMapsResource` | `resources/v1beta2/configmap.cue` | ConfigMaps of non-sensitive key-value configuration, keyed by name |
+| `#ContentHash` | `resources/v1beta2/configmap.cue` | Deterministic 10-character hex hash of a string data map |
+| `#ImmutableName` | `resources/v1beta2/configmap.cue` | K8s resource name for a ConfigMap |
+| `#Container` | `resources/v1beta2/container.cue` |  |
+| `#ContainerResource` | `resources/v1beta2/container.cue` | The main container of a workload: image, ports, environment, probes and resources |
+| `#ContainerSchema` | `resources/v1beta2/container.cue` | Container specification |
+| `#EnvFromSource` | `resources/v1beta2/container.cue` | Bulk injection source — inject all keys from a ConfigMap or Secret as env vars |
+| `#EnvVarSchema` | `resources/v1beta2/container.cue` | Environment variable |
+| `#FieldRefSchema` | `resources/v1beta2/container.cue` | Downward API field reference |
+| `#GpuResourceSchema` | `resources/v1beta2/container.cue` | GPU extended resource claim |
+| `#Image` | `resources/v1beta2/container.cue` | Image specification for container images |
+| `#PortSchema` | `resources/v1beta2/container.cue` |  |
+| `#ProbeSchema` | `resources/v1beta2/container.cue` | Probe specification used by liveness/readiness/startup probes |
+| `#ResourceFieldRefSchema` | `resources/v1beta2/container.cue` | Container resource field reference |
+| `#ResourceRequirementsSchema` | `resources/v1beta2/container.cue` |  |
+| `#SeccompProfileSchema` | `resources/v1beta2/container.cue` | A seccomp profile in the Kubernetes shape, accepting only type RuntimeDefault |
+| `#SecurityContextSchema` | `resources/v1beta2/container.cue` |  |
+| `#CRDSchema` | `resources/v1beta2/crd.cue` | Kubernetes CustomResourceDefinition |
+| `#CRDVersionSchema` | `resources/v1beta2/crd.cue` | A single version entry in a CRD |
+| `#CRDs` | `resources/v1beta2/crd.cue` |  |
+| `#CRDsResource` | `resources/v1beta2/crd.cue` | CustomResourceDefinitions to install in the cluster, keyed by name |
+| `#NonResourcePolicyRuleSchema` | `resources/v1beta2/role.cue` | ClusterRole (scope: "cluster") only — enforced in review/docs, not schema |
+| `#PolicyRuleSchema` | `resources/v1beta2/role.cue` | Single RBAC permission rule, exactly one of the two k8s forms |
+| `#ResourcePolicyRuleSchema` | `resources/v1beta2/role.cue` |  |
+| `#Role` | `resources/v1beta2/role.cue` |  |
+| `#RoleResource` | `resources/v1beta2/role.cue` | An RBAC role with its rules and any subjects it binds, at namespace or cluster scope |
+| `#RoleSchema` | `resources/v1beta2/role.cue` |  |
+| `#RoleSubjectSchema` | `resources/v1beta2/role.cue` | Role subject — embeds an identity directly via CUE reference |
+| `#SecretSchema` | `resources/v1beta2/secret.cue` | Secret specification |
+| `#Secrets` | `resources/v1beta2/secret.cue` |  |
+| `#SecretsResource` | `resources/v1beta2/secret.cue` | Secrets of sensitive key-value data, keyed by name |
+| `#ServiceAccount` | `resources/v1beta2/service_account.cue` |  |
+| `#ServiceAccountResource` | `resources/v1beta2/service_account.cue` | A ServiceAccount rendered on its own, apart from any workload |
+| `#ServiceAccountSchema` | `resources/v1beta2/service_account.cue` |  |
+| `#WorkloadIdentitySchema` | `resources/v1beta2/service_account.cue` | Workload identity — used by #WorkloadIdentityTrait and as a #RoleSubjectSchema variant |
+| `#EmptyDirSchema` | `resources/v1beta2/volume.cue` |  |
+| `#ExternalClaimVolumeSourceSchema` | `resources/v1beta2/volume.cue` | Reference to an existing PersistentVolumeClaim this module does not own, mounted by its exact name (never instance-prefixed) |
+| `#ExternalObjectVolumeSourceSchema` | `resources/v1beta2/volume.cue` | Reference to a cluster object this module does not own, mounted by its exact name (never instance-prefixed) |
+| `#FileMode` | `resources/v1beta2/volume.cue` |  |
+| `#HostPathSchema` | `resources/v1beta2/volume.cue` | Mounts a file or directory from the host node |
+| `#NFSVolumeSourceSchema` | `resources/v1beta2/volume.cue` | Mounts a directory from an NFS server |
+| `#ObjectProjectionSchema` | `resources/v1beta2/volume.cue` |  |
+| `#PersistentClaimSchema` | `resources/v1beta2/volume.cue` | To mount a CIFS/SMB share use a storageClass that matches a pre-installed SMB StorageClass (e |
+| `#ProjectedSourceSchema` | `resources/v1beta2/volume.cue` | One entry in a projected volume |
+| `#ProjectedVolumeSourceSchema` | `resources/v1beta2/volume.cue` | Combines several sources into a single mounted directory |
+| `#SecretVolumeItemSchema` | `resources/v1beta2/volume.cue` |  |
+| `#SecretVolumeSourceSchema` | `resources/v1beta2/volume.cue` |  |
+| `#ServiceAccountTokenProjectionSchema` | `resources/v1beta2/volume.cue` | A short-lived, audience-bound ServiceAccount token |
+| `#VolumeMountSchema` | `resources/v1beta2/volume.cue` | Volume mount spec — defines container mount point |
+| `#VolumeSchema` | `resources/v1beta2/volume.cue` | Volume specification — defines storage source |
+| `#Volumes` | `resources/v1beta2/volume.cue` |  |
+| `#VolumesResource` | `resources/v1beta2/volume.cue` | Volumes a workload mounts, from scratch space to persistent claims, keyed by name |
 
 ---
 
@@ -545,105 +545,105 @@ CUE module: `opmodel.dev/catalogs/opm@v4`
 
 ## Traits
 
-### v1alpha1
+### v1alpha2
 
 | Definition | File | Description |
 |---|---|---|
-| `#Backup` | `traits/v1alpha1/backup.cue` |  |
-| `#BackupRetentionSchema` | `traits/v1alpha1/backup.cue` | How long captures are kept: keep counts per tier, a keepWithin span, or both |
-| `#BackupSchema` | `traits/v1alpha1/backup.cue` | The backup policy |
-| `#BackupTrait` | `traits/v1alpha1/backup.cue` | Scheduled backup policy for a component's persistent state |
-| `#BackupCommand` | `traits/v1alpha1/backup_command.cue` |  |
-| `#BackupCommandSchema` | `traits/v1alpha1/backup_command.cue` | What a component hands an engine to produce a consistent artefact |
-| `#BackupCommandTrait` | `traits/v1alpha1/backup_command.cue` | A backup taken by running a command whose standard output is the backup artefact |
+| `#Backup` | `traits/v1alpha2/backup.cue` |  |
+| `#BackupRetentionSchema` | `traits/v1alpha2/backup.cue` | How long captures are kept: keep counts per tier, a keepWithin span, or both |
+| `#BackupSchema` | `traits/v1alpha2/backup.cue` | The backup policy |
+| `#BackupTrait` | `traits/v1alpha2/backup.cue` | Scheduled backup policy for a component's persistent state |
+| `#BackupCommand` | `traits/v1alpha2/backup_command.cue` |  |
+| `#BackupCommandSchema` | `traits/v1alpha2/backup_command.cue` | What a component hands an engine to produce a consistent artefact |
+| `#BackupCommandTrait` | `traits/v1alpha2/backup_command.cue` | A backup taken by running a command whose standard output is the backup artefact |
 
-### v1beta1
+### v1beta2
 
 | Definition | File | Description |
 |---|---|---|
-| `#CronJobConfig` | `traits/v1beta1/cron_job_config.cue` |  |
-| `#CronJobConfigSchema` | `traits/v1beta1/cron_job_config.cue` |  |
-| `#CronJobConfigTrait` | `traits/v1beta1/cron_job_config.cue` | CronJob settings for a scheduled task: schedule, concurrency and job history |
-| `#DisruptionBudget` | `traits/v1beta1/disruption_budget.cue` |  |
-| `#DisruptionBudgetSchema` | `traits/v1beta1/disruption_budget.cue` | Exactly one of minAvailable or maxUnavailable must be set |
-| `#DisruptionBudgetTrait` | `traits/v1beta1/disruption_budget.cue` | How many of a workload's pods must stay available during voluntary disruptions |
-| `#Expose` | `traits/v1beta1/expose.cue` | Component wrapper: attaches the trait and supplies the Service name's default, the component's own short DNS name (enhancement 0019) |
-| `#ExposeSchema` | `traits/v1beta1/expose.cue` | Service expose specification |
-| `#ExposeTrait` | `traits/v1beta1/expose.cue` | Exposes a workload's ports through a Kubernetes Service |
-| `#GracefulShutdown` | `traits/v1beta1/graceful_shutdown.cue` |  |
-| `#GracefulShutdownSchema` | `traits/v1beta1/graceful_shutdown.cue` |  |
-| `#GracefulShutdownTrait` | `traits/v1beta1/graceful_shutdown.cue` | The termination grace period a workload's pods get to shut down |
-| `#GrpcRoute` | `traits/v1beta1/grpc_route.cue` |  |
-| `#GrpcRouteMatchSchema` | `traits/v1beta1/grpc_route.cue` |  |
-| `#GrpcRouteRuleSchema` | `traits/v1beta1/grpc_route.cue` |  |
-| `#GrpcRouteSchema` | `traits/v1beta1/grpc_route.cue` |  |
-| `#GrpcRouteTrait` | `traits/v1beta1/grpc_route.cue` | Gateway API gRPC routing rules for a workload |
-| `#HostIPC` | `traits/v1beta1/host_ipc.cue` |  |
-| `#HostIPCTrait` | `traits/v1beta1/host_ipc.cue` | Shares the node's IPC namespace with the workload's pods (hostIPC) |
-| `#HostNetwork` | `traits/v1beta1/host_network.cue` |  |
-| `#HostNetworkTrait` | `traits/v1beta1/host_network.cue` | Shares the node's network namespace with the workload's pods (hostNetwork) |
-| `#HostPID` | `traits/v1beta1/host_pid.cue` |  |
-| `#HostPIDTrait` | `traits/v1beta1/host_pid.cue` | Shares the node's PID namespace with the workload's pods (hostPID) |
-| `#HttpRoute` | `traits/v1beta1/http_route.cue` |  |
-| `#HttpRouteMatchSchema` | `traits/v1beta1/http_route.cue` |  |
-| `#HttpRouteRuleSchema` | `traits/v1beta1/http_route.cue` | A rule also takes `timeouts`, with `request` and `backendRequest` as Gateway API durations such as "10s" |
-| `#HttpRouteSchema` | `traits/v1beta1/http_route.cue` |  |
-| `#HttpRouteTrait` | `traits/v1beta1/http_route.cue` | Gateway API HTTP routing rules for a workload |
-| `#ImagePullSecrets` | `traits/v1beta1/image_pull_secrets.cue` |  |
-| `#ImagePullSecretsSchema` | `traits/v1beta1/image_pull_secrets.cue` | References to pre-existing K8s Secrets |
-| `#ImagePullSecretsTrait` | `traits/v1beta1/image_pull_secrets.cue` | Existing Secrets the kubelet uses to pull images from private registries |
-| `#InitContainers` | `traits/v1beta1/init_containers.cue` |  |
-| `#InitContainersSchema` | `traits/v1beta1/init_containers.cue` | Init container shape — alias of #ContainerSchema |
-| `#InitContainersTrait` | `traits/v1beta1/init_containers.cue` | Containers that run to completion before a workload's main container starts |
-| `#JobConfig` | `traits/v1beta1/job_config.cue` |  |
-| `#JobConfigSchema` | `traits/v1beta1/job_config.cue` |  |
-| `#JobConfigTrait` | `traits/v1beta1/job_config.cue` | Job settings for a task: completions, parallelism, retries and deadlines |
-| `#NetworkPolicy` | `traits/v1beta1/network_policy.cue` |  |
-| `#NetworkPolicyEgressRule` | `traits/v1beta1/network_policy.cue` |  |
-| `#NetworkPolicyIngressRule` | `traits/v1beta1/network_policy.cue` | An empty rule (`{}`) means "allow all in this direction" — the idiom istiod uses for egress, because features like JWKS resolution need to reach user-defined endpoints |
-| `#NetworkPolicyPeer` | `traits/v1beta1/network_policy.cue` |  |
-| `#NetworkPolicyPort` | `traits/v1beta1/network_policy.cue` |  |
-| `#NetworkPolicySchema` | `traits/v1beta1/network_policy.cue` |  |
-| `#NetworkPolicyTrait` | `traits/v1beta1/network_policy.cue` | Ingress and egress network policy for a workload's pods |
-| `#PodMetadata` | `traits/v1beta1/pod_metadata.cue` |  |
-| `#PodMetadataSchema` | `traits/v1beta1/pod_metadata.cue` | Pod-template metadata, distinct from the workload object's own metadata |
-| `#PodMetadataTrait` | `traits/v1beta1/pod_metadata.cue` | Labels and annotations applied to the pod template, not to the workload object |
-| `#PodScheduling` | `traits/v1beta1/pod_scheduling.cue` |  |
-| `#PodSchedulingSchema` | `traits/v1beta1/pod_scheduling.cue` | Named `podScheduling`, not `scheduling`, because a one-character difference from the existing `scaling` trait is a reading hazard in module bodies |
-| `#PodSchedulingTrait` | `traits/v1beta1/pod_scheduling.cue` | Node selection, tolerations and priority class for a workload's pods |
-| `#TolerationSchema` | `traits/v1beta1/pod_scheduling.cue` | A `key`-less toleration with operator "Exists" tolerates EVERY taint, which is why `key` is optional |
-| `#RestartPolicy` | `traits/v1beta1/restart_policy.cue` |  |
-| `#RestartPolicySchema` | `traits/v1beta1/restart_policy.cue` |  |
-| `#RestartPolicyTrait` | `traits/v1beta1/restart_policy.cue` | The restart policy of a workload's pods: Always, OnFailure or Never |
-| `#RouteAttachmentSchema` | `traits/v1beta1/route_common.cue` | Shared attachment fields for route schemas (gateway, TLS, className) |
-| `#RouteHeaderMatch` | `traits/v1beta1/route_common.cue` | Header match for route rules |
-| `#RouteRuleBase` | `traits/v1beta1/route_common.cue` | Base fields shared by all route rules |
-| `#RuntimeClass` | `traits/v1beta1/runtime_class.cue` |  |
-| `#RuntimeClassTrait` | `traits/v1beta1/runtime_class.cue` | Selects the container runtime that runs the workload's pods (runtimeClassName) |
-| `#AutoscalingSpec` | `traits/v1beta1/scaling.cue` |  |
-| `#MetricSpec` | `traits/v1beta1/scaling.cue` |  |
-| `#MetricTargetSpec` | `traits/v1beta1/scaling.cue` |  |
-| `#Scaling` | `traits/v1beta1/scaling.cue` |  |
-| `#ScalingSchema` | `traits/v1beta1/scaling.cue` |  |
-| `#ScalingTrait` | `traits/v1beta1/scaling.cue` | The replica count of a workload, with optional autoscaling |
-| `#SecurityContext` | `traits/v1beta1/security_context.cue` |  |
-| `#SecurityContextTrait` | `traits/v1beta1/security_context.cue` | Security settings for the pods and containers of a workload |
-| `#SidecarContainers` | `traits/v1beta1/sidecar_containers.cue` |  |
-| `#SidecarContainersSchema` | `traits/v1beta1/sidecar_containers.cue` | Sidecar container shape — alias of #ContainerSchema |
-| `#SidecarContainersTrait` | `traits/v1beta1/sidecar_containers.cue` | Additional containers that run beside a workload's main container |
-| `#TcpRoute` | `traits/v1beta1/tcp_route.cue` |  |
-| `#TcpRouteRuleSchema` | `traits/v1beta1/tcp_route.cue` | No L7 match fields for TCP |
-| `#TcpRouteSchema` | `traits/v1beta1/tcp_route.cue` |  |
-| `#TcpRouteTrait` | `traits/v1beta1/tcp_route.cue` | Gateway API TCP routing rules for a workload |
-| `#TlsRoute` | `traits/v1beta1/tls_route.cue` |  |
-| `#TlsRouteRuleSchema` | `traits/v1beta1/tls_route.cue` | No L7 match fields for TLS |
-| `#TlsRouteSchema` | `traits/v1beta1/tls_route.cue` |  |
-| `#TlsRouteTrait` | `traits/v1beta1/tls_route.cue` | Gateway API TLS routing rules for a workload |
-| `#UpdateStrategy` | `traits/v1beta1/update_strategy.cue` |  |
-| `#UpdateStrategySchema` | `traits/v1beta1/update_strategy.cue` |  |
-| `#UpdateStrategyTrait` | `traits/v1beta1/update_strategy.cue` | How a workload replaces its pods on update: RollingUpdate, Recreate or OnDelete |
-| `#WorkloadIdentity` | `traits/v1beta1/workload_identity.cue` |  |
-| `#WorkloadIdentityTrait` | `traits/v1beta1/workload_identity.cue` | The ServiceAccount a workload's pods run as |
+| `#CronJobConfig` | `traits/v1beta2/cron_job_config.cue` |  |
+| `#CronJobConfigSchema` | `traits/v1beta2/cron_job_config.cue` |  |
+| `#CronJobConfigTrait` | `traits/v1beta2/cron_job_config.cue` | CronJob settings for a scheduled task: schedule, concurrency and job history |
+| `#DisruptionBudget` | `traits/v1beta2/disruption_budget.cue` |  |
+| `#DisruptionBudgetSchema` | `traits/v1beta2/disruption_budget.cue` | Exactly one of minAvailable or maxUnavailable must be set |
+| `#DisruptionBudgetTrait` | `traits/v1beta2/disruption_budget.cue` | How many of a workload's pods must stay available during voluntary disruptions |
+| `#Expose` | `traits/v1beta2/expose.cue` | Component wrapper: attaches the trait and supplies the Service name's default, the component's own short DNS name (enhancement 0019) |
+| `#ExposeSchema` | `traits/v1beta2/expose.cue` | Service expose specification |
+| `#ExposeTrait` | `traits/v1beta2/expose.cue` | Exposes a workload's ports through a Kubernetes Service |
+| `#GracefulShutdown` | `traits/v1beta2/graceful_shutdown.cue` |  |
+| `#GracefulShutdownSchema` | `traits/v1beta2/graceful_shutdown.cue` |  |
+| `#GracefulShutdownTrait` | `traits/v1beta2/graceful_shutdown.cue` | The termination grace period a workload's pods get to shut down |
+| `#GrpcRoute` | `traits/v1beta2/grpc_route.cue` |  |
+| `#GrpcRouteMatchSchema` | `traits/v1beta2/grpc_route.cue` |  |
+| `#GrpcRouteRuleSchema` | `traits/v1beta2/grpc_route.cue` |  |
+| `#GrpcRouteSchema` | `traits/v1beta2/grpc_route.cue` |  |
+| `#GrpcRouteTrait` | `traits/v1beta2/grpc_route.cue` | Gateway API gRPC routing rules for a workload |
+| `#HostIPC` | `traits/v1beta2/host_ipc.cue` |  |
+| `#HostIPCTrait` | `traits/v1beta2/host_ipc.cue` | Shares the node's IPC namespace with the workload's pods (hostIPC) |
+| `#HostNetwork` | `traits/v1beta2/host_network.cue` |  |
+| `#HostNetworkTrait` | `traits/v1beta2/host_network.cue` | Shares the node's network namespace with the workload's pods (hostNetwork) |
+| `#HostPID` | `traits/v1beta2/host_pid.cue` |  |
+| `#HostPIDTrait` | `traits/v1beta2/host_pid.cue` | Shares the node's PID namespace with the workload's pods (hostPID) |
+| `#HttpRoute` | `traits/v1beta2/http_route.cue` |  |
+| `#HttpRouteMatchSchema` | `traits/v1beta2/http_route.cue` |  |
+| `#HttpRouteRuleSchema` | `traits/v1beta2/http_route.cue` | A rule also takes `timeouts`, with `request` and `backendRequest` as Gateway API durations such as "10s" |
+| `#HttpRouteSchema` | `traits/v1beta2/http_route.cue` |  |
+| `#HttpRouteTrait` | `traits/v1beta2/http_route.cue` | Gateway API HTTP routing rules for a workload |
+| `#ImagePullSecrets` | `traits/v1beta2/image_pull_secrets.cue` |  |
+| `#ImagePullSecretsSchema` | `traits/v1beta2/image_pull_secrets.cue` | References to pre-existing K8s Secrets |
+| `#ImagePullSecretsTrait` | `traits/v1beta2/image_pull_secrets.cue` | Existing Secrets the kubelet uses to pull images from private registries |
+| `#InitContainers` | `traits/v1beta2/init_containers.cue` |  |
+| `#InitContainersSchema` | `traits/v1beta2/init_containers.cue` | Init container shape — alias of #ContainerSchema |
+| `#InitContainersTrait` | `traits/v1beta2/init_containers.cue` | Containers that run to completion before a workload's main container starts |
+| `#JobConfig` | `traits/v1beta2/job_config.cue` |  |
+| `#JobConfigSchema` | `traits/v1beta2/job_config.cue` |  |
+| `#JobConfigTrait` | `traits/v1beta2/job_config.cue` | Job settings for a task: completions, parallelism, retries and deadlines |
+| `#NetworkPolicy` | `traits/v1beta2/network_policy.cue` |  |
+| `#NetworkPolicyEgressRule` | `traits/v1beta2/network_policy.cue` |  |
+| `#NetworkPolicyIngressRule` | `traits/v1beta2/network_policy.cue` | An empty rule (`{}`) means "allow all in this direction" — the idiom istiod uses for egress, because features like JWKS resolution need to reach user-defined endpoints |
+| `#NetworkPolicyPeer` | `traits/v1beta2/network_policy.cue` |  |
+| `#NetworkPolicyPort` | `traits/v1beta2/network_policy.cue` |  |
+| `#NetworkPolicySchema` | `traits/v1beta2/network_policy.cue` |  |
+| `#NetworkPolicyTrait` | `traits/v1beta2/network_policy.cue` | Ingress and egress network policy for a workload's pods |
+| `#PodMetadata` | `traits/v1beta2/pod_metadata.cue` |  |
+| `#PodMetadataSchema` | `traits/v1beta2/pod_metadata.cue` | Pod-template metadata, distinct from the workload object's own metadata |
+| `#PodMetadataTrait` | `traits/v1beta2/pod_metadata.cue` | Labels and annotations applied to the pod template, not to the workload object |
+| `#PodScheduling` | `traits/v1beta2/pod_scheduling.cue` |  |
+| `#PodSchedulingSchema` | `traits/v1beta2/pod_scheduling.cue` | Named `podScheduling`, not `scheduling`, because a one-character difference from the existing `scaling` trait is a reading hazard in module bodies |
+| `#PodSchedulingTrait` | `traits/v1beta2/pod_scheduling.cue` | Node selection, tolerations and priority class for a workload's pods |
+| `#TolerationSchema` | `traits/v1beta2/pod_scheduling.cue` | A `key`-less toleration with operator "Exists" tolerates EVERY taint, which is why `key` is optional |
+| `#RestartPolicy` | `traits/v1beta2/restart_policy.cue` |  |
+| `#RestartPolicySchema` | `traits/v1beta2/restart_policy.cue` |  |
+| `#RestartPolicyTrait` | `traits/v1beta2/restart_policy.cue` | The restart policy of a workload's pods: Always, OnFailure or Never |
+| `#RouteAttachmentSchema` | `traits/v1beta2/route_common.cue` | Shared attachment fields for route schemas (gateway, TLS, className) |
+| `#RouteHeaderMatch` | `traits/v1beta2/route_common.cue` | Header match for route rules |
+| `#RouteRuleBase` | `traits/v1beta2/route_common.cue` | Base fields shared by all route rules |
+| `#RuntimeClass` | `traits/v1beta2/runtime_class.cue` |  |
+| `#RuntimeClassTrait` | `traits/v1beta2/runtime_class.cue` | Selects the container runtime that runs the workload's pods (runtimeClassName) |
+| `#AutoscalingSpec` | `traits/v1beta2/scaling.cue` |  |
+| `#MetricSpec` | `traits/v1beta2/scaling.cue` |  |
+| `#MetricTargetSpec` | `traits/v1beta2/scaling.cue` |  |
+| `#Scaling` | `traits/v1beta2/scaling.cue` |  |
+| `#ScalingSchema` | `traits/v1beta2/scaling.cue` |  |
+| `#ScalingTrait` | `traits/v1beta2/scaling.cue` | The replica count of a workload, with optional autoscaling |
+| `#SecurityContext` | `traits/v1beta2/security_context.cue` |  |
+| `#SecurityContextTrait` | `traits/v1beta2/security_context.cue` | Security settings for the pods and containers of a workload |
+| `#SidecarContainers` | `traits/v1beta2/sidecar_containers.cue` |  |
+| `#SidecarContainersSchema` | `traits/v1beta2/sidecar_containers.cue` | Sidecar container shape — alias of #ContainerSchema |
+| `#SidecarContainersTrait` | `traits/v1beta2/sidecar_containers.cue` | Additional containers that run beside a workload's main container |
+| `#TcpRoute` | `traits/v1beta2/tcp_route.cue` |  |
+| `#TcpRouteRuleSchema` | `traits/v1beta2/tcp_route.cue` | No L7 match fields for TCP |
+| `#TcpRouteSchema` | `traits/v1beta2/tcp_route.cue` |  |
+| `#TcpRouteTrait` | `traits/v1beta2/tcp_route.cue` | Gateway API TCP routing rules for a workload |
+| `#TlsRoute` | `traits/v1beta2/tls_route.cue` |  |
+| `#TlsRouteRuleSchema` | `traits/v1beta2/tls_route.cue` | No L7 match fields for TLS |
+| `#TlsRouteSchema` | `traits/v1beta2/tls_route.cue` |  |
+| `#TlsRouteTrait` | `traits/v1beta2/tls_route.cue` | Gateway API TLS routing rules for a workload |
+| `#UpdateStrategy` | `traits/v1beta2/update_strategy.cue` |  |
+| `#UpdateStrategySchema` | `traits/v1beta2/update_strategy.cue` |  |
+| `#UpdateStrategyTrait` | `traits/v1beta2/update_strategy.cue` | How a workload replaces its pods on update: RollingUpdate, Recreate or OnDelete |
+| `#WorkloadIdentity` | `traits/v1beta2/workload_identity.cue` |  |
+| `#WorkloadIdentityTrait` | `traits/v1beta2/workload_identity.cue` | The ServiceAccount a workload's pods run as |
 
 ---
 
@@ -679,6 +679,7 @@ CUE module: `opmodel.dev/catalogs/opm@v4`
 | `#NamespaceTransformer` | `transformers/namespace_transformer.cue` | NamespaceTransformer converts Namespaces resources to Kubernetes Namespaces |
 | `#NetworkPolicyTransformer` | `transformers/network_policy_transformer.cue` | NetworkPolicyTransformer converts the #NetworkPolicyTrait to a Kubernetes NetworkPolicy whose podSelector is the workload's own rendered pod labels |
 | `#ObjectsTransformer` | `transformers/objects_transformer.cue` | ObjectsTransformer renders each entry of an objects resource as written |
+| `#OwnDisks` | `transformers/own_disk_helpers.cue` | #OwnDisks names the volumes of a stateful workload that each copy gets its own claim for, by their key in spec |
 | `#PDBTransformer` | `transformers/pdb_transformer.cue` | PDBTransformer realizes #DisruptionBudgetTrait as a PodDisruptionBudget |
 | `#PodIdentityFields` | `transformers/pod_helpers.cue` | Pod-spec account fields from #WorkloadIdentityTrait |
 | `#PodSchedulingFields` | `transformers/pod_helpers.cue` | Pod-spec scheduling fields from #PodSchedulingTrait |
@@ -692,7 +693,6 @@ CUE module: `opmodel.dev/catalogs/opm@v4`
 | `#ServiceAccountResourceTransformer` | `transformers/sa_resource_transformer.cue` | ServiceAccountResourceTransformer converts standalone ServiceAccount resources to Kubernetes ServiceAccounts |
 | `#SecretTransformer` | `transformers/secret_transformer.cue` | SecretTransformer converts Secrets resources to Kubernetes Secrets |
 | `#ServiceTransformer` | `transformers/service_transformer.cue` | ServiceTransformer creates Kubernetes Services from components with Expose trait |
-| `#SharedDisk` | `transformers/shared_volume_helpers.cue` | #SharedDisk finds the ReadWriteOnce claims that several copies of a stateful workload would mount, and words the refusal |
 | `#StatefulsetTransformer` | `transformers/statefulset_transformer.cue` | StatefulsetTransformer converts stateful workload components to Kubernetes StatefulSets |
 | `#TcpRouteTransformer` | `transformers/tcp_route_transformer.cue` | TcpRouteTransformer creates Gateway API TCPRoutes from components with TcpRoute and Expose traits |
 | `#TlsRouteTransformer` | `transformers/tls_route_transformer.cue` | TlsRouteTransformer creates Gateway API TLSRoutes from components with TlsRoute and Expose traits |

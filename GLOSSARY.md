@@ -1,6 +1,6 @@
 # OPM first-party catalog
 
-The CUE module `opmodel.dev/catalogs/opm@v4`, rooted at `src/`. It instantiates the schema of `opmodel.dev/core@v1` into the published set of OPM Kubernetes building blocks that platforms and modules consume.
+The CUE module `opmodel.dev/catalogs/opm@v5`, rooted at `src/`. It instantiates the schema of `opmodel.dev/core@v1` into the published set of OPM Kubernetes building blocks that platforms and modules consume.
 
 ## Language
 
@@ -79,7 +79,7 @@ The package in `src/identity/` that holds the module path, the kind prefixes and
 _Avoid_: Metadata, version file
 
 **Experimental candidate**:
-A member filed at `v1alpha1`, where alpha promises nothing.
+A member filed at `v1alpha2`, where alpha promises nothing.
 _Avoid_: Preview, beta feature
 
 ### Fulfilment
@@ -97,11 +97,11 @@ An enabled registry entry of a platform, a catalog path with its major, whose tr
 _Avoid_: Adapter (for the provider itself), plugin, backend, implementation
 
 **Objects escape hatch**:
-The `objects@v1alpha1` resource, which carries a Kubernetes object that no abstraction models, as written. It replaced the retired raw passthrough module.
+The `objects@v1alpha2` resource, which carries a Kubernetes object that no abstraction models, as written. It replaced the retired raw passthrough module.
 _Avoid_: Passthrough, raw resource, k8s module
 
 **Kind table**:
-The generated table in `src/schemas/kinds/` that `objects@v1alpha1` dispatches on to validate built-in Kubernetes kinds. `tools/kindgen` generates it.
+The generated table in `src/schemas/kinds/` that `objects@v1alpha2` dispatches on to validate built-in Kubernetes kinds. `tools/kindgen` generates it.
 _Avoid_: Schema list, CRD table
 
 ### Matching and naming

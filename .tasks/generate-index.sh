@@ -9,7 +9,7 @@ set -euo pipefail
 export LC_ALL=C
 # generate-index.sh — Print INDEX.md to stdout for one CUE module.
 #
-# Repo layout: the CUE module (opmodel.dev/catalogs/opm@v4) lives in src/,
+# Repo layout: the CUE module (opmodel.dev/catalogs/opm@v5) lives in src/,
 # with its own cue.mod/, identity/ and INDEX.md. The script takes the MODULE
 # directory, not the repo root.
 #
@@ -37,7 +37,7 @@ MODULE_NAME=$(
 )
 
 # Display label = last element of the module path, without its major
-# (opmodel.dev/catalogs/opm@v4 -> opm). Never the directory name: INDEX.md
+# (opmodel.dev/catalogs/opm@v5 -> opm). Never the directory name: INDEX.md
 # ships inside the module, so the title must not move when the directory does.
 MODULE_LABEL=${MODULE_NAME%@*}
 MODULE_LABEL=${MODULE_LABEL##*/}

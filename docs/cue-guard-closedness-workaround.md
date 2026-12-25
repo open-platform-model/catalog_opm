@@ -41,7 +41,7 @@ if spec.statelessWorkload.scaling != _|_ {
 }
 ```
 
-All five workload blueprints (`src/blueprints/v1beta1/*.cue`) follow the
+All five workload blueprints (`src/blueprints/v1beta2/*.cue`) follow the
 hoisted form. Keep new blueprints consistent with it.
 
 ### Why
