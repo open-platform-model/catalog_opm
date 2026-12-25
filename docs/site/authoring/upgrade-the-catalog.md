@@ -9,6 +9,8 @@ This page lists what a running application can see when its module moves to a ne
 
 ## 4.10.0
 
+**Upgrade the `opm` CLI to 1.4.0 and the controller to 1.3.0 first.** The catalog is released after them for this reason. An older CLI or controller that applies a render of 4.10.0 drops the record of the keys that a Secret held as `stringData`. A key that you remove from the module then stays in the cluster for good.
+
 The entries are in the order of danger. Before you apply, compare what the module renders now with what is in the cluster.
 
 ### A task or scheduled task mounts another claim
