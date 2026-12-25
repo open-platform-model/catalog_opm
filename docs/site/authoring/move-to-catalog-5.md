@@ -20,7 +20,7 @@ A `ReadWriteMany` or `ReadOnlyMany` claim stays one claim that all copies share.
 
 ## Before you begin
 
-- The `opm` CLI 1.4.0 or newer, and the controller 1.3.0 or newer where you use it.
+- The `opm` CLI 1.5.0 or newer, and the controller 1.5.0 or newer where you use it. They refuse a new version that would start an application on another disk than the one that holds its data. Older versions do not, and can start it on an empty disk.
 - The newest 4.10 catalog running without errors. Read the 4.10.0 entries of "Upgrade the OPM catalog" first.
 - `kubectl` and `jq`.
 
@@ -85,19 +85,11 @@ Catalog 4 rendered one claim, `<instance>-<component>-<volume>`, and the Statefu
 
 Kubernetes does not let a StatefulSet gain a claim template, so the StatefulSet is deleted once and created again.
 
-**If you skip these steps,** the apply of the new version fails with `Forbidden: updates to statefulset spec` and the old application keeps running. Other objects of the new version can already be applied. **Do not delete the StatefulSet and apply again:** the application then starts on a new, empty disk. Your old claim still exists, unless one of the cases below deleted it.
+**If you skip these steps,** `opm` and the controller refuse the new version. Nothing changes, and the old application keeps running. The message names the claim that holds your data and the claim that the new version would use. No setting switches this off: not `--force`, not `spec.rollout.forceConflicts`, not `spec.dataPolicy`. You see the same refusal when you delete the StatefulSet and apply too early.
 
-### When a disk can be deleted
+**One moment is not protected:** in step 6 the old claim is gone and the new one is not there yet. An apply in that moment starts the application on a new, empty disk. Your data is then still on the volume of step 5, because its policy is `Retain`. So do not apply before the check of step 6 says `Bound`.
 
-The old claim is the one that holds your data until step 6 has removed it safely. These delete it:
-
-| Manager | Settings | What deletes the old claim |
-| --- | --- | --- |
-| Controller | `spec.prune: true` and `spec.dataPolicy: Delete` | An apply of the new version that succeeds while the old claim exists. It succeeds when you deleted the StatefulSet and resumed too early, or when `spec.rollout.forceConflicts` is `true`. |
-| Controller | the same | Deleting the ModuleInstance. |
-| CLI | `--delete-data` | `opm instance apply --delete-data` with the new version once the StatefulSet is gone, and `opm instance delete --delete-data`. A kept claim stays on the record, so this is true weeks later too. |
-
-`spec.rollout.forceConflicts: true` is dangerous here on its own: the controller deletes the StatefulSet and creates it again by itself, and the application starts on an empty disk without an error. Set it to `false` before you give the Platform or the instance anything of catalog 5.
+**CLI and controller before 1.5.0 do not refuse.** With `spec.rollout.forceConflicts: true` such a controller deletes the StatefulSet, starts the application on an empty disk and reports `Ready`. With `spec.dataPolicy: Delete` it also deletes the old claim. Upgrade them before you give the Platform or an application anything of catalog 5.
 
 What happens to the data of a deleted claim depends on the reclaim policy of its volume. With `Delete`, the data is gone.
 
@@ -129,7 +121,7 @@ What happens to the data of a deleted claim depends on the reclaim policy of its
    **A StatefulSet with more than one copy** shared one disk. Copy 0 gets that disk, and every other copy starts empty. Read "A stateful workload with several copies on one disk is refused" in "Upgrade the OPM catalog" first: the data can be damaged already.
 
 2. **Back up.** Use the tool of the application, such as a database dump, or a volume snapshot. Check that you can read the backup.
-3. Stop the controller from acting. Skip this for an instance that the CLI manages.
+3. Stop the controller from acting while you work. Skip this for an instance that the CLI manages.
 
    ```bash
    kubectl patch moduleinstance <name> -n "$NS" --type=merge \
@@ -180,7 +172,7 @@ What happens to the data of a deleted claim depends on the reclaim policy of its
    kubectl apply -f "claim-$NS-$NEW.json"
    ```
 
-   Check: `kubectl get pvc "$NEW" -n "$NS"` says `Bound`, and its volume is `$PV`.
+   Check: `kubectl get pvc "$NEW" -n "$NS"` says `Bound`, and its volume is `$PV`. **Do not go on until it does.**
 
 7. Apply the new version.
    - CLI: `opm instance apply <instance.cue>`.
@@ -207,6 +199,14 @@ kubectl apply -f "back-$NS-$OLD.json"
 ```
 
 Then apply the old version.
+
+## You copied the data yourself
+
+You can also fill a new claim with the tool of the application, such as a database dump, and keep the old disk as it is. Then two disks of the application exist, and `opm` and the controller refuse to choose. Set `spec.dataPolicy` to `Keep`, or apply without `--delete-data`: the old claim is still on the record of OPM. Then take the label from the old claim. This deletes nothing, and OPM no longer counts it as a disk of this application:
+
+```bash
+kubectl label pvc "$OLD" -n "$NS" module-instance.opmodel.dev/name-
+```
 
 ## Go back to catalog 4
 
