@@ -13,6 +13,13 @@ import (
 // daemon or a task, and made an autoscaler for a Deployment that did not exist.
 // Emitting nothing unless `auto` is set is the correctness condition: `output`
 // is a list with a comprehension guard, and an empty list yields zero resources.
+//
+// WHY the container is optional here: required, each of the two would demand
+// everything that the Deployment or StatefulSet transformer demands and the
+// trait, so it would match only components that the other one matches too. A
+// Platform refuses such a pair (ComparablePredicates), and 4.10.0 was refused
+// for it. Only the container resource declares the workload type, so the
+// required label alone means a container. task vet:platform guards this.
 
 // HPATransformer realizes the `auto` block of #ScalingTrait on a stateless workload.
 #HPATransformer: c.#ComponentTransformer & {
@@ -32,7 +39,7 @@ import (
 		"core.opmodel.dev/workload-type": "stateless"
 	}
 
-	requiredResources: {
+	optionalResources: {
 		(res.#ContainerResource.metadata.fqn): res.#ContainerResource
 	}
 
@@ -61,7 +68,7 @@ import (
 		"core.opmodel.dev/workload-type": "stateful"
 	}
 
-	requiredResources: {
+	optionalResources: {
 		(res.#ContainerResource.metadata.fqn): res.#ContainerResource
 	}
 

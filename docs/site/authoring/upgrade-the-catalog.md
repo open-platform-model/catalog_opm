@@ -9,6 +9,8 @@ This page lists what a running application can see when its module moves to a ne
 
 ## 4.10.0
 
+**Take 4.10.1, not 4.10.0.** Both have the changes below, but a cluster refuses a Platform with 4.10.0: `Ready` is `False` with the reason `ComparablePredicates`. If you set it already, set 4.10.1. Your applications stayed on the version before, and nothing in the cluster changed. A module that pins 4.10.0 needs no change where the Platform has 4.10.1.
+
 **Upgrade the `opm` CLI to 1.4.0 and the controller to 1.3.0 first.** The catalog is released after them for this reason. An older CLI or controller that applies a render of 4.10.0 drops the record of the keys that a Secret held as `stringData`. A key that you remove from the module then stays in the cluster for good.
 
 **Who decides when an application moves.**
@@ -16,15 +18,15 @@ This page lists what a running application can see when its module moves to a ne
 - Where the cluster has a Platform, as with the controller, the catalog version of the Platform decides, for the controller and for the CLI. One change of the Platform moves every application at once.
 - Without a Platform, the version that the module pins decides, one application at a time.
 
-Several entries below say how to keep the old result. Each of those is a change to the module, so it needs the author of the module. If you use a module of somebody else, stay on 4.9.2 until the module has the change: keep the Platform on 4.9.2, or without a Platform do not move to a release of the module that pins 4.10.0.
+Several entries below say how to keep the old result. Each of those is a change to the module, so it needs the author of the module. If you use a module of somebody else, stay on 4.9.2 until the module has the change: keep the Platform on 4.9.2, or without a Platform do not move to a release of the module that pins 4.10.0 or 4.10.1.
 
 **Compare before you upgrade.** Use the CLI 1.4.0: `diff` in 1.3.1 does not show fields that are added or removed.
 
 1. With a Platform, write it to a folder: `opm platform pull ./next-platform`.
-2. In that folder set the catalog to 4.10.0 in both places: `v: "v4.10.0"` in `cue.mod/module.cue`, and `version: "4.10.0"` in `platform.cue`.
+2. In that folder set the catalog to 4.10.1 in both places: `v: "v4.10.1"` in `cue.mod/module.cue`, and `version: "4.10.1"` in `platform.cue`.
 3. For each instance run `opm instance diff <instance.cue> --platform ./next-platform`.
 
-Without a Platform, pin 4.10.0 in the module and run `opm instance diff <instance.cue>`. A render that 4.10.0 refuses shows here too.
+Without a Platform, pin 4.10.1 in the module and run `opm instance diff <instance.cue>`. A render that 4.10.0 refuses shows here too.
 
 The entries are in the order of danger.
 
