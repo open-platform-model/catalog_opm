@@ -54,8 +54,10 @@ package transformers
 	out: {
 		if #comp.spec.workloadIdentity != _|_ {
 			serviceAccountName: #comp.spec.workloadIdentity.name
-			if #comp.spec.workloadIdentity.automountToken != _|_ {
-				automountServiceAccountToken: #comp.spec.workloadIdentity.automountToken
+			// Only false: true is the Kubernetes default, writing it would
+			// restart the pods for nothing and overrule the account.
+			if #comp.spec.workloadIdentity.automountToken != _|_ if !#comp.spec.workloadIdentity.automountToken {
+				automountServiceAccountToken: false
 			}
 		}
 		if #comp.spec.workloadIdentity == _|_ {

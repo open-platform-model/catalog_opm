@@ -95,12 +95,14 @@ import (
 			}
 		}
 
+		_volumes: [if #component.spec.volumes != _|_ {#component.spec.volumes}, {}][0]
+
 		// The settings of the pod security context that Kubernetes has on
 		// containers only; each container takes the ones it does not set.
 		_podSecurity: [if #component.spec.securityContext != _|_ {#component.spec.securityContext}, {}][0]
 
 		// Build main container: base conversion via helper, unified with trait fields
-		_mainContainer: (#ToK8sContainer & {"in": _container, pod: _podSecurity}).out
+		_mainContainer: (#ToK8sContainer & {"in": _container, pod: _podSecurity, volumes: _volumes}).out
 
 		// Build container list (main container + optional sidecars)
 		_sidecarContainers: [...] | *[]
@@ -137,11 +139,11 @@ import (
 					spec: {
 						(#PodSchedulingFields & {#comp: #component}).out
 
-						_convertedSidecars: (#ToK8sContainers & {"in": _sidecarContainers, pod: _podSecurity}).out
+						_convertedSidecars: (#ToK8sContainers & {"in": _sidecarContainers, pod: _podSecurity, volumes: _volumes}).out
 						containers: list.Concat([[_mainContainer], _convertedSidecars])
 
 						if len(_initContainers) > 0 {
-							initContainers: (#ToK8sContainers & {"in": _initContainers, pod: _podSecurity}).out
+							initContainers: (#ToK8sContainers & {"in": _initContainers, pod: _podSecurity, volumes: _volumes}).out
 						}
 
 						restartPolicy: _restartPolicy & #ServiceRestartPolicy

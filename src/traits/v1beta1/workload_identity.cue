@@ -8,7 +8,8 @@ import (
 
 // The ServiceAccount a workload's pods run as. The trait creates none: the
 // account must exist already, or a component must render it with the
-// service-account resource. automountToken mounts its token or keeps it out.
+// service-account resource. automountToken: false keeps the token out of the
+// pods; true is not rendered, so an account that forbids the token wins.
 #WorkloadIdentityTrait: c.#Trait & {
 	metadata: {
 		modulePath:     "\(id.kindPrefix.traits)/v1beta1"
