@@ -76,9 +76,45 @@ _testDiskDecisions: [
 	for k, d in _testDisk {"\(k) \(d.copies) \(len(d.volumes))"},
 ] & ["two 2 1", "auto 3 1", "one 1 0", "unscaled 1 0", "many 2 0", "readers 2 0"]
 
+// Two copies on one claim, mounted by one container.
+_testDiskReader: {
+	res.#Container
+	res.#Volumes
+	tr.#Scaling
+	#instance: {name: "shop", namespace: "apps", uuid: "00000000-0000-0000-0000-000000000000"}
+	metadata: {name: "db", labels: "core.opmodel.dev/workload-type": "stateful"}
+	spec: {
+		container: {
+			name: "db"
+			image: {repository: "postgres", tag: "17", digest: ""}
+			volumeMounts: data: {name: "data", readOnly: bool, mountPath: "/data", emptyDir: {}}
+		}
+		scaling: count: 2
+		volumes: data: {name: "data", readOnly: false, persistentClaim: {size: "1Gi", accessMode: "ReadWriteOnce", storageClass: "standard"}}
+	}
+}
+
+// One container that writes is enough.
+_testDiskMixed: (#SharedDisk & {#name: "db", #comp: {
+	_testDiskReader
+	spec: container: volumeMounts: data: readOnly: true
+	spec: initContainers: [{
+		name: "init"
+		image: {repository: "postgres", tag: "17", digest: ""}
+		volumeMounts: data: {name: "data", readOnly: false, mountPath: "/data", emptyDir: {}}
+	}]
+	res.#Container
+	tr.#InitContainers
+}})
+_testDiskMixedRefused: [for v in _testDiskMixed.volumes {v}] & ["data"]
+
 // A claim that the module does not own is left alone, and so is a claim that
-// no container mounts.
+// no container mounts, or that every container mounts readOnly.
 _testDiskOthers: {
+	readOnly: (#SharedDisk & {#name: "db", #comp: {
+		_testDiskReader
+		spec: container: volumeMounts: data: readOnly: true
+	}})
 	existing: (#SharedDisk & {#name: "db", #comp: {
 		res.#Container
 		res.#Volumes
@@ -108,7 +144,7 @@ _testDiskOthers: {
 		}
 	}})
 }
-_testDiskOthersAllowed: [for k, d in _testDiskOthers {"\(k) \(len(d.volumes))"}] & ["existing 0", "unmounted 0"]
+_testDiskOthersAllowed: [for k, d in _testDiskOthers {"\(k) \(len(d.volumes))"}] & ["readOnly 0", "existing 0", "unmounted 0"]
 
 // One copy renders, with its replica count.
 _testDiskOneCopy: (#StatefulsetTransformer.#transform & {

@@ -14,7 +14,7 @@ change the shape of the block and are not part of 4.x.
 - Refuse at render, not in the schema: the published contracts stay as they are.
 - The refusal is an `error()` on `spec.replicas`, with a message built outside the call. The CLI hides a
   value that is interpolated inside `error()`, and a conflict of two values does not show its text.
-- A claim that no container mounts is allowed.
+- A claim that no container mounts, or that every container mounts `readOnly`, is allowed.
 
 ## Risks / Trade-offs
 
