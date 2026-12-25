@@ -22,7 +22,13 @@ package transformers
 		for k, _ in c.securityContext if k == "fsGroup" || k == "supplementalGroups" {"\(c.name).\(k)"},
 	]
 
+	// A container name is a DNS label. It is refused here for the same reason.
+	_long: [for c in #containers if len(c.name) > 63 {(#FitName & {#what: "container", #name: c.name, #limit: 63, #hint: "Use a shorter container name."}).message}]
+
 	out: {
+		if len(_long) > 0 {
+			hostname: error(_long[0])
+		}
 		if len(_refused) > 0 {
 			securityContext: error("fsGroup and supplementalGroups are settings of the pod: move them from the container to the securityContext of the component")
 		}

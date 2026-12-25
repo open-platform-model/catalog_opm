@@ -61,16 +61,20 @@ import (
 	// metadata.resourceName (enhancement 0019), computed from the workload-type key:
 	// a stateful workload's pods are addressed as <sts>-<n>.<svc>..., which
 	// puts the name in a DNS label position, and the API server enforces the
-	// label rule on both axes there (no dots, 63 runes). Top otherwise. `matchLabels`
-	// is re-declared for lexical scope. See docs/name-constraints.md.
+	// label rule there (no dots; the StatefulSet transformer refuses the length).
+	// Top otherwise. `matchLabels` is re-declared. See docs/name-constraints.md.
 	matchLabels: _
 	#resources: (#ContainerResource.metadata.fqn): #ContainerResource & {
 		#nameConstraint: [
-			if matchLabels["core.opmodel.dev/workload-type"] == "stateful" {c.#NameType},
+			if matchLabels["core.opmodel.dev/workload-type"] == "stateful" {#StatefulNameShape},
 			_,
 		][0]
 	}
 }
+
+// The characters of a DNS label, without its length. The StatefulSet
+// transformer refuses the length, so that the message can show the name.
+#StatefulNameShape: string & =~"^[a-z0-9]([a-z0-9-]*[a-z0-9])?$"
 
 /////////////////////////////////////////////////////////////////
 //// Container Schemas

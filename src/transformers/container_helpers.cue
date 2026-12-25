@@ -28,7 +28,7 @@ import (
 	V="volumes": {...}
 
 	out: k8scorev1.#Container & {
-		name:            X.name
+		name:            X.name // the length: see #PodSecurityFields
 		image:           X.image.reference
 		imagePullPolicy: X.image.pullPolicy
 		if X.command != _|_ {
@@ -293,7 +293,7 @@ import (
 
 	out: [for vName, vol in X {
 		// The key, never vol.name: see the mounts of #ToK8sContainer.
-		name: vName
+		name: (#FitName & {#what: "volume", #name: vName, #limit: 63, #hint: "Use a shorter key in spec.volumes."}).out
 		if vol.emptyDir != _|_ {
 			emptyDir: {
 				if vol.emptyDir.medium != _|_ if vol.emptyDir.medium == "memory" {

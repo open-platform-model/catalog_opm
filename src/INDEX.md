@@ -114,6 +114,7 @@ CUE module: `opmodel.dev/catalogs/opm@v4`
 | `#ResourceRequirementsSchema` | `resources/v1beta1/container.cue` |  |
 | `#SeccompProfileSchema` | `resources/v1beta1/container.cue` | A seccomp profile in the Kubernetes shape, accepting only type RuntimeDefault |
 | `#SecurityContextSchema` | `resources/v1beta1/container.cue` |  |
+| `#StatefulNameShape` | `resources/v1beta1/container.cue` | The characters of a DNS label, without its length |
 | `#CRDSchema` | `resources/v1beta1/crd.cue` | Kubernetes CustomResourceDefinition |
 | `#CRDVersionSchema` | `resources/v1beta1/crd.cue` | A single version entry in a CRD |
 | `#CRDs` | `resources/v1beta1/crd.cue` |  |
@@ -676,7 +677,9 @@ CUE module: `opmodel.dev/catalogs/opm@v4`
 | `#HttpRouteTransformer` | `transformers/http_route_transformer.cue` | HttpRouteTransformer creates Gateway API HTTPRoutes from components with HttpRoute and Expose traits |
 | `#JobTransformer` | `transformers/job_transformer.cue` | JobTransformer converts task workload components to Kubernetes Jobs |
 | `#MutatingWebhookTransformer` | `transformers/mutating_webhook_transformer.cue` | MutatingWebhookTransformer converts MutatingWebhooks resources to Kubernetes MutatingWebhookConfigurations |
+| `#FitName` | `transformers/name_helpers.cue` | #FitName returns #name when it has at most #limit characters, and stops the render with the name, its length and the limit otherwise |
 | `#ServiceName` | `transformers/name_helpers.cue` | #ServiceName resolves the name of the Service an Expose component renders: expose |
+| `#ShortenObjectName` | `transformers/name_helpers.cue` | The way out for a name that is derived from the instance and the component |
 | `#NamespaceTransformer` | `transformers/namespace_transformer.cue` | NamespaceTransformer converts Namespaces resources to Kubernetes Namespaces |
 | `#NetworkPolicyTransformer` | `transformers/network_policy_transformer.cue` | NetworkPolicyTransformer converts the #NetworkPolicyTrait to a Kubernetes NetworkPolicy whose podSelector is the workload's own rendered pod labels |
 | `#ObjectsTransformer` | `transformers/objects_transformer.cue` | ObjectsTransformer renders each entry of an objects resource as written |
