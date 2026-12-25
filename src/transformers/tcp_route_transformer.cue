@@ -48,6 +48,12 @@ import (
 
 		_routeAnnotations: (#RouteAnnotations & {#route: _tcpRoute, #annotations: #context.componentAnnotations}).out
 
+		_fields: #RouteFields & {
+			#route: _tcpRoute
+			#fields: ["gatewayRef", "tls", "rules"]
+			#ruleFields: ["name", "backendPort"]
+		}
+
 		output: {
 			apiVersion: "gateway.networking.k8s.io/v1"
 			kind:       "TCPRoute"
@@ -59,22 +65,30 @@ import (
 					annotations: _routeAnnotations
 				}
 			}
-			spec: {
-				if _tcpRoute.gatewayRef != _|_ {
-					parentRefs: [{
-						name: _tcpRoute.gatewayRef.name
-						if _tcpRoute.gatewayRef.namespace != _|_ {
-							namespace: _tcpRoute.gatewayRef.namespace
+			if _fields.ok {
+				spec: {
+					if _tcpRoute.gatewayRef != _|_ {
+						parentRefs: [{
+							name: _tcpRoute.gatewayRef.name
+							if _tcpRoute.gatewayRef.namespace != _|_ {
+								namespace: _tcpRoute.gatewayRef.namespace
+							}
+						}]
+					}
+
+					rules: [for rule in _tcpRoute.rules {
+						if rule.name != _|_ {
+							name: rule.name & string
 						}
+						backendRefs: [{
+							name: _backendName
+							port: rule.backendPort
+						}]
 					}]
 				}
-
-				rules: [for rule in _tcpRoute.rules {
-					backendRefs: [{
-						name: _backendName
-						port: rule.backendPort
-					}]
-				}]
+			}
+			if !_fields.ok {
+				spec: error(_fields.message)
 			}
 		}
 	}

@@ -44,6 +44,8 @@ import (
 
 // Workload identity — used by #WorkloadIdentityTrait and as a #RoleSubjectSchema variant.
 #WorkloadIdentitySchema: {
-	name!:           string
+	name!: string
+	// false keeps the account token out of the pods. true, like unset, leaves
+	// it to the account: one that forbids the token wins.
 	automountToken?: bool
 }

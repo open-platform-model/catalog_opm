@@ -6,8 +6,10 @@ import (
 	res "opmodel.dev/catalogs/opm/resources/v1beta1"
 )
 
-// Pod-level security settings for a workload: user, groups and seccomp
-// profile.
+// Security settings for the pods and containers of a workload. User, groups and
+// seccomp profile apply to the pod. privileged, readOnlyRootFilesystem,
+// allowPrivilegeEscalation and capabilities apply to each container that does
+// not set its own.
 #SecurityContextTrait: c.#Trait & {
 	metadata: {
 		modulePath:     "\(id.kindPrefix.traits)/v1beta1"
@@ -15,7 +17,7 @@ import (
 		apiVersion:     "v1beta1"
 		catalogVersion: id.Version
 		fqn:            "\(id.kindPrefix.traits)/security-context@v1beta1"
-		description:    "Pod-level security settings for a workload: user, groups and seccomp profile"
+		description:    "Security settings for the pods and containers of a workload"
 		labels: {
 			"trait.opmodel.dev/category": "security"
 		}

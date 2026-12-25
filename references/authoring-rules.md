@@ -57,6 +57,12 @@ Covers how to file, list, name and write a catalog member: version-segment filin
 - The PR body names the kinds and group-versions the table gains or loses. A gained kind tightens validation of objects that passed open before. `v1alpha1` permits that, but a reviewer must see it.
 - CI never runs the generator, only its offline unit tests (`task test:kindgen`). `cue vet` checks the committed table's keys against its schemas (a check file beside it).
 
+## Every setting is rendered, refused or listed
+
+- A setting that a schema accepts and no transformer carries is dropped without a word. `task vet:fields` refuses one: set it in the `#EveryField` fixtures, and render it, refuse it (`#Refused`), or list it in `#Unrendered` with the reason.
+- Never write `x | *"a"` where `x` is a field: the default wins over the value of the author. `task vet:defaults` refuses it.
+- A transformer that lists a trait counts it as handled. Match only the workload types that use it, so that the others warn.
+
 ## Pitfalls
 
 - A string-literal key in a catalog map: use `(pkg.#X.metadata.fqn)`.

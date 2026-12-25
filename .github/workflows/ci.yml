@@ -101,13 +101,15 @@ jobs:
           grep -qxE 'v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?' .opm-cli-version
           echo "OPM_CLI_VERSION=$(cat .opm-cli-version)" >> "$GITHUB_ENV"
 
-      # tools/kindgen, the generator of the Kubernetes kind table, is a Go
-      # module of its own; the step below runs its offline unit tests.
+      # tools/kindgen, the generator of the Kubernetes kind table, and
+      # tools/fieldcheck are Go modules of their own; steps below run them.
       - name: Setup Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: tools/kindgen/go.mod
-          cache-dependency-path: tools/kindgen/go.sum
+          cache-dependency-path: |
+            tools/kindgen/go.sum
+            tools/fieldcheck/go.sum
 
       # G1 release-pin gate (workspace RELEASING.md, section "Gates"). Release PR CI
       # arrives either as pull_request (head_ref set) or as the workflow_dispatch run
@@ -166,6 +168,15 @@ jobs:
       # registry, hence after the GHCR login.
       - name: Check every rendered-output fixture evaluates
         run: task vet:fixtures
+
+      # Offline and text-only.
+      - name: Refuse a default that hides a field
+        run: task vet:defaults
+
+      # A setting that a member accepts and no output carries. It loads the
+      # module and its fixtures, so it needs the registry login above.
+      - name: Verify every setting is rendered or refused
+        run: task vet:fields
 
       - name: Verify INDEX.md is up to date
         run: task generate:index:check

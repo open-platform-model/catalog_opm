@@ -49,6 +49,12 @@ import (
 
 		_routeAnnotations: (#RouteAnnotations & {#route: _httpRoute, #annotations: #context.componentAnnotations}).out
 
+		_fields: #RouteFields & {
+			#route: _httpRoute
+			#fields: ["gatewayRef", "tls", "hostnames", "rules"]
+			#ruleFields: ["name", "backendPort", "matches", "timeouts"]
+		}
+
 		output: {
 			apiVersion: "gateway.networking.k8s.io/v1"
 			kind:       "HTTPRoute"
@@ -60,45 +66,59 @@ import (
 					annotations: _routeAnnotations
 				}
 			}
-			spec: {
-				if _httpRoute.gatewayRef != _|_ {
-					parentRefs: [{
-						name: _httpRoute.gatewayRef.name
-						if _httpRoute.gatewayRef.namespace != _|_ {
-							namespace: _httpRoute.gatewayRef.namespace
-						}
-					}]
-				}
-
-				if _httpRoute.hostnames != _|_ {
-					hostnames: _httpRoute.hostnames
-				}
-
-				rules: [for rule in _httpRoute.rules {
-					backendRefs: [{
-						name: _backendName
-						port: rule.backendPort
-					}]
-					if rule.matches != _|_ {
-						matches: [for m in rule.matches {
-							if m.path != _|_ {
-								path: {
-									type:  m.path.type
-									value: m.path.value
-								}
-							}
-							if m.method != _|_ {
-								method: m.method
-							}
-							if m.headers != _|_ {
-								headers: [for h in m.headers {
-									name:  h.name
-									value: h.value
-								}]
+			if _fields.ok {
+				spec: {
+					if _httpRoute.gatewayRef != _|_ {
+						parentRefs: [{
+							name: _httpRoute.gatewayRef.name
+							if _httpRoute.gatewayRef.namespace != _|_ {
+								namespace: _httpRoute.gatewayRef.namespace
 							}
 						}]
 					}
-				}]
+
+					if _httpRoute.hostnames != _|_ {
+						hostnames: _httpRoute.hostnames
+					}
+
+					rules: [for rule in _httpRoute.rules {
+						if rule.name != _|_ {
+							name: rule.name & string
+						}
+						backendRefs: [{
+							name: _backendName
+							port: rule.backendPort
+						}]
+						if rule.timeouts != _|_ {
+							timeouts: {
+								if rule.timeouts.request != _|_ {request: rule.timeouts.request & string}
+								if rule.timeouts.backendRequest != _|_ {backendRequest: rule.timeouts.backendRequest & string}
+							}
+						}
+						if rule.matches != _|_ {
+							matches: [for m in rule.matches {
+								if m.path != _|_ {
+									path: {
+										type:  m.path.type
+										value: m.path.value
+									}
+								}
+								if m.method != _|_ {
+									method: m.method
+								}
+								if m.headers != _|_ {
+									headers: [for h in m.headers {
+										name:  h.name
+										value: h.value
+									}]
+								}
+							}]
+						}
+					}]
+				}
+			}
+			if !_fields.ok {
+				spec: error(_fields.message)
 			}
 		}
 	}

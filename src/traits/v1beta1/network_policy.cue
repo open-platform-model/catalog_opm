@@ -48,10 +48,13 @@ import (
 }
 
 #NetworkPolicySchema: {
-	// Which directions this policy governs. Naming a direction with no matching
-	// rule DENIES all traffic in that direction — "Egress" with no `egress`
-	// entries is a deny-all-egress policy, not a no-op.
-	policyTypes: [...("Ingress" | "Egress")] | *["Ingress"]
+	// The directions this policy governs; one with no rule is denied. Unset, as
+	// in Kubernetes: Ingress, plus Egress when there are egress rules. So egress
+	// rules alone block all incoming traffic unless this is ["Egress"].
+	policyTypes: [...("Ingress" | "Egress")] | *[
+		"Ingress",
+		if egress != _|_ if len(egress) > 0 {"Egress"},
+	]
 
 	ingress?: [...#NetworkPolicyIngressRule]
 	egress?: [...#NetworkPolicyEgressRule]
