@@ -76,16 +76,20 @@ import (
 			_restartPolicy: #component.spec.restartPolicy
 		}
 
+		// The settings of the pod security context that Kubernetes has on
+		// containers only; each container takes the ones it does not set.
+		_podSecurity: [if #component.spec.securityContext != _|_ {#component.spec.securityContext}, {}][0]
+
 		// Build main container: base conversion via helper, unified with trait fields
-		_mainContainer: (#ToK8sContainer & {"in": _container}).out
+		_mainContainer: (#ToK8sContainer & {"in": _container, pod: _podSecurity}).out
 
 		// Extract optional sidecar and init containers with defaults
-		_sidecarContainers: [...]
+		_sidecarContainers: [...] | *[]
 		if #component.spec.sidecarContainers != _|_ {
 			_sidecarContainers: #component.spec.sidecarContainers
 		}
 
-		_initContainers: [...]
+		_initContainers: [...] | *[]
 		if #component.spec.initContainers != _|_ {
 			_initContainers: #component.spec.initContainers
 		}
@@ -107,6 +111,10 @@ import (
 
 				if _cronConfig.suspend != _|_ {
 					suspend: _cronConfig.suspend
+				}
+
+				if _cronConfig.startingDeadlineSeconds != _|_ {
+					startingDeadlineSeconds: _cronConfig.startingDeadlineSeconds
 				}
 
 				concurrencyPolicy: string | *"Allow"
@@ -134,11 +142,11 @@ import (
 							spec: {
 								(#PodSchedulingFields & {#comp: #component}).out
 
-								_convertedSidecars: (#ToK8sContainers & {"in": _sidecarContainers}).out
+								_convertedSidecars: (#ToK8sContainers & {"in": _sidecarContainers, pod: _podSecurity}).out
 								containers: list.Concat([[_mainContainer], _convertedSidecars])
 
 								if len(_initContainers) > 0 {
-									initContainers: (#ToK8sContainers & {"in": _initContainers}).out
+									initContainers: (#ToK8sContainers & {"in": _initContainers, pod: _podSecurity}).out
 								}
 
 								restartPolicy: _restartPolicy & #TaskRestartPolicy
@@ -157,28 +165,7 @@ import (
 									hostIPC: #component.spec.hostIpc
 								}
 
-								if #component.spec.securityContext != _|_ {
-									let _sc = #component.spec.securityContext
-									if _sc.runAsNonRoot != _|_ || _sc.runAsUser != _|_ || _sc.runAsGroup != _|_ || _sc.supplementalGroups != _|_ || _sc.seccompProfile != _|_ {
-										securityContext: {
-											if _sc.runAsNonRoot != _|_ {
-												runAsNonRoot: _sc.runAsNonRoot
-											}
-											if _sc.runAsUser != _|_ {
-												runAsUser: _sc.runAsUser
-											}
-											if _sc.runAsGroup != _|_ {
-												runAsGroup: _sc.runAsGroup
-											}
-											if _sc.supplementalGroups != _|_ {
-												supplementalGroups: _sc.supplementalGroups
-											}
-											if _sc.seccompProfile != _|_ {
-												seccompProfile: _sc.seccompProfile
-											}
-										}
-									}
-								}
+								(#PodSecurityFields & {#comp: #component, #containers: list.Concat([[_container], _sidecarContainers, _initContainers])}).out
 
 								(#PodIdentityFields & {#comp: #component}).out
 

@@ -38,7 +38,8 @@ import (
 // No L7 match fields for TLS.
 #TlsRouteRuleSchema: #RouteRuleBase
 
-#TlsRouteSchema: #RouteAttachmentSchema & {
+#TlsRouteSchema: {
+	#RouteAttachmentSchema
 	hostnames?: [...string]
 	rules: [#TlsRouteRuleSchema, ...#TlsRouteRuleSchema]
 }

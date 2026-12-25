@@ -97,6 +97,7 @@ metadata: {
 	(t.#DeploymentTransformer.metadata.fqn):             t.#DeploymentTransformer
 	(t.#GrpcRouteTransformer.metadata.fqn):              t.#GrpcRouteTransformer
 	(t.#HPATransformer.metadata.fqn):                    t.#HPATransformer
+	(t.#StatefulHPATransformer.metadata.fqn):            t.#StatefulHPATransformer
 	(t.#HttpRouteTransformer.metadata.fqn):              t.#HttpRouteTransformer
 	(t.#JobTransformer.metadata.fqn):                    t.#JobTransformer
 	(t.#NetworkPolicyTransformer.metadata.fqn):          t.#NetworkPolicyTransformer

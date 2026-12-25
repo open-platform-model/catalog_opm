@@ -74,6 +74,9 @@ import (
 				}
 
 				rules: [for rule in _grpcRoute.rules {
+					if rule.name != _|_ {
+						name: rule.name
+					}
 					backendRefs: [{
 						name: _backendName
 						port: rule.backendPort

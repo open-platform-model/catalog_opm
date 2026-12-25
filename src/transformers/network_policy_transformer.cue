@@ -59,7 +59,12 @@ import (
 			spec: {
 				// Derived, never authored — see the note above.
 				podSelector: matchLabels: #context.componentLabels
-				policyTypes: _policy.policyTypes
+				// Rendered even when unset: the Kubernetes rule, written out.
+				policyTypes: [
+					if _policy.policyTypes != _|_ {_policy.policyTypes},
+					if _policy.egress != _|_ if len(_policy.egress) > 0 {["Ingress", "Egress"]},
+					["Ingress"],
+				][0]
 				if _policy.ingress != _|_ {
 					ingress: _policy.ingress
 				}

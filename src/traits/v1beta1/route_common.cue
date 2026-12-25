@@ -14,8 +14,9 @@ package v1beta1
 
 // Base fields shared by all route rules.
 #RouteRuleBase: {
+	// The rule's name, unique in its route. It needs Gateway API 1.4 or newer.
+	name?:        string
 	backendPort!: uint & >=1 & <=65535
-	...
 }
 
 // Shared attachment fields for route schemas (gateway, TLS, className).
@@ -31,5 +32,4 @@ package v1beta1
 			namespace?: string
 		}
 	}
-	...
 }

@@ -21,6 +21,9 @@ import (
 #ToK8sContainer: {
 	X="in": res.#ContainerSchema
 
+	// The pod-level security context of the component.
+	P="pod": {...}
+
 	out: k8scorev1.#Container & {
 		name:            X.name
 		image:           X.image.reference
@@ -128,36 +131,33 @@ import (
 			}
 		}
 
-		// Container-level security context
-		if X.securityContext != _|_ {
-			let _sc = X.securityContext
+		// Container-level security context. A setting that Kubernetes has on
+		// containers only comes from the pod level when the container has
+		// none of its own.
+		let _own = [if X.securityContext != _|_ {X.securityContext}, {}][0]
+		let _fromPod = {
+			for k in ["privileged", "readOnlyRootFilesystem", "allowPrivilegeEscalation", "capabilities"]
+			if _own[k] == _|_ if P[k] != _|_ {
+				(k): P[k]
+			}
+		}
+		let _set = {
+			for k, v in _own {(k): v}
+			for k, v in _fromPod {(k): v}
+		}
+
+		// fsGroup and supplementalGroups are refused by #PodSecurityFields.
+		if len(_set) > 0 {
 			securityContext: {
-				if _sc.privileged != _|_ {
-					privileged: _sc.privileged
+				for k in ["privileged", "runAsNonRoot", "runAsUser", "runAsGroup", "readOnlyRootFilesystem", "allowPrivilegeEscalation", "seccompProfile"]
+				if _set[k] != _|_ {
+					(k): _set[k]
 				}
-				if _sc.runAsNonRoot != _|_ {
-					runAsNonRoot: _sc.runAsNonRoot
-				}
-				if _sc.runAsUser != _|_ {
-					runAsUser: _sc.runAsUser
-				}
-				if _sc.runAsGroup != _|_ {
-					runAsGroup: _sc.runAsGroup
-				}
-				if _sc.readOnlyRootFilesystem != _|_ {
-					readOnlyRootFilesystem: _sc.readOnlyRootFilesystem
-				}
-				if _sc.allowPrivilegeEscalation != _|_ {
-					allowPrivilegeEscalation: _sc.allowPrivilegeEscalation
-				}
-				if _sc.capabilities != _|_ {
+				if _set.capabilities != _|_ {
 					capabilities: {
-						if _sc.capabilities.add != _|_ {add: _sc.capabilities.add}
-						if _sc.capabilities.drop != _|_ {drop: _sc.capabilities.drop}
+						if _set.capabilities.add != _|_ {add: _set.capabilities.add}
+						if _set.capabilities.drop != _|_ {drop: _set.capabilities.drop}
 					}
-				}
-				if _sc.seccompProfile != _|_ {
-					seccompProfile: _sc.seccompProfile
 				}
 			}
 		}
@@ -200,8 +200,9 @@ import (
 //   (#ToK8sContainers & {"in": _initContainers}).out
 #ToK8sContainers: {
 	X="in": [...res.#ContainerSchema]
+	P="pod": {...}
 	out: [for c in X {
-		(#ToK8sContainer & {"in": c}).out
+		(#ToK8sContainer & {"in": c, pod: P}).out
 	}]
 }
 
@@ -250,7 +251,7 @@ import (
 	_prefix=#instancePrefix?: string
 
 	out: [for vName, vol in X {
-		name: vol.name | *vName
+		name: vol.name
 		if vol.emptyDir != _|_ {
 			emptyDir: {
 				if vol.emptyDir.medium != _|_ if vol.emptyDir.medium == "memory" {

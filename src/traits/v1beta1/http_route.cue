@@ -49,11 +49,18 @@ import (
 	method?: "GET" | "POST" | "PUT" | "DELETE" | "PATCH" | "HEAD" | "OPTIONS"
 }
 
-#HttpRouteRuleSchema: #RouteRuleBase & {
+#HttpRouteRuleSchema: {
+	#RouteRuleBase
 	matches?: [...#HttpRouteMatchSchema]
+	// Gateway API durations, such as "10s" or "500ms".
+	timeouts?: {
+		request?:        string
+		backendRequest?: string
+	}
 }
 
-#HttpRouteSchema: #RouteAttachmentSchema & {
+#HttpRouteSchema: {
+	#RouteAttachmentSchema
 	hostnames?: [...string]
 	rules: [#HttpRouteRuleSchema, ...#HttpRouteRuleSchema]
 }

@@ -75,10 +75,16 @@ import (
 				}
 
 				rules: [for rule in _httpRoute.rules {
+					if rule.name != _|_ {
+						name: rule.name
+					}
 					backendRefs: [{
 						name: _backendName
 						port: rule.backendPort
 					}]
+					if rule.timeouts != _|_ {
+						timeouts: rule.timeouts
+					}
 					if rule.matches != _|_ {
 						matches: [for m in rule.matches {
 							if m.path != _|_ {

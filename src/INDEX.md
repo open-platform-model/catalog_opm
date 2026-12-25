@@ -627,7 +627,7 @@ CUE module: `opmodel.dev/catalogs/opm@v4`
 | `#ScalingSchema` | `traits/v1beta1/scaling.cue` |  |
 | `#ScalingTrait` | `traits/v1beta1/scaling.cue` | The replica count of a workload, with optional autoscaling |
 | `#SecurityContext` | `traits/v1beta1/security_context.cue` |  |
-| `#SecurityContextTrait` | `traits/v1beta1/security_context.cue` | Pod-level security settings for a workload: user, groups and seccomp profile |
+| `#SecurityContextTrait` | `traits/v1beta1/security_context.cue` | Security settings for the pods and containers of a workload |
 | `#SidecarContainers` | `traits/v1beta1/sidecar_containers.cue` |  |
 | `#SidecarContainersSchema` | `traits/v1beta1/sidecar_containers.cue` | Sidecar container shape — alias of #ContainerSchema |
 | `#SidecarContainersTrait` | `traits/v1beta1/sidecar_containers.cue` | Additional containers that run beside a workload's main container |
@@ -643,7 +643,7 @@ CUE module: `opmodel.dev/catalogs/opm@v4`
 | `#UpdateStrategySchema` | `traits/v1beta1/update_strategy.cue` |  |
 | `#UpdateStrategyTrait` | `traits/v1beta1/update_strategy.cue` | How a workload replaces its pods on update: RollingUpdate, Recreate or OnDelete |
 | `#WorkloadIdentity` | `traits/v1beta1/workload_identity.cue` |  |
-| `#WorkloadIdentityTrait` | `traits/v1beta1/workload_identity.cue` | The ServiceAccount identity a workload's pods run as |
+| `#WorkloadIdentityTrait` | `traits/v1beta1/workload_identity.cue` | The ServiceAccount a workload's pods run as |
 
 ---
 
@@ -662,8 +662,14 @@ CUE module: `opmodel.dev/catalogs/opm@v4`
 | `#CronJobTransformer` | `transformers/cronjob_transformer.cue` | CronJobTransformer converts scheduled task components to Kubernetes CronJobs |
 | `#DaemonSetTransformer` | `transformers/daemonset_transformer.cue` | DaemonSetTransformer converts daemon workload components to Kubernetes DaemonSets |
 | `#DeploymentTransformer` | `transformers/deployment_transformer.cue` | DeploymentTransformer converts stateless workload components to Kubernetes Deployments |
+| `#EveryField` | `transformers/every_field_fixtures.cue` |  |
+| `#Refused` | `transformers/every_field_fixtures.cue` |  |
+| `#Refused` | `transformers/every_field_fixtures.cue` | Inputs the render must refuse, each with a text of the refusal |
+| `#Unrendered` | `transformers/every_field_fixtures.cue` | The settings that no output carries, each with its reason |
 | `#GrpcRouteTransformer` | `transformers/grpc_route_transformer.cue` | GrpcRouteTransformer creates Gateway API GRPCRoutes from components with GrpcRoute and Expose traits |
-| `#HPATransformer` | `transformers/hpa_transformer.cue` | HPATransformer realizes #ScalingTrait's `auto` block as a HorizontalPodAutoscaler |
+| `#AutoscalerTransform` | `transformers/hpa_transformer.cue` | #AutoscalerTransform is what both autoscaler transformers render; #kind is the kind of the object that is scaled |
+| `#HPATransformer` | `transformers/hpa_transformer.cue` | HPATransformer realizes the `auto` block of #ScalingTrait on a stateless workload |
+| `#StatefulHPATransformer` | `transformers/hpa_transformer.cue` | StatefulHPATransformer realizes the `auto` block of #ScalingTrait on a stateful workload |
 | `#ToK8sMetricTarget` | `transformers/hpa_transformer.cue` | #ToK8sMetricTarget maps OPM's #MetricTargetSpec to a Kubernetes MetricTarget |
 | `#ToK8sPodsMetricTarget` | `transformers/hpa_transformer.cue` | #ToK8sPodsMetricTarget maps the target of a custom metric to a Kubernetes MetricTarget |
 | `#HttpRouteTransformer` | `transformers/http_route_transformer.cue` | HttpRouteTransformer creates Gateway API HTTPRoutes from components with HttpRoute and Expose traits |
@@ -676,6 +682,7 @@ CUE module: `opmodel.dev/catalogs/opm@v4`
 | `#PDBTransformer` | `transformers/pdb_transformer.cue` | PDBTransformer realizes #DisruptionBudgetTrait as a PodDisruptionBudget |
 | `#PodIdentityFields` | `transformers/pod_helpers.cue` | Pod-spec account fields from #WorkloadIdentityTrait |
 | `#PodSchedulingFields` | `transformers/pod_helpers.cue` | Pod-spec scheduling fields from #PodSchedulingTrait |
+| `#PodSecurityFields` | `transformers/pod_helpers.cue` | Pod-level security context from #SecurityContextTrait |
 | `#PodTemplateMetadata` | `transformers/pod_helpers.cue` | Pod-template metadata: context labels merged with #PodMetadataTrait labels, plus pod-only annotations |
 | `#PVCTransformer` | `transformers/pvc_transformer.cue` | PVCTransformer creates standalone PersistentVolumeClaims from Volume resources |
 | `#RoleTransformer` | `transformers/role_transformer.cue` | RoleTransformer converts OPM Role resources to Kubernetes RBAC objects |

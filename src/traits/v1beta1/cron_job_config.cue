@@ -38,6 +38,7 @@ import (
 	scheduleCron!:               string
 	concurrencyPolicy?:          "Allow" | "Forbid" | "Replace"
 	startingDeadlineSeconds?:    uint
+	suspend?:                    bool
 	successfulJobsHistoryLimit?: uint
 	failedJobsHistoryLimit?:     uint
 }

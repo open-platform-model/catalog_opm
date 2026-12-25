@@ -38,6 +38,7 @@ import (
 // No L7 match fields for TCP.
 #TcpRouteRuleSchema: #RouteRuleBase
 
-#TcpRouteSchema: #RouteAttachmentSchema & {
+#TcpRouteSchema: {
+	#RouteAttachmentSchema
 	rules: [#TcpRouteRuleSchema, ...#TcpRouteRuleSchema]
 }

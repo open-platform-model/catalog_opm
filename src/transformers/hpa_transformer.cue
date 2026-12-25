@@ -8,33 +8,30 @@ import (
 	tr "opmodel.dev/catalogs/opm/traits/v1beta1"
 )
 
-// WHY: The schema (#AutoscalingSpec: min/max/metrics/behavior) has existed since the
-// catalog was written and was only ever read as a replica count by the
-// Deployment and StatefulSet transformers. This emits the object it always
-// described.
-//
-// Matching is deliberately broad — Container + Scaling, which is every stateless
-// and stateful workload in every module (both blueprints compose #ScalingTrait,
-// daemon/task/scheduled-task do not). Emitting nothing unless `auto` is set is
-// therefore not an optimisation, it is the correctness condition: `output` is a
-// list with a comprehension guard, and an empty list yields zero resources.
+// WHY: two transformers, one for each workload type that has replicas. One
+// that matched Container and Scaling alone counted the trait as handled on a
+// daemon or a task, and made an autoscaler for a Deployment that did not exist.
+// Emitting nothing unless `auto` is set is the correctness condition: `output`
+// is a list with a comprehension guard, and an empty list yields zero resources.
 
-// HPATransformer realizes #ScalingTrait's `auto` block as a HorizontalPodAutoscaler.
+// HPATransformer realizes the `auto` block of #ScalingTrait on a stateless workload.
 #HPATransformer: c.#ComponentTransformer & {
 	metadata: {
 		modulePath:     id.kindPrefix.transformers
 		name:           "hpa-transformer"
 		catalogVersion: id.Version
 		fqn:            "\(id.kindPrefix.transformers)/hpa-transformer@\(id.Version)"
-		description:    "Converts a workload's autoscaling spec to a Kubernetes HorizontalPodAutoscaler"
+		description:    "Converts a stateless workload's autoscaling spec to a Kubernetes HorizontalPodAutoscaler"
 
 		labels: {
 			"core.opmodel.dev/resource-type": "horizontalpodautoscaler"
 		}
 	}
 
-	// No requiredLabels: this matches both stateless and stateful workloads,
-	// which carry different workload-type labels.
+	requiredLabels: {
+		"core.opmodel.dev/workload-type": "stateless"
+	}
+
 	requiredResources: {
 		(res.#ContainerResource.metadata.fqn): res.#ContainerResource
 	}
@@ -43,19 +40,46 @@ import (
 		(tr.#ScalingTrait.metadata.fqn): tr.#ScalingTrait
 	}
 
-	#transform: {
+	#transform: (#AutoscalerTransform & {#kind: "Deployment"}).transform
+}
+
+// StatefulHPATransformer realizes the `auto` block of #ScalingTrait on a stateful workload.
+#StatefulHPATransformer: c.#ComponentTransformer & {
+	metadata: {
+		modulePath:     id.kindPrefix.transformers
+		name:           "stateful-hpa-transformer"
+		catalogVersion: id.Version
+		fqn:            "\(id.kindPrefix.transformers)/stateful-hpa-transformer@\(id.Version)"
+		description:    "Converts a stateful workload's autoscaling spec to a Kubernetes HorizontalPodAutoscaler"
+
+		labels: {
+			"core.opmodel.dev/resource-type": "horizontalpodautoscaler"
+		}
+	}
+
+	requiredLabels: {
+		"core.opmodel.dev/workload-type": "stateful"
+	}
+
+	requiredResources: {
+		(res.#ContainerResource.metadata.fqn): res.#ContainerResource
+	}
+
+	requiredTraits: {
+		(tr.#ScalingTrait.metadata.fqn): tr.#ScalingTrait
+	}
+
+	#transform: (#AutoscalerTransform & {#kind: "StatefulSet"}).transform
+}
+
+// #AutoscalerTransform is what both autoscaler transformers render; #kind is
+// the kind of the object that is scaled.
+#AutoscalerTransform: {
+	#kind: "Deployment" | "StatefulSet"
+
+	transform: {
 		#component: _ // Unconstrained; validated by matching, not by transform signature
 		#context:   c.#TransformerContext
-
-		// The scaled object's kind follows the workload type. Read from the
-		// component rather than #context.componentLabels so it does not depend
-		// on which labels the context happens to project.
-		_workloadType: #component.metadata.labels["core.opmodel.dev/workload-type"]
-
-		_kind: [
-			if _workloadType == "stateful" {"StatefulSet"},
-			"Deployment",
-		][0]
 
 		// MUST be byte-identical to the name the Deployment/StatefulSet
 		// transformer rendered, or the HPA silently targets nothing.
@@ -79,7 +103,7 @@ import (
 					spec: {
 						scaleTargetRef: {
 							apiVersion: "apps/v1"
-							kind:       _kind
+							kind:       #kind
 							name:       _targetName
 						}
 						minReplicas: _auto.min
@@ -129,13 +153,16 @@ import (
 	#target!: tr.#MetricTargetSpec
 
 	out: {
-		if #target.averageUtilization != _|_ {
+		if #target.averageUtilization != _|_ if #target.averageValue == _|_ {
 			type:               "Utilization"
 			averageUtilization: #target.averageUtilization
 		}
 		if #target.averageUtilization == _|_ if #target.averageValue != _|_ {
 			type:         "AverageValue"
 			averageValue: #target.averageValue
+		}
+		if #target.averageUtilization != _|_ if #target.averageValue != _|_ {
+			type: error("set one of averageUtilization and averageValue, not both")
 		}
 	}
 }

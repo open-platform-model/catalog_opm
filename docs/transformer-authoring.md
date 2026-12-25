@@ -51,7 +51,10 @@ _port: #component.spec.expose.port | error("expose.port is required")
 
 An `error()` behind guards that hold only for a concrete component is safe, because the
 platform build does not reach it. Use it where the constraint cannot say what is wrong
-(`#ServiceTransformer`, `nodePort` on a ClusterIP Service).
+(`#ServiceTransformer`, `nodePort` on a ClusterIP Service). Put it on a field of the output
+that the Kubernetes type has, outside any hidden field: an `error()` in the main container,
+which reaches the pod through a hidden field and `list.Concat`, panics CUE `v0.17.1` and the
+CLI with it (measured 2026-12-25), so `#PodSecurityFields` refuses container settings on the pod.
 
 Else express the requirement as a constraint the value must satisfy, and let unification produce
 the bottom at render time with the field named:

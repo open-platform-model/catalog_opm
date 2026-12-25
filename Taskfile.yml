@@ -90,6 +90,21 @@ tasks:
     cmds:
       - bash .tasks/fixture-tags.sh "{{.MODULE_DIR}}"
 
+  vet:fields:
+    desc: >
+      Refuse a setting that a resource, trait or blueprint accepts and no output
+      carries: every fixture of #EveryField must reach its outputs, every input
+      of #Refused must stop the render (tools/fieldcheck).
+    cmds:
+      - GOWORK=off go run -C tools/fieldcheck . -module "$(pwd)/{{.MODULE_DIR}}"
+
+  vet:defaults:
+    desc: >
+      Refuse a field reference as an arm beside a marked default
+      (`x | *"a"`): the default always wins. Text only, offline.
+    cmds:
+      - bash .tasks/default-check.sh "{{.MODULE_DIR}}"
+
   tidy:
     desc: Tidy the CUE module manifest
     dir: "{{.MODULE_DIR}}"
@@ -318,14 +333,15 @@ tasks:
   ## Aggregate
 
   check:commit:
-    desc: "Checks before a commit (no lint task exists here): fmt check, vet and the durable-decisions check"
+    desc: "Checks before a commit (no lint task exists here): fmt check, vet, hidden defaults and the durable-decisions check"
     cmds:
       - task: fmt:check
       - task: vet
+      - task: vet:defaults
       - task: openspec:check
 
   check:
-    desc: Format check, vet, listing, descriptions, rendered-output fixtures, fixture tags, INDEX freshness, the kind table generator tests, the docs bundle check, doc-comment report, the durable-decisions check, the cascade wiring check, and the release line test
+    desc: Format check, vet, listing, descriptions, rendered-output fixtures, fixture tags, unrendered settings, hidden defaults, INDEX freshness, the kind table generator tests, the docs bundle check, doc-comment report, the durable-decisions check, the cascade wiring check, and the release line test
     cmds:
       - task: fmt:check
       - task: vet
@@ -333,6 +349,8 @@ tasks:
       - task: vet:descriptions
       - task: vet:fixtures
       - task: vet:fixtures:tagged
+      - task: vet:fields
+      - task: vet:defaults
       - task: generate:index:check
       - task: test:kindgen
       - task: docs:bundle:check
