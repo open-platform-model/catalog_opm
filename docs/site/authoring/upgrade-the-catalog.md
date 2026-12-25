@@ -7,6 +7,29 @@ weight: 30
 
 This page lists what a running application can see when its module moves to a newer version of `opmodel.dev/catalogs/opm`. A module moves when it pins the new version. Read the entries of each version that you skip, the oldest first.
 
+## 4.11.0
+
+No running application changes. A render that a cluster would have refused now stops earlier and names the reason.
+
+**Set the Platform to 4.11.0 before a module uses a new form**: a memory string such as `512M`, or a volume mount without the volume in it.
+
+### A name that is too long stops the render
+
+| Name | Longest that renders |
+| --- | --- |
+| CronJob | 52 |
+| Job, container, volume | 63 |
+| StatefulSet with copies | 54 |
+| StatefulSet with `scaling.count: 0` | 63 |
+
+The name of a workload is `<instance>-<component>`, or `metadata.resourceName` of the component. A StatefulSet of 53 or 54 characters renders, but its pods start only by chance: keep it at 52 or less. A StatefulSet of 55 characters or more started pods in at most 2 of 1000 versions. If you have one that runs, stay on 4.10.1.
+
+### Volumes and quantities are easier to write
+
+- `volumeMounts: data: mountPath: "/data"` is enough. The name is the key, and the source stays in `volumes`.
+- `readOnly` is `false` when you do not set it.
+- `cpu` takes `"2"` and `"0.5"`. `memory` takes a number with a binary or decimal unit, such as `"512M"` or `"1.5Gi"`.
+
 ## 4.10.0
 
 **Take 4.10.1, not 4.10.0.** Both have the changes below, but a cluster refuses a Platform with 4.10.0: `Ready` is `False` with the reason `ComparablePredicates`. If you set it already, set 4.10.1. Your applications stayed on the version before, and nothing in the cluster changed. A module that pins 4.10.0 needs no change where the Platform has 4.10.1.
