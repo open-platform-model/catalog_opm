@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.10.1](https://github.com/open-platform-model/catalog_opm/compare/opm-v4.10.0...opm-v4.10.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* **transformers:** let a Platform use the catalog again ([#223](https://github.com/open-platform-model/catalog_opm/issues/223)) ([d62e045](https://github.com/open-platform-model/catalog_opm/commit/d62e045d936d6d41cb82739e022453fe71cd0f34))
+
 ## [4.10.0](https://github.com/open-platform-model/catalog_opm/compare/opm-v4.9.2...opm-v4.10.0) (2026-12-25)
 
 
