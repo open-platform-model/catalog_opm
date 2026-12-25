@@ -51,7 +51,7 @@ CUE module: `opmodel.dev/catalogs/opm@v4`
 | `#ScheduledTaskWorkloadBlueprint` | `blueprints/v1beta1/scheduled_task_workload.cue` | A task workload that runs on a cron schedule (CronJob) |
 | `#ScheduledTaskWorkloadSchema` | `blueprints/v1beta1/scheduled_task_workload.cue` |  |
 | `#StatefulWorkload` | `blueprints/v1beta1/stateful_workload.cue` |  |
-| `#StatefulWorkloadBlueprint` | `blueprints/v1beta1/stateful_workload.cue` | A workload whose pods keep a stable identity and their own storage (StatefulSet) |
+| `#StatefulWorkloadBlueprint` | `blueprints/v1beta1/stateful_workload.cue` | A workload whose pods keep a stable identity (StatefulSet) |
 | `#StatefulWorkloadSchema` | `blueprints/v1beta1/stateful_workload.cue` |  |
 | `#StatelessWorkload` | `blueprints/v1beta1/stateless_workload.cue` |  |
 | `#StatelessWorkloadBlueprint` | `blueprints/v1beta1/stateless_workload.cue` | A workload of interchangeable pods with no stable identity (Deployment) |
@@ -682,6 +682,7 @@ CUE module: `opmodel.dev/catalogs/opm@v4`
 | `#ServiceAccountResourceTransformer` | `transformers/sa_resource_transformer.cue` | ServiceAccountResourceTransformer converts standalone ServiceAccount resources to Kubernetes ServiceAccounts |
 | `#SecretTransformer` | `transformers/secret_transformer.cue` | SecretTransformer converts Secrets resources to Kubernetes Secrets |
 | `#ServiceTransformer` | `transformers/service_transformer.cue` | ServiceTransformer creates Kubernetes Services from components with Expose trait |
+| `#SharedDisk` | `transformers/shared_volume_helpers.cue` | #SharedDisk finds the ReadWriteOnce claims that several copies of a stateful workload would mount, and words the refusal |
 | `#StatefulsetTransformer` | `transformers/statefulset_transformer.cue` | StatefulsetTransformer converts stateful workload components to Kubernetes StatefulSets |
 | `#TcpRouteTransformer` | `transformers/tcp_route_transformer.cue` | TcpRouteTransformer creates Gateway API TCPRoutes from components with TcpRoute and Expose traits |
 | `#TlsRouteTransformer` | `transformers/tls_route_transformer.cue` | TlsRouteTransformer creates Gateway API TLSRoutes from components with TlsRoute and Expose traits |

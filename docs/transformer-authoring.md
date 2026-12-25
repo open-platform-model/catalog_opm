@@ -144,3 +144,10 @@ scope Kubernetes accepts it at carries it:
 Assert each scope with a presence-list guard (references/fixtures.md), and give
 the pod-level fixture the new field and no other pod-level field, so the presence guard
 itself is under test.
+
+## A refusal whose text must reach the user
+
+The CLI hides values in messages, so a conflict of two strings does not show them, and a
+value that is interpolated inside an `error()` call reads `(not shown)`. Build the message in a
+field of its own and hand that field to `error()` (`#SharedDisk`, measured 2026-12-25 with
+CLI 1.3.1). Keep the `error()` behind a guard, on a field of the output.
