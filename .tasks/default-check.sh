@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# default-check.sh — refuse `x | *d` where x is a field reference.
+# default-check.sh: refuse `x | *d` where x is a field reference.
 #
 # WHY: in CUE the marked default wins over a concrete value that is not marked,
 # so `spec.size | *"1Gi"` is always "1Gi": the value of the author is dropped
