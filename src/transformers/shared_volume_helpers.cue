@@ -36,7 +36,7 @@ import (
 	// The names of the mounts that can write; one that is readOnly cannot.
 	_written: {
 		for c in _containers if c.volumeMounts != _|_
-		for _, m in c.volumeMounts if ![if m.readOnly != _|_ {m.readOnly}, false][0] {(m.name): true}
+		for mk, m in c.volumeMounts if ![if m.readOnly != _|_ {m.readOnly}, false][0] {([if m.name != _|_ {m.name}, mk][0]): true}
 	}
 
 	// The volumes at risk, by their key in spec.volumes.

@@ -198,12 +198,13 @@ import (
 		if X.volumeMounts != _|_ {
 			// WHY: a pod volume is named by its key in spec.volumes, and a mount
 			// may be written with that key or with the volume's own name.
-			volumeMounts: [for _, vm in X.volumeMounts {
-				let _named = [for k, v in V if v.name != _|_ if v.name == vm.name {k}]
+			volumeMounts: [for mk, vm in X.volumeMounts {
+				let _wanted = [if vm.name != _|_ {vm.name}, mk][0]
+				let _named = [for k, v in V if v.name != _|_ if v.name == _wanted {k}]
 				name: [
-					if V[vm.name] != _|_ {vm.name},
+					if V[_wanted] != _|_ {_wanted},
 					if len(_named) == 1 {_named[0]},
-					vm.name,
+					_wanted,
 				][0]
 				mountPath: vm.mountPath
 				if vm.subPath != _|_ {subPath: vm.subPath}

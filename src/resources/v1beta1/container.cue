@@ -4,6 +4,8 @@ import (
 	id "opmodel.dev/catalogs/opm/identity"
 	"strings"
 
+	schemas "opmodel.dev/catalogs/opm/schemas"
+
 	c "opmodel.dev/core@v1"
 )
 
@@ -174,13 +176,17 @@ import (
 }
 
 #ResourceRequirementsSchema: {
+	// A number is cores for cpu and GiB for memory. A string is a Kubernetes
+	// quantity: "2", "0.5" or "500m" for cpu, "512Mi", "2Gi" or "512M" for memory.
+	// Each published pattern stays an arm of its own: the publish gate cannot
+	// see that one wider pattern holds the narrower one.
 	requests?: {
-		cpu?:    number | string & =~#"^([0-9]+(\.[0-9]+)?|[0-9]+m)$"#
-		memory?: number | string & =~"^[0-9]+[MG]i$"
+		cpu?:    number | string & =~#"^([0-9]+(\.[0-9]+)?|[0-9]+m)$"# | string & =~#"^([0-9]+\.|\.[0-9]+)$"#
+		memory?: number | string & =~"^[0-9]+[MG]i$" | string & =~schemas.#MemoryPattern
 	}
 	limits?: {
-		cpu?:    number | string & =~#"^([0-9]+(\.[0-9]+)?|[0-9]+m)$"#
-		memory?: number | string & =~"^[0-9]+[MG]i$"
+		cpu?:    number | string & =~#"^([0-9]+(\.[0-9]+)?|[0-9]+m)$"# | string & =~#"^([0-9]+\.|\.[0-9]+)$"#
+		memory?: number | string & =~"^[0-9]+[MG]i$" | string & =~schemas.#MemoryPattern
 	}
 
 	// WHY: Kept exactly as-is: modules published against earlier catalog

@@ -160,6 +160,7 @@ CUE module: `opmodel.dev/catalogs/opm@v4`
 | `#LabelsAnnotationsSchema` | `schemas/common.cue` | Labels and annotations schema |
 | `#NameType` | `schemas/common.cue` | DNS label name type (RFC 1123) |
 | `#VersionSchema` | `schemas/common.cue` | Semantic version schema |
+| `#MemoryPattern` | `schemas/quantity.cue` | A memory quantity as a string: a number with a binary or decimal unit |
 | `#NormalizeCPU` | `schemas/quantity.cue` | #NormalizeCPU normalizes CPU input to Kubernetes canonical form |
 | `#NormalizeMemory` | `schemas/quantity.cue` | #NormalizeMemory normalizes memory input to Kubernetes binary format |
 

@@ -9,7 +9,7 @@ import (
 
 #StatefulWorkloadSchema: {
 	container: res.#ContainerSchema
-	volumes?: [string]: res.#VolumeSchema
+	volumes?: [volumeName=string]: res.#VolumeSchema & {name: string | *volumeName}
 	scaling?:        tr.#ScalingSchema
 	restartPolicy?:  tr.#RestartPolicySchema
 	updateStrategy?: tr.#UpdateStrategySchema
