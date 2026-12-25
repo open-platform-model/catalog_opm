@@ -40,13 +40,11 @@ import (
 	headers?: [...#RouteHeaderMatch]
 }
 
-#GrpcRouteRuleSchema: {
-	#RouteRuleBase
+#GrpcRouteRuleSchema: #RouteRuleBase & {
 	matches?: [...#GrpcRouteMatchSchema]
 }
 
-#GrpcRouteSchema: {
-	#RouteAttachmentSchema
+#GrpcRouteSchema: #RouteAttachmentSchema & {
 	hostnames?: [...string]
 	rules: [#GrpcRouteRuleSchema, ...#GrpcRouteRuleSchema]
 }

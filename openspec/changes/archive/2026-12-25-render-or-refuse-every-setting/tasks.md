@@ -1,7 +1,7 @@
 ## 1. src
 
 - [x] 1.1 The field and default checks, with their fixtures.
-- [x] 1.2 Settings rendered or refused, defaults, autoscaler match, route schemas.
+- [x] 1.2 Settings rendered or refused, defaults, autoscaler match, route refusals.
 
 ## 2. Docs
 

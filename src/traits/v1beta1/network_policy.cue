@@ -51,7 +51,10 @@ import (
 	// The directions this policy governs; one with no rule is denied. Unset, as
 	// in Kubernetes: Ingress, plus Egress when there are egress rules. So egress
 	// rules alone block all incoming traffic unless this is ["Egress"].
-	policyTypes?: [...("Ingress" | "Egress")]
+	policyTypes: [...("Ingress" | "Egress")] | *[
+		"Ingress",
+		if egress != _|_ if len(egress) > 0 {"Egress"},
+	]
 
 	ingress?: [...#NetworkPolicyIngressRule]
 	egress?: [...#NetworkPolicyEgressRule]

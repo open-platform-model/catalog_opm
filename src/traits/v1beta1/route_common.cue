@@ -12,11 +12,11 @@ package v1beta1
 	value!: string
 }
 
-// Base fields shared by all route rules.
+// Base fields shared by all route rules. A rule also takes `name` (Gateway API
+// 1.4 or newer). A field that no route transformer renders stops the render.
 #RouteRuleBase: {
-	// The rule's name, unique in its route. It needs Gateway API 1.4 or newer.
-	name?:        string
 	backendPort!: uint & >=1 & <=65535
+	...
 }
 
 // Shared attachment fields for route schemas (gateway, TLS, className).
@@ -32,4 +32,5 @@ package v1beta1
 			namespace?: string
 		}
 	}
+	...
 }

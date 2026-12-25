@@ -48,6 +48,12 @@ import (
 
 		_routeAnnotations: (#RouteAnnotations & {#route: _grpcRoute, #annotations: #context.componentAnnotations}).out
 
+		_fields: #RouteFields & {
+			#route: _grpcRoute
+			#fields: ["gatewayRef", "tls", "hostnames", "rules"]
+			#ruleFields: ["name", "backendPort", "matches"]
+		}
+
 		output: {
 			apiVersion: "gateway.networking.k8s.io/v1"
 			kind:       "GRPCRoute"
@@ -59,49 +65,54 @@ import (
 					annotations: _routeAnnotations
 				}
 			}
-			spec: {
-				if _grpcRoute.gatewayRef != _|_ {
-					parentRefs: [{
-						name: _grpcRoute.gatewayRef.name
-						if _grpcRoute.gatewayRef.namespace != _|_ {
-							namespace: _grpcRoute.gatewayRef.namespace
-						}
-					}]
-				}
-
-				if _grpcRoute.hostnames != _|_ {
-					hostnames: _grpcRoute.hostnames
-				}
-
-				rules: [for rule in _grpcRoute.rules {
-					if rule.name != _|_ {
-						name: rule.name
-					}
-					backendRefs: [{
-						name: _backendName
-						port: rule.backendPort
-					}]
-					if rule.matches != _|_ {
-						matches: [for m in rule.matches {
-							if m.service != _|_ || m.method != _|_ {
-								method: {
-									if m.service != _|_ {
-										service: m.service
-									}
-									if m.method != _|_ {
-										method: m.method
-									}
-								}
-							}
-							if m.headers != _|_ {
-								headers: [for h in m.headers {
-									name:  h.name
-									value: h.value
-								}]
+			if _fields.ok {
+				spec: {
+					if _grpcRoute.gatewayRef != _|_ {
+						parentRefs: [{
+							name: _grpcRoute.gatewayRef.name
+							if _grpcRoute.gatewayRef.namespace != _|_ {
+								namespace: _grpcRoute.gatewayRef.namespace
 							}
 						}]
 					}
-				}]
+
+					if _grpcRoute.hostnames != _|_ {
+						hostnames: _grpcRoute.hostnames
+					}
+
+					rules: [for rule in _grpcRoute.rules {
+						if rule.name != _|_ {
+							name: rule.name & string
+						}
+						backendRefs: [{
+							name: _backendName
+							port: rule.backendPort
+						}]
+						if rule.matches != _|_ {
+							matches: [for m in rule.matches {
+								if m.service != _|_ || m.method != _|_ {
+									method: {
+										if m.service != _|_ {
+											service: m.service
+										}
+										if m.method != _|_ {
+											method: m.method
+										}
+									}
+								}
+								if m.headers != _|_ {
+									headers: [for h in m.headers {
+										name:  h.name
+										value: h.value
+									}]
+								}
+							}]
+						}
+					}]
+				}
+			}
+			if !_fields.ok {
+				spec: error(_fields.message)
 			}
 		}
 	}

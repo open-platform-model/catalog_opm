@@ -48,6 +48,12 @@ import (
 
 		_routeAnnotations: (#RouteAnnotations & {#route: _tlsRoute, #annotations: #context.componentAnnotations}).out
 
+		_fields: #RouteFields & {
+			#route: _tlsRoute
+			#fields: ["gatewayRef", "tls", "hostnames", "rules"]
+			#ruleFields: ["name", "backendPort"]
+		}
+
 		output: {
 			apiVersion: "gateway.networking.k8s.io/v1"
 			kind:       "TLSRoute"
@@ -59,30 +65,35 @@ import (
 					annotations: _routeAnnotations
 				}
 			}
-			spec: {
-				if _tlsRoute.gatewayRef != _|_ {
-					parentRefs: [{
-						name: _tlsRoute.gatewayRef.name
-						if _tlsRoute.gatewayRef.namespace != _|_ {
-							namespace: _tlsRoute.gatewayRef.namespace
+			if _fields.ok {
+				spec: {
+					if _tlsRoute.gatewayRef != _|_ {
+						parentRefs: [{
+							name: _tlsRoute.gatewayRef.name
+							if _tlsRoute.gatewayRef.namespace != _|_ {
+								namespace: _tlsRoute.gatewayRef.namespace
+							}
+						}]
+					}
+
+					// WHY: v1 requires at least one host name, and the trait keeps
+					// the field optional. The copy has no guard, so a route without
+					// one stops the render and names the field.
+					hostnames: _tlsRoute.hostnames & [_, ...]
+
+					rules: [for rule in _tlsRoute.rules {
+						if rule.name != _|_ {
+							name: rule.name & string
 						}
+						backendRefs: [{
+							name: _backendName
+							port: rule.backendPort
+						}]
 					}]
 				}
-
-				// WHY: v1 requires at least one host name, and the trait keeps
-				// the field optional. The copy has no guard, so a route without
-				// one stops the render and names the field.
-				hostnames: _tlsRoute.hostnames & [_, ...]
-
-				rules: [for rule in _tlsRoute.rules {
-					if rule.name != _|_ {
-						name: rule.name
-					}
-					backendRefs: [{
-						name: _backendName
-						port: rule.backendPort
-					}]
-				}]
+			}
+			if !_fields.ok {
+				spec: error(_fields.message)
 			}
 		}
 	}

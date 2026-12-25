@@ -12,9 +12,14 @@ the job defaults. A new Go module `tools/fieldcheck/` reads optional fields, whi
 ## Decisions
 
 - Refuse container pod settings at render, not in `#ContainerSchema`, which the trait shares.
+- Refuse unknown route fields at render. Closing the route schemas, or declaring `name` and `timeouts`, is
+  refused by the compat gate as a narrowed v1beta1 contract.
+- The default of `policyTypes` depends on the egress rules. A module with egress rules and no
+  `policyTypes` gets another value than on 4.9, on purpose. The compat gate compares the schema without
+  values and does not see it.
 - A second transformer, not a wider match: `requiredLabels` cannot name two values.
 - A Job with `parallelism` and no `completions` is a work queue, as in Kubernetes.
-- `policyTypes` is rendered always, with the Kubernetes rule.
+- `policyTypes` is rendered always.
 
 ## Risks / Trade-offs
 

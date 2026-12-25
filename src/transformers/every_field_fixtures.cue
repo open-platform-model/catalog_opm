@@ -584,4 +584,32 @@ _everyRefusal: {
 		}
 		names: "nodePort needs expose type"
 	}
+	unknownRouteField: _everyRefusal & {
+		#t: #HttpRouteTransformer
+		component: {
+			_everyRefused
+			tr.#Expose
+			tr.#HttpRoute
+			spec: {
+				container: _everySmallContainer
+				expose: {type: "ClusterIP", ports: http: targetPort: 80}
+				httpRoute: {hostname: ["a"], rules: [{backendPort: 80}]}
+			}
+		}
+		names: "no field hostname"
+	}
+	unknownRuleField: _everyRefusal & {
+		#t: #TcpRouteTransformer
+		component: {
+			_everyRefused
+			tr.#Expose
+			tr.#TcpRoute
+			spec: {
+				container: _everySmallContainer
+				expose: {type: "ClusterIP", ports: http: targetPort: 80}
+				tcpRoute: rules: [{backendPort: 80, matches: []}]
+			}
+		}
+		names: "no field rules.matches"
+	}
 }

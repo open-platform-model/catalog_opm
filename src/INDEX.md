@@ -586,7 +586,7 @@ CUE module: `opmodel.dev/catalogs/opm@v4`
 | `#HostPIDTrait` | `traits/v1beta1/host_pid.cue` | Shares the node's PID namespace with the workload's pods (hostPID) |
 | `#HttpRoute` | `traits/v1beta1/http_route.cue` |  |
 | `#HttpRouteMatchSchema` | `traits/v1beta1/http_route.cue` |  |
-| `#HttpRouteRuleSchema` | `traits/v1beta1/http_route.cue` |  |
+| `#HttpRouteRuleSchema` | `traits/v1beta1/http_route.cue` | A rule also takes `timeouts`, with `request` and `backendRequest` as Gateway API durations such as "10s" |
 | `#HttpRouteSchema` | `traits/v1beta1/http_route.cue` |  |
 | `#HttpRouteTrait` | `traits/v1beta1/http_route.cue` | Gateway API HTTP routing rules for a workload |
 | `#ImagePullSecrets` | `traits/v1beta1/image_pull_secrets.cue` |  |
@@ -687,6 +687,7 @@ CUE module: `opmodel.dev/catalogs/opm@v4`
 | `#PVCTransformer` | `transformers/pvc_transformer.cue` | PVCTransformer creates standalone PersistentVolumeClaims from Volume resources |
 | `#RoleTransformer` | `transformers/role_transformer.cue` | RoleTransformer converts OPM Role resources to Kubernetes RBAC objects |
 | `#RouteAnnotations` | `transformers/route_helpers.cue` | The annotations of a route: the component's own, then the TLS hints of the trait |
+| `#RouteFields` | `transformers/route_helpers.cue` | #RouteFields finds the fields of a route trait that no output carries |
 | `#ToK8sServiceAccount` | `transformers/sa_helpers.cue` | #ToK8sServiceAccount converts an OPM identity spec (either #WorkloadIdentitySchema or #ServiceAccountSchema — both share the same shape) to a Kubernetes ServiceAccount |
 | `#ServiceAccountResourceTransformer` | `transformers/sa_resource_transformer.cue` | ServiceAccountResourceTransformer converts standalone ServiceAccount resources to Kubernetes ServiceAccounts |
 | `#SecretTransformer` | `transformers/secret_transformer.cue` | SecretTransformer converts Secrets resources to Kubernetes Secrets |

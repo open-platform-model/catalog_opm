@@ -33,8 +33,8 @@ persistentClaim: accessMode: "ReadWriteMany"  // the claim is ReadWriteMany
 
 ## Impact
 
-Settings that had no effect take effect; the upgrade page lists what to check. The route schemas close and
-`policyTypes` becomes optional. The publish gates accept both. Release class: `fix`, with `feat` for the new
+Settings that had no effect take effect; the upgrade page lists what to check. The route schemas do not
+change. The default of `policyTypes` adds Egress when there are egress rules. Release class: `fix`, with `feat` for the new
 fields.
 
 ## User stories
