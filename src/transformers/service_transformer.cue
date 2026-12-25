@@ -77,7 +77,18 @@ import (
 					// verbatim is what preserves an author's UDP/SCTP (the same
 					// `| *"TCP"` bug forced every Service port back to TCP).
 					protocol: portConfig.protocol
-					if _expose.type == "NodePort" && portConfig.exposedPort != _|_ {
+
+					// The node port: the one the author set, else an exposedPort
+					// that is a node port already. Else the cluster picks one.
+					if portConfig.nodePort != _|_ {
+						if _expose.type != "ClusterIP" {
+							nodePort: portConfig.nodePort
+						}
+						if _expose.type == "ClusterIP" {
+							nodePort: error("nodePort needs expose type NodePort or LoadBalancer")
+						}
+					}
+					if portConfig.nodePort == _|_ if _expose.type == "NodePort" if portConfig.exposedPort != _|_ if portConfig.exposedPort >= 30000 if portConfig.exposedPort <= 32767 {
 						nodePort: portConfig.exposedPort
 					}
 				}

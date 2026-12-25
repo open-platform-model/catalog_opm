@@ -8,6 +8,26 @@ package transformers
 //// in exactly one place.
 /////////////////////////////////////////////////////////////////
 
+// WHY: a component without an identity sets the deprecated serviceAccount field
+// to the empty string. The API server copies serviceAccountName into that field,
+// nobody owns the copy, and it brings a removed account back. The empty string
+// clears it and starts no rollout on a workload that never had an identity; the
+// name "default" would restart every such workload once.
+
+// Pod-spec account fields from #WorkloadIdentityTrait.
+#PodIdentityFields: {
+	#comp!: _
+
+	out: {
+		if #comp.spec.workloadIdentity != _|_ {
+			serviceAccountName: #comp.spec.workloadIdentity.name
+		}
+		if #comp.spec.workloadIdentity == _|_ {
+			serviceAccount: ""
+		}
+	}
+}
+
 // WHY: Usage:
 //   template: metadata: (#PodTemplateMetadata & {
 //       #comp:     #component

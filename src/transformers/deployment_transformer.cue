@@ -216,10 +216,7 @@ import (
 							}
 						}
 
-						// ServiceAccount reference
-						if #component.spec.workloadIdentity != _|_ {
-							serviceAccountName: #component.spec.workloadIdentity.name
-						}
+						(#PodIdentityFields & {#comp: #component}).out
 
 						// Image pull secrets: pod-level registry credentials
 						if #component.spec.imagePullSecrets != _|_ {

@@ -37,7 +37,7 @@ labels: #context.componentLabels & {"volume.opmodel.dev/name": volumeName}
 is the form rule 1 uses. When you need to reshape a label map rather than add to it, build a
 new struct by comprehension over the source map instead of unifying into it.
 
-## 3. Validation inside a transformer is a unification, never `error()`
+## 3. Validation inside a transformer never uses `error()` without a guard
 
 A transformer definition is evaluated **once at platform build time, with no component in
 scope**. An `error()` fallback intended to reject a bad component therefore fires during that
@@ -49,7 +49,11 @@ unusable, and the message names the platform, not the offending module.
 _port: #component.spec.expose.port | error("expose.port is required")
 ```
 
-Express the requirement as a constraint the value must satisfy, and let unification produce
+An `error()` behind guards that hold only for a concrete component is safe, because the
+platform build does not reach it. Use it where the constraint cannot say what is wrong
+(`#ServiceTransformer`, `nodePort` on a ClusterIP Service).
+
+Else express the requirement as a constraint the value must satisfy, and let unification produce
 the bottom at render time with the field named:
 
 ```cue
@@ -144,3 +148,15 @@ scope Kubernetes accepts it at carries it:
 Assert each scope with a presence-list guard (references/fixtures.md), and give
 the pod-level fixture the new field and no other pod-level field, so the presence guard
 itself is under test.
+
+## 8. A Secret renders `data`, never `stringData`
+
+The API server only merges `stringData` into `data`, and a server-side apply that owns
+`stringData` keys cannot remove them again. Encode each value with `base64.Encode` and do not
+unify the object with the Kubernetes `#Secret` type, which declares `data` as CUE bytes.
+
+## 9. A workload without an account clears the old account field
+
+The API server copies `serviceAccountName` into the deprecated `serviceAccount`, nobody owns
+the copy, and it brings a removed account back. A pod template without an identity renders
+`serviceAccount: ""`. The name `default` would restart every such workload once.

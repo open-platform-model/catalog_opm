@@ -42,7 +42,7 @@ _testSecretNamingTransformer: (#SecretTransformer.#transform & {
 
 // Golden — an immutable secret carries the content-hash suffix
 // (sha256("token=s3cr3t")[:5]), a mutable one keeps the stable name;
-// stringData is the authored map verbatim. Order follows map key order.
+// data is the authored map in base64. Order follows map key order.
 _testSecretNamingTransformer: [
 	{
 		apiVersion: "v1"
@@ -59,7 +59,7 @@ _testSecretNamingTransformer: [
 		}
 		type:      "Opaque"
 		immutable: true
-		stringData: token: "s3cr3t"
+		data: token: "czNjcjN0"
 	},
 	{
 		apiVersion: "v1"
@@ -75,9 +75,9 @@ _testSecretNamingTransformer: [
 			}
 		}
 		type: "Opaque"
-		stringData: {
-			username: "admin"
-			password: "hunter2"
+		data: {
+			username: "YWRtaW4="
+			password: "aHVudGVyMg=="
 		}
 	},
 ]
