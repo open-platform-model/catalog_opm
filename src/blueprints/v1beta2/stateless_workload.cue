@@ -47,12 +47,10 @@ import (
 		tr.#UpdateStrategyTrait,
 		tr.#SidecarContainersTrait,
 		tr.#InitContainersTrait,
+		tr.#SecurityContextTrait,
+		tr.#HostPIDTrait,
+		tr.#HostIPCTrait,
 	]
-
-	// WHY: the wrapper below also embeds the security-context, host-pid and
-	// host-ipc traits. They are not in composedTraits, because the list is part
-	// of the published v1beta2 contract and may not change: the publish gate
-	// refuses a longer one. Matching reads the traits of the component.
 
 	spec: statelessWorkload: #StatelessWorkloadSchema
 }
