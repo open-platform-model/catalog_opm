@@ -15,27 +15,27 @@ import (
 #NormalizeCPU: {
 	in:  number | string
 	out: string
-	if (in & number) != _|_ {
-		let m = math.Round(in * 1000)
-		if math.Mod(m, 1000) == 0 {
-			out: strconv.FormatInt(div(m, 1000), 10)
-		}
-		if math.Mod(m, 1000) != 0 {
-			out: strconv.FormatInt(m, 10) + "m"
-		}
+
+	// WHY one path over the text of the value: the interpolation applies the
+	// author's own default, also in a union such as number | string | *2, where
+	// a branch for each type reads a default of the other type and fails.
+	let text = "\(in)"
+
+	// A number is rounded to the nearest millicore. A string of cores is
+	// rounded up, as Kubernetes does.
+	let exact = [
+		if text =~ "m$" {strconv.Atoi(strings.TrimSuffix(text, "m"))},
+		strconv.ParseFloat(text, 64) * 1000,
+	][0]
+	let m = [
+		if (in & string) == _|_ {math.Round(exact)},
+		math.Ceil(exact),
+	][0]
+	if math.Mod(m, 1000) == 0 {
+		out: strconv.FormatInt(div(m, 1000), 10)
 	}
-	if (in & string) != _|_ {
-		// Cores are rounded up to a whole millicore, as Kubernetes does.
-		let m = [
-			if in =~ "m$" {strconv.Atoi(strings.TrimSuffix(in & =~"^[0-9]+m$", "m"))},
-			math.Ceil(strconv.ParseFloat(in & =~#"^([0-9]+(\.[0-9]*)?|\.[0-9]+)$"#, 64) * 1000),
-		][0]
-		if math.Mod(m, 1000) == 0 {
-			out: strconv.FormatInt(div(m, 1000), 10)
-		}
-		if math.Mod(m, 1000) != 0 {
-			out: strconv.FormatInt(m, 10) + "m"
-		}
+	if math.Mod(m, 1000) != 0 {
+		out: strconv.FormatInt(m, 10) + "m"
 	}
 }
 
