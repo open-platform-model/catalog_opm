@@ -54,7 +54,25 @@ _testQuantityDefaults: (#DeploymentTransformer.#transform & {
 _testQuantityDefaultsConcrete: json.Marshal(_testQuantityDefaults.spec.template.spec.containers[0].resources) & #"{"limits":{"cpu":"1500m","memory":"1Gi"},"requests":{"cpu":"2","memory":"512Mi"}}"#
 
 // A number in a union with a default is rounded as a number, not as a string.
-_testQuantityUnionRoundingConcrete: [for x in [0.3333, 1.0004] {(schemas.#NormalizeCPU & {"in": number | string | *x}).out}] & ["333m", "1"]
+// Only the schema of a container shows it, so this renders.
+_testQuantityUnionRounding: (#DeploymentTransformer.#transform & {
+	#moduleInstance: _everyInstance
+	#context: #runtimeName: "opm-test"
+	#component: {
+		res.#Container
+		#instance: {name: "shop", namespace: "apps", uuid: "00000000-0000-0000-0000-000000000000"}
+		metadata: {name: "web", labels: "core.opmodel.dev/workload-type": "stateless"}
+		spec: container: {
+			name: "web"
+			image: {repository: "nginx", tag: "1", digest: ""}
+			resources: {
+				requests: cpu: number | string | *0.3333
+				limits: cpu:   number | string | *1.0004
+			}
+		}
+	}
+}).output
+_testQuantityUnionRoundingConcrete: json.Marshal(_testQuantityUnionRounding.spec.template.spec.containers[0].resources) & #"{"limits":{"cpu":"1"},"requests":{"cpu":"333m"}}"#
 
 // A mount is its path: the source stays with the volume, the name is the key or
 // the volume's own name, and readOnly is the one of the volume. A mount that
