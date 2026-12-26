@@ -69,7 +69,7 @@ import (
 						// backing up one of a component's volumes selects that volume's
 						// PVC by matching volume.opmodel.dev/name against the volume's
 						// map key. Labels are mutable, so the key lands in place.
-						labels: #context.labels & {"volume.opmodel.dev/name": volumeName}
+						labels: #context.labels & {"volume.opmodel.dev/name": (#FitName & {#what: "volume", #name: volumeName, #limit: 63, #hint: "Use a shorter key in spec.volumes."}).out}
 						if len(#context.componentAnnotations) > 0 {
 							annotations: #context.componentAnnotations
 						}

@@ -36,6 +36,9 @@ export LC_ALL=C
 # `cue vet ./...`) never loads them. Without the tag every field here is
 # "not found". See .tasks/fixture-tags.sh and references/fixtures.md.
 #
+# A pin on a rendered output, `_test<Name>Concrete: <value> & <literal>`, is
+# exported too: cue vet passes it when the value is incomplete or absent.
+#
 # Usage (run from the repo root):
 #   bash .tasks/fixtures.sh <module_dir>      # src
 #
@@ -56,7 +59,8 @@ fi
 
 # `<file>\t<field>` per fixture, in file order. The field name is everything
 # before the first colon; the guard is the `(#X.#transform & {` that follows.
-fixtures="$(grep -rhnE '^_test[A-Za-z0-9_]*:[[:space:]]*\(#[A-Za-z0-9_]+\.#transform[[:space:]]*&[[:space:]]*\{' \
+fixtures="$(grep -rhnE -e '^_test[A-Za-z0-9_]*:[[:space:]]*\(#[A-Za-z0-9_]+\.#transform[[:space:]]*&[[:space:]]*\{' \
+    -e '^_test[A-Za-z0-9_]*Concrete:' \
     "$MODULE/transformers" --include='*.cue' -H \
     | sed -E 's|^'"$MODULE"'/transformers/([^:]+):[0-9]+:(_test[A-Za-z0-9_]*):.*$|\1\t\2|' \
     || true)"

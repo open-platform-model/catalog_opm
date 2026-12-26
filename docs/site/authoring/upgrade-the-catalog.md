@@ -7,6 +7,59 @@ weight: 30
 
 This page lists what a running application can see when its module moves to a newer version of `opmodel.dev/catalogs/opm`. A module moves when it pins the new version. Read the entries of each version that you skip, the oldest first.
 
+## 4.11.0
+
+An application that renders today and that a cluster takes renders the same bytes. A render that a cluster would refuse now stops earlier and names the reason. The one exception is a StatefulSet of 55 characters or more, see below.
+
+**Set the Platform to 4.11.0 before a module uses a new form.** On a Platform with 4.10 these fail: `cpu: "2"` or `"0.5"`, a memory string such as `512M`, a volume mount without the volume in it, and a volume or a mount without `readOnly`.
+
+### A name that is too long stops the render
+
+| Name | Longest that renders |
+| --- | --- |
+| CronJob | 52 |
+| Job, container, volume | 63 |
+| StatefulSet with copies | 54 |
+| StatefulSet with `scaling.count: 0` | 63 |
+
+The name of a workload is `<instance>-<component>`, or `metadata.resourceName` of the component.
+
+**Before the first install**, set `metadata.resourceName` on the component, or use a shorter instance or component name. Nothing runs yet, so nothing else is needed.
+
+**Who can set it.** The author of the module sets it on the component. The user of a module can set it in `instance.cue`: `#module: opmModule & {#components: db: metadata: resourceName: "shop-db"}`. A ModuleInstance in the cluster has no field for it, so there the author must.
+
+`resourceName` renames the workload, the Service that `expose` makes (unless `expose.name` is set), and the routes, the PodDisruptionBudget, the NetworkPolicy and the autoscaler. A new Service name is a new DNS name. Claims, ConfigMaps and Secrets keep their names, because they are named after the instance and the component. A new instance or component name renames them too, and a running application then starts on an empty disk.
+
+### StatefulSet names
+
+A StatefulSet with copies can have 54 characters. Each pod gets a label with the name and a hash of the pod template, at most 63 characters together. The hash has up to 10 digits, and each change of the template makes a new one.
+
+- **52 or less** always fits.
+- **53 or 54** renders. About 23 of 100 hashes fit at 53, and about 2 at 54. A name that works today can stay. A later change of the pod template can stop the new pods, and then you shorten the name with the steps below.
+- **55 or more** is refused. About 2 of 1000 hashes fit. If such a StatefulSet runs, shorten the name with the steps below. This also works after the Platform moved.
+
+### Shorten the name of a running StatefulSet
+
+**Do not only rename it.** The CLI and the controller apply the new StatefulSet before they remove the old one. Both pods then write to the same disk, and two databases in one folder destroy each other's data.
+
+Do not use `--no-prune`, or `spec.prune: false`, for these steps: the old StatefulSet then stays.
+
+1. Set `scaling.count` of the component to `0`, and apply. Take `scaling.auto` out if the component has it.
+2. Wait until `kubectl get pods -n <namespace>` shows no pod of the StatefulSet.
+3. Set `metadata.resourceName`, set the old `scaling` again, and apply.
+
+The application is down between step 1 and step 3, and starts with the same disk. If the module does not let you set `scaling`, ask its author.
+
+### A mount of a volume that does not exist stops the render
+
+A mount whose name is no volume of the component is refused, with the names that exist. A cluster refused such a pod before.
+
+### Volumes and quantities are easier to write
+
+- `volumeMounts: data: mountPath: "/data"` is enough. The name is the key, and the source stays in `volumes`.
+- A mount that does not set `readOnly` takes the one of its volume. A mount that sets it keeps its own.
+- `cpu` takes `"2"` and `"0.5"`. `memory` takes a number with a binary or decimal unit, such as `"512M"` or `"1.5Gi"`.
+
 ## 4.10.0
 
 **Take 4.10.1, not 4.10.0.** Both have the changes below, but a cluster refuses a Platform with 4.10.0: `Ready` is `False` with the reason `ComparablePredicates`. If you set it already, set 4.10.1. Your applications stayed on the version before, and nothing in the cluster changed. A module that pins 4.10.0 needs no change where the Platform has 4.10.1.

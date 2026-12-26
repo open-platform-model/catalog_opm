@@ -28,7 +28,7 @@ import (
 	V="volumes": {...}
 
 	out: k8scorev1.#Container & {
-		name:            X.name
+		name:            X.name // the length: see #PodSecurityFields
 		image:           X.image.reference
 		imagePullPolicy: X.image.pullPolicy
 		if X.command != _|_ {
@@ -198,16 +198,12 @@ import (
 		if X.volumeMounts != _|_ {
 			// WHY: a pod volume is named by its key in spec.volumes, and a mount
 			// may be written with that key or with the volume's own name.
-			volumeMounts: [for _, vm in X.volumeMounts {
-				let _named = [for k, v in V if v.name != _|_ if v.name == vm.name {k}]
-				name: [
-					if V[vm.name] != _|_ {vm.name},
-					if len(_named) == 1 {_named[0]},
-					vm.name,
-				][0]
+			volumeMounts: [for mk, vm in X.volumeMounts {
+				let _mount = (#ResolveMount & {#key: mk, #mount: vm, #volumes: V})
+				name:      _mount.name
 				mountPath: vm.mountPath
 				if vm.subPath != _|_ {subPath: vm.subPath}
-				if vm.readOnly == true {readOnly: vm.readOnly}
+				if _mount.readOnly {readOnly: true}
 
 				// Guarded, not defaulted: emitting an explicit "None" on every
 				// mount would be noise on the ~100% of mounts that want the
@@ -231,6 +227,35 @@ import (
 			lifecycle: preStop: exec: command: X.preStopCommand
 		}
 	}
+}
+
+// #ResolveMount finds the volume of a mount. A mount names its volume by the
+// key in spec.volumes or by the volume's own name, and by default by the key of
+// the mount. An unset readOnly is the one of the volume.
+#ResolveMount: {
+	#key!:    string
+	#mount!:  _
+	#volumes: _
+
+	let _wanted = [if #mount.name != _|_ {#mount.name}, #key][0]
+
+	// Looked up only when the wanted name is no key, which keeps the render
+	// short for many volumes and mounts.
+	let _named = [if #volumes[_wanted] == _|_ for k, v in #volumes if v.name != _|_ if v.name == _wanted {k}]
+
+	name: [
+		if #volumes[_wanted] != _|_ {_wanted},
+		if len(_named) == 1 {_named[0]},
+		_wanted,
+	][0]
+	found: [if #volumes[name] != _|_ {true}, false][0]
+	// More than one volume has the wanted name, and no volume has it as its key.
+	twice: len(_named) > 1
+	readOnly: [
+		if #mount.readOnly != _|_ {#mount.readOnly},
+		if #volumes[name] != _|_ if #volumes[name].readOnly != _|_ {#volumes[name].readOnly},
+		false,
+	][0]
 }
 
 // #ToK8sContainers converts a list of OPM containers to Kubernetes containers.
@@ -292,7 +317,7 @@ import (
 
 	out: [for vName, vol in X {
 		// The key, never vol.name: see the mounts of #ToK8sContainer.
-		name: vName
+		name: (#FitName & {#what: "volume", #name: vName, #limit: 63, #hint: "Use a shorter key in spec.volumes."}).out
 		if vol.emptyDir != _|_ {
 			emptyDir: {
 				if vol.emptyDir.medium != _|_ if vol.emptyDir.medium == "memory" {

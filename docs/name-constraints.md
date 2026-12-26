@@ -9,8 +9,8 @@ A name is dot-restricted iff it becomes a DNS label somewhere. The primitive who
 | Primitive | Slot | Why |
 | --- | --- | --- |
 | `#ExposeTrait` | `c.#ServiceNameType` | the Service name is the first FQDN label, and the API server validates it as DNS-1035 (alphabetic first rune) |
-| `#StatefulWorkloadBlueprint` | `c.#NameType` | pod DNS `<sts>-<n>.<svc>...` puts the StatefulSet name in a label position; the server enforces dots and the 63-rune cap there |
-| the `#Container` wrapper, on its container entry | computed: `c.#NameType` when the component's derived `matchLabels` `workload-type` reads `stateful`, top otherwise (enhancement 0019: a primitive computes its `#nameConstraint` from its own state, so the stateful constraint lives on the container resource) | the StatefulSet transformer keys on the label, not on the blueprint, so a raw container component must be covered too |
+| `#StatefulWorkloadBlueprint` | `res.#StatefulNameShape` | pod DNS `<sts>-<n>.<svc>...` puts the StatefulSet name in a label position, so no dots; the length is refused by the StatefulSet transformer, which can name it |
+| the `#Container` wrapper, on its container entry | computed: `#StatefulNameShape` when the component's derived `matchLabels` `workload-type` reads `stateful`, top otherwise (enhancement 0019: a primitive computes its `#nameConstraint` from its own state, so the stateful constraint lives on the container resource) | the StatefulSet transformer keys on the label, not on the blueprint, so a raw container component must be covered too |
 | `#NamespacesResource` | `c.#NameType`; the rendered names are asserted on the `#Namespaces` wrapper (`"\(ns.name)" & c.#NameType`) | a Namespace name is the second label of every FQDN; this resource renders exact names from its map, so the wrapper assertion is what protects the object. The schema field stays `string`: a type there unifies into the `*KeyName` default and silently drops it (measured) |
 | `#ObjectsResource` | none: the slot stays top | each entry renders under its own `metadata.name` (the map key by default), exactly as written, never derived from the component's `resourceName`; the kinds are the author's, so no single DNS rule applies, and the API server validates each name for its kind. The component's `resourceName` names nothing this resource renders |
 
@@ -23,7 +23,7 @@ A primitive that does not care leaves the slot alone: top is the identity under 
 	matchLabels: _
 	#resources: (#ContainerResource.metadata.fqn): #ContainerResource & {
 		#nameConstraint: [
-			if matchLabels["core.opmodel.dev/workload-type"] == "stateful" {c.#NameType},
+			if matchLabels["core.opmodel.dev/workload-type"] == "stateful" {#StatefulNameShape},
 			_,
 		][0]
 	}
@@ -66,3 +66,9 @@ A transformer reads the primary object's name from `#component.#names.resourceNa
 **No transformer copies `resourceName` into a label value** (enhancement 0019). `app.kubernetes.io/name` and the selector labels carry the component name (`#NameType`, at most 63 runes); `resourceName` may be up to 253 runes and would be refused by the API server as a label value. Both rules are enforced in review, not by the evaluator: CUE cannot forbid a string interpolation.
 
 Fixtures for a transformer in the sweep set `#instance` on the component stub and pin the rendered name by interpolation (`"\(x.metadata.name)" & "expected"`, checked with `cue eval -c -t fixtures`); a cross-reference guard pins the referencing field against the referenced transformer's output for the same stub (see `src/transformers/http_route_transformer_fixtures.cue`).
+
+## Length limits of rendered names
+
+A `#nameConstraint` that fails says neither the name nor the limit of the rendered object. A limit that belongs to one Kubernetes kind is refused by its transformer through `#FitName` (`src/transformers/name_helpers.cue`, which holds the source of each limit). Refuse only a length that a cluster refuses. The message stands without quotes, because the CLI hides a quoted word.
+
+A refusal for a container name stands in `#PodSecurityFields`, on the pod: an `error()` in the converted container panics CUE v0.17.1.

@@ -134,12 +134,15 @@ import (
 
 		_shared: #SharedDisk & {#comp: #component, #name: #context.#componentMetadata.name}
 
+		// A StatefulSet without pods needs no room for their labels, see #FitName.
+		_nameLimit: [if _shared.copies > 0 {54}, 63][0]
+
 		// Build StatefulSet resource
 		output: k8sappsv1.#StatefulSet & {
 			apiVersion: "apps/v1"
 			kind:       "StatefulSet"
 			metadata: {
-				name:      #component.#names.resourceName
+				name: (#FitName & {#what: "StatefulSet", #name: #component.#names.resourceName, #limit: _nameLimit, #hint: #LongStatefulSetNameHint}).out
 				namespace: #context.#moduleInstanceMetadata.namespace
 				labels:    #context.labels
 				// Include component annotations if present
