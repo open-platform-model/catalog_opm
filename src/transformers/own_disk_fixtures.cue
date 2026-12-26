@@ -170,3 +170,27 @@ _testOwnDiskMountsConcrete: json.Marshal({
 	templates: [for t in _testOwnDiskMounts.spec.volumeClaimTemplates {t.metadata.name}]
 	podVolumes: [if _testOwnDiskMounts.spec.template.spec.volumes != _|_ {"some"}, "none"][0]
 }) & #"{"mounts":[{"mountPath":"/data","name":"data"},{"mountPath":"/cfg","name":"files","readOnly":true}],"templates":["data","files","vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv"],"podVolumes":"none"}"#
+
+// Kubernetes compares claim templates as an ordered list and never lets them
+// change, so they are sorted by volume key: the order in which the fields are
+// written or unified must not reach the cluster.
+_testOwnDiskOrder: (#StatefulsetTransformer.#transform & {
+	#moduleInstance: _everyInstance
+	#context: #runtimeName: "opm-test"
+	#component: {
+		res.#Container
+		res.#Volumes
+		#resources: (res.#ContainerResource.metadata.fqn): matchLabels: "core.opmodel.dev/workload-type": "stateful"
+		#instance: {name: "shop", namespace: "apps", uuid: "00000000-0000-0000-0000-000000000000"}
+		metadata: {name: "db", labels: "core.opmodel.dev/workload-type": "stateful"}
+		spec: {
+			volumes: {
+				logs: persistentClaim: {size: "1Gi", accessMode: "ReadWriteOnce", storageClass: "standard"}
+				data: persistentClaim: {size: "1Gi", accessMode: "ReadWriteOnce", storageClass: "standard"}
+				archive: persistentClaim: {size: "1Gi", accessMode: "ReadWriteOnce", storageClass: "standard"}
+			}
+			container: {name: "db", image: {repository: "postgres", tag: "17", digest: ""}}
+		}
+	}
+}).output
+_testOwnDiskOrderConcrete: [for t in _testOwnDiskOrder.spec.volumeClaimTemplates {t.metadata.name}] & ["archive", "data", "logs"]

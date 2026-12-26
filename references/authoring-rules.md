@@ -75,6 +75,12 @@ Covers how to file, list, name and write a catalog member: version-segment filin
 - Adding a trait to `composedTraits` of a published blueprint: the compat gate of a publish refuses it ("domain narrowed"). Embed the trait in the wrapper only, and say so in a comment.
 - A trait that several workload types share accepts a value that one Kubernetes kind refuses: do not narrow the published trait. In the transformer of that kind, unify the value with a definition that holds the accepted values, so that the render stops and names the field.
 
+## Claim templates of a StatefulSet
+
+- The order, the names and the labels of a claim template never change inside major 5. Kubernetes refuses every change of `volumeClaimTemplates`, and compares the list in order, so a change of any of them refuses the next apply of every stateful application, a new image included.
+- The templates are sorted by volume key (`#StatefulsetTransformer`), never by the order in which CUE holds the fields: a value that an instance only repeats can reorder them.
+- Never add a label, an annotation, a retention policy or a default to a template: a sort or a label added later is itself the change that Kubernetes refuses.
+
 ## Check before you finish
 
 - [ ] `task vet:listing` passes and the new member is filed under its `apiVersion` directory.

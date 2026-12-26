@@ -237,9 +237,10 @@ import (
 				// change of a claim template. So no module or catalog version, no
 				// managed-by (the cli and the controller differ), no instance UUID
 				// (it moves with the module path) and no annotation. No retention
-				// policy either: the Kubernetes default keeps the claims.
+				// policy either: the Kubernetes default keeps the claims. The order
+				// is by key: Kubernetes compares the list in order.
 				if len(_ownDisks) > 0 {
-					volumeClaimTemplates: [for key, claim in _ownDisks {
+					volumeClaimTemplates: [for key in list.SortStrings([for k, _ in _ownDisks {k}]) let claim = _ownDisks[key] {
 						metadata: {
 							// The key, as the mounts and the pod volumes are named.
 							name: key
