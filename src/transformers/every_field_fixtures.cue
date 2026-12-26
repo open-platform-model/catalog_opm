@@ -677,6 +677,55 @@ _everyRefusal: {
 		}
 		names: "more than one volume has that name"
 	}
+	claimTemplateVolume64: _everyRefusal & {
+		#t: #StatefulsetTransformer
+		component: {
+			_limitWorkload
+			res.#Volumes
+			metadata: {labels: "core.opmodel.dev/workload-type": "stateful"}
+			spec: {
+				container: _everySmallContainer & {volumeMounts: {}}
+				volumes: (strings.Repeat("v", 64)): persistentClaim: {size: "1Gi", accessMode: "ReadWriteOnce", storageClass: "standard"}
+			}
+		}
+		names: "the volume name vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv is 64 characters long, at most 63"
+	}
+	claimTemplateStatefulSetName55: _everyRefusal & {
+		#t: #StatefulsetTransformer
+		component: {
+			_limitWorkload
+			res.#Volumes
+			metadata: {labels: "core.opmodel.dev/workload-type": "stateful", resourceName: strings.Repeat("a", 55)}
+			spec: {
+				container: _everySmallContainer & {volumeMounts: data: mountPath: "/data"}
+				volumes: data: persistentClaim: {size: "1Gi", accessMode: "ReadWriteOnce", storageClass: "standard"}
+			}
+		}
+		names: "is 55 characters long, at most 54"
+	}
+	claimTemplateUnknownMount: _everyRefusal & {
+		#t: #StatefulsetTransformer
+		component: {
+			_limitWorkload
+			res.#Volumes
+			metadata: {labels: "core.opmodel.dev/workload-type": "stateful"}
+			spec: {
+				container: _everySmallContainer & {volumeMounts: dta: mountPath: "/data"}
+				volumes: data: persistentClaim: {size: "1Gi", accessMode: "ReadWriteOnce", storageClass: "standard"}
+			}
+		}
+		names: "mounts the volume dta, which the component does not have. Its volumes: data."
+	}
+	autoscaledStatefulSetName55: _everyRefusal & {
+		#t: #StatefulsetTransformer
+		component: {
+			_limitWorkload
+			metadata: {labels: "core.opmodel.dev/workload-type": "stateful", resourceName: strings.Repeat("a", 55)}
+			tr.#Scaling
+			spec: {container: _everySmallContainer, scaling: {count: 0, auto: {min: 1, max: 3, metrics: [{type: "cpu", target: averageUtilization: 80}]}}}
+		}
+		names: "is 55 characters long, at most 54"
+	}
 	cronJobName53: _everyRefusal & {
 		#t: #CronJobTransformer
 		component: {
@@ -703,7 +752,7 @@ _everyRefusal: {
 			metadata: {labels: "core.opmodel.dev/workload-type": "stateful", resourceName: strings.Repeat("a", 55)}
 			spec: container: _everySmallContainer
 		}
-		names: "is 55 characters long, at most 54 are allowed. Before the first install, set metadata.resourceName"
+		names: "is 55 characters long, at most 54 are allowed. Before the first install, set metadata.resourceName on the component to a shorter name. If the application runs, do not only rename it: the claim of each copy carries the StatefulSet name."
 	}
 	statefulSetName64NoPods: _everyRefusal & {
 		#t: #StatefulsetTransformer

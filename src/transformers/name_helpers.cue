@@ -83,12 +83,14 @@ import (
 	}
 }
 
-// The way out for a workload name. A claim is named after the instance and the
-// component, so resourceName keeps the disks.
+// The way out for a workload name. A claim that all copies share is named after
+// the instance and the component, so resourceName keeps it.
 #LongNameHint: "Set metadata.resourceName on the component to a shorter name, or, before the first install, use a shorter instance or component name."
 
-// WHY: a StatefulSet that runs and gets a new name starts beside the old one,
-// because the tools apply before they prune, and both write to the same disk.
+// WHY: a claim of a claim template is named <volume>-<statefulset>-<n>, so a
+// new resourceName is a new set of claims. The cli and the controller refuse
+// such a version, and a StatefulSet that has a shared claim would also start
+// beside the old one.
 
 // The way out for a StatefulSet name.
-#LongStatefulSetNameHint: "Before the first install, set metadata.resourceName on the component to a shorter name. If the application runs, do not only rename it: follow the steps under Shorten the name of a running StatefulSet on the page Upgrade the OPM catalog."
+#LongStatefulSetNameHint: "Before the first install, set metadata.resourceName on the component to a shorter name. If the application runs, do not only rename it: the claim of each copy carries the StatefulSet name. Follow the steps under Shorten the name of a StatefulSet on catalog 5 on the page Upgrade the OPM catalog."

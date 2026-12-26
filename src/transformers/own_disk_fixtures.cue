@@ -3,6 +3,8 @@
 package transformers
 
 import (
+	"strings"
+	"encoding/json"
 	res "opmodel.dev/catalogs/opm/resources/v1beta2"
 	tr "opmodel.dev/catalogs/opm/traits/v1beta2"
 )
@@ -133,3 +135,38 @@ _testOwnDiskDaemonClaims: (#PVCTransformer.#transform & _testOwnDiskContext & {
 	#component: _testOwnDiskDaemon
 }).output
 _testOwnDiskDaemonNames: [for c in _testOwnDiskDaemonClaims {c.metadata.name}] & ["shop-db-data"]
+
+// A claim template counts as a volume for a mount: by its key or by the
+// volume's own name, and readOnly is the one of the volume. The name limit of
+// a StatefulSet with copies holds with claim templates too.
+_testOwnDiskMounts: (#StatefulsetTransformer.#transform & {
+	#moduleInstance: _everyInstance
+	#context: #runtimeName: "opm-test"
+	#component: {
+		res.#Container
+		res.#Volumes
+		#resources: (res.#ContainerResource.metadata.fqn): matchLabels: "core.opmodel.dev/workload-type": "stateful"
+		#instance: {name: "shop", namespace: "apps", uuid: "00000000-0000-0000-0000-000000000000"}
+		metadata: {name: "db", resourceName: strings.Repeat("a", 54), labels: "core.opmodel.dev/workload-type": "stateful"}
+		spec: {
+			volumes: {
+				data: persistentClaim: {size: "1Gi", accessMode: "ReadWriteOnce", storageClass: "standard"}
+				files: {name: "cfg", readOnly: true, persistentClaim: {size: "1Gi", accessMode: "ReadWriteOnce", storageClass: "standard"}}
+				(strings.Repeat("v", 63)): persistentClaim: {size: "1Gi", accessMode: "ReadWriteOnce", storageClass: "standard"}
+			}
+			container: {
+				name: "db"
+				image: {repository: "postgres", tag: "17", digest: ""}
+				volumeMounts: {
+					data: mountPath: "/data"
+					cfg: mountPath:  "/cfg"
+				}
+			}
+		}
+	}
+}).output
+_testOwnDiskMountsConcrete: json.Marshal({
+	mounts: _testOwnDiskMounts.spec.template.spec.containers[0].volumeMounts
+	templates: [for t in _testOwnDiskMounts.spec.volumeClaimTemplates {t.metadata.name}]
+	podVolumes: [if _testOwnDiskMounts.spec.template.spec.volumes != _|_ {"some"}, "none"][0]
+}) & #"{"mounts":[{"mountPath":"/data","name":"data"},{"mountPath":"/cfg","name":"files","readOnly":true}],"templates":["data","files","vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv"],"podVolumes":"none"}"#
