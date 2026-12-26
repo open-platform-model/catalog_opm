@@ -136,7 +136,8 @@ import (
 		_ownDisks: (#OwnDisks & {#comp: #component}).out
 
 		// A StatefulSet without pods needs no room for their labels, see #FitName.
-		_nameLimit: [if _hasAuto {54}, if _scalingCount > 0 {54}, 63][0]
+		// With an autoscaler the count here stays at its default of 1.
+		_nameLimit: [if _scalingCount > 0 {54}, 63][0]
 
 		// Build StatefulSet resource
 		output: k8sappsv1.#StatefulSet & {
