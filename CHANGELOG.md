@@ -1,5 +1,16 @@
 # Changelog
 
+## [5.0.0](https://github.com/open-platform-model/catalog_opm/compare/opm-v4.11.0...opm-v5.0.0) (2026-12-26)
+
+
+### ⚠ BREAKING CHANGES
+
+* **catalog:** a stateful workload with a `ReadWriteOnce` `persistentClaim` gets one claim for each copy, and all imports move to `v1beta2` and `v1alpha2`. Follow the page "Move to catalog 5" before you apply a module that uses catalog 5.
+
+### Features
+
+* **catalog:** give each copy of a stateful app its own disk ([#229](https://github.com/open-platform-model/catalog_opm/issues/229)) ([9cb269f](https://github.com/open-platform-model/catalog_opm/commit/9cb269f4410ac3c0dfca0567ed7c3eb298fe265a))
+
 ## [4.11.0](https://github.com/open-platform-model/catalog_opm/compare/opm-v4.10.1...opm-v4.11.0) (2026-12-26)
 
 
