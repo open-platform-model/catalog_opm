@@ -45,7 +45,7 @@ The catalog and the tool that renders with it must be built on the same major of
 
 With the wrong pair, the render of a workload fails with `output is not concrete`. The fix is to pin the catalog release that fits the tool:
 
-- In a module or a platform module, run `cue mod get opmodel.dev/catalogs/opm@v5.8.0`.
+- In a module or a platform module, run `cue mod get opmodel.dev/catalogs/opm@v4.8.0`.
 - In a cluster, set the version of the catalog in the `Platform` named `cluster` to `4.8.0`. A fresh `opm controller install` writes the newest catalog release into that `Platform`, also when the CLI is older than the catalog.
 
 ## Release lifecycle

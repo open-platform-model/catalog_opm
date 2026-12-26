@@ -37,9 +37,10 @@ Resources, traits and blueprints are `v1beta2` and `v1alpha2`. A platform provid
 The name limits of 4.11.0 hold, and a volume name can have 63 characters also for a claim template. **A new name of the StatefulSet gives other claims,** so the steps of 4.11.0 are not enough. Before the first install, set `metadata.resourceName` and you are done. For an application that runs:
 
 1. Suspend the controller and set `dataPolicy` to `Keep`, as in step 3 of the move page.
-2. Delete the StatefulSet: `kubectl delete statefulset <name> -n <namespace> --cascade=foreground`.
-3. For every copy and every volume with a claim of its own, do steps 5 and 6 of the move page, with `OLD` set to `<volume>-<statefulset>-<n>` and `NEW` to `<volume>-<new name>-<n>`.
-4. Set `metadata.resourceName` to the new name, apply, and resume the controller.
+2. Keep the labels of the StatefulSet, as in step 1 of the move page.
+3. Delete the StatefulSet: `kubectl delete statefulset <name> -n <namespace> --cascade=foreground`.
+4. For every copy and every volume with a claim of its own, do steps 4 to 6 of the move page, with `STS` set to the old name, `OLD` to `<volume>-<statefulset>-<n>` and `NEW` to `<volume>-<new name>-<n>`.
+5. Set `metadata.resourceName` to the new name, apply, set the reclaim policies back, and resume the controller.
 
 The refusal looks only for data that it can find by name and labels. It is no proof that every claim is moved: count them.
 
