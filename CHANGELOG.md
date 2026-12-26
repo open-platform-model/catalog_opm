@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.11.0](https://github.com/open-platform-model/catalog_opm/compare/opm-v4.10.1...opm-v4.11.0) (2026-12-26)
+
+
+### Features
+
+* **catalog:** stop the render on a name that is too long ([#225](https://github.com/open-platform-model/catalog_opm/issues/225)) ([79a577f](https://github.com/open-platform-model/catalog_opm/commit/79a577f38aedf75eb838633679bb406d7f5806e4))
+
 ## [4.10.1](https://github.com/open-platform-model/catalog_opm/compare/opm-v4.10.0...opm-v4.10.1) (2026-12-25)
 
 
