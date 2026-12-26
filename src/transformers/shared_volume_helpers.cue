@@ -34,9 +34,12 @@ import (
 		[if #comp.spec.initContainers != _|_ for c in #comp.spec.initContainers {c}],
 	])
 	// The names of the mounts that can write; one that is readOnly cannot.
+	_volumes: [if #comp.spec.volumes != _|_ {#comp.spec.volumes}, {}][0]
 	_written: {
 		for c in _containers if c.volumeMounts != _|_
-		for mk, m in c.volumeMounts if ![if m.readOnly != _|_ {m.readOnly}, false][0] {([if m.name != _|_ {m.name}, mk][0]): true}
+		for mk, m in c.volumeMounts
+		let r = (#ResolveMount & {#key: mk, #mount: m, #volumes: _volumes})
+		if !r.readOnly {(r.name): true}
 	}
 
 	// The volumes at risk, by their key in spec.volumes.
@@ -45,7 +48,7 @@ import (
 		for key, v in #comp.spec.volumes
 		if v.persistentClaim != _|_
 		if v.persistentClaim.accessMode != "ReadWriteMany" && v.persistentClaim.accessMode != "ReadOnlyMany"
-		if _written[key] != _|_ || _written[v.name] != _|_ {key},
+		if _written[key] != _|_ {key},
 	]
 
 	// WHY: built here and handed to error() whole. The CLI replaces a value
