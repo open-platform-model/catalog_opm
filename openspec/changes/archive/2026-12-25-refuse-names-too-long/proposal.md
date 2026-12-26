@@ -9,7 +9,8 @@ a volume mount has to repeat the source of its volume.
 - The render stops for a CronJob name over 52, a Job, container or volume name over 63, and a StatefulSet
   name over 54 when it has copies (63 without).
 - `cpu` takes plain core strings. `memory` takes a number with a binary or decimal unit.
-- A volume mount needs only `mountPath`; `readOnly` defaults to `false`.
+- A volume mount needs only `mountPath`; an unset `readOnly` is the one of the volume.
+- A mount of a volume that the component does not have stops the render.
 
 ## Before / After
 

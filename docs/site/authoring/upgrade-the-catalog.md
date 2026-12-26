@@ -9,9 +9,9 @@ This page lists what a running application can see when its module moves to a ne
 
 ## 4.11.0
 
-No running application changes. A render that a cluster would have refused now stops earlier and names the reason.
+An application that renders today and that a cluster takes renders the same. A render that a cluster would refuse now stops earlier and names the reason. The one exception is a StatefulSet of 55 characters or more, see below.
 
-**Set the Platform to 4.11.0 before a module uses a new form**: a memory string such as `512M`, or a volume mount without the volume in it.
+**Set the Platform to 4.11.0 before a module uses a new form.** On a Platform with 4.10 these fail: `cpu: "2"` or `"0.5"`, a memory string such as `512M`, and a volume mount without the volume in it.
 
 ### A name that is too long stops the render
 
@@ -22,12 +22,22 @@ No running application changes. A render that a cluster would have refused now s
 | StatefulSet with copies | 54 |
 | StatefulSet with `scaling.count: 0` | 63 |
 
-The name of a workload is `<instance>-<component>`, or `metadata.resourceName` of the component. A StatefulSet of 53 or 54 characters renders, but its pods start only by chance: keep it at 52 or less. A StatefulSet of 55 characters or more started pods in at most 2 of 1000 versions. If you have one that runs, stay on 4.10.1.
+The name of a workload is `<instance>-<component>`, or `metadata.resourceName` of the component.
+
+**To shorten one, set `metadata.resourceName` on the component.** It renames the workload and the objects named after it, and keeps the claims, which are named after the instance and the component. It also renames the Service that `expose` makes, so its DNS name changes, unless `expose.name` is set. Do not rename the instance or the component of an application with a claim: the claims get new names and the application starts on an empty disk.
+
+**A StatefulSet of 53 or 54 characters renders, but can fail in the cluster at a later change.** Each pod gets a label with the name and a hash of the pod template, at most 63 characters together. The hash has up to 10 digits, and a change of the template makes a new one. At 53 characters about 23 of 100 hashes fit, at 54 about 2. Keep the name at 52 or less.
+
+**A StatefulSet of 55 characters or more is refused.** At most 2 of 1000 hashes fit. If you have one that runs, set `metadata.resourceName` before you move the Platform: the Platform decides, also for a module that did not change.
+
+### A mount of a volume that does not exist stops the render
+
+A mount whose name is no volume of the component is refused, with the names that exist. A cluster refused such a pod before.
 
 ### Volumes and quantities are easier to write
 
 - `volumeMounts: data: mountPath: "/data"` is enough. The name is the key, and the source stays in `volumes`.
-- `readOnly` is `false` when you do not set it.
+- A mount that does not set `readOnly` takes the one of its volume. A mount that sets it keeps its own.
 - `cpu` takes `"2"` and `"0.5"`. `memory` takes a number with a binary or decimal unit, such as `"512M"` or `"1.5Gi"`.
 
 ## 4.10.0

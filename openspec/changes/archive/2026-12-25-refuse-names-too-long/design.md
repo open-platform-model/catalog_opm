@@ -14,6 +14,8 @@
 - The transformers refuse the length, not the schema.
 - The StatefulSet limit is 54, not 52: 53 and 54 still start pods for some hashes.
 - The stateful name constraint keeps the characters and drops the length.
+- No schema of this change declares a default for `readOnly`: an author's own default must stay the only one.
+- The advice on a long name is `metadata.resourceName`, which keeps the claims.
 
 ## Risks / Trade-offs
 
