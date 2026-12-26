@@ -62,6 +62,14 @@ tasks:
     cmds:
       - bash .tasks/listing.sh "{{.MODULE_DIR}}"
 
+  vet:segments:
+    desc: >
+      While the module path is @v4, refuse an apiVersion segment other than
+      v1beta1 and v1alpha1: catalog 5 takes v1beta2 and v1alpha2, and one
+      contract key on both stops every render on a Platform. Text only, offline.
+    cmds:
+      - bash .tasks/segment-check.sh "{{.MODULE_DIR}}"
+
   vet:descriptions:
     desc: >
       Refuse a catalog member without a description: every member of the
@@ -335,9 +343,10 @@ tasks:
       - .github/scripts/release-line.sh check '{{.BRANCH}}'
 
   release:line:test:
-    desc: Scenario test of the release line script, against a throwaway origin (offline)
+    desc: Scenario tests of the release line and Latest mark scripts, against a throwaway origin (offline)
     cmds:
       - bash .github/scripts/release-line-test.sh
+      - bash .github/scripts/mark-latest-test.sh
 
   ## Aggregate
 
@@ -355,6 +364,7 @@ tasks:
       - task: fmt:check
       - task: vet
       - task: vet:listing
+      - task: vet:segments
       - task: vet:descriptions
       - task: vet:fixtures
       - task: vet:fixtures:tagged

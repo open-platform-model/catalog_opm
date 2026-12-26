@@ -9,6 +9,7 @@ Covers how to file, list, name and write a catalog member: version-segment filin
 - The segment is derived from the member's own `apiVersion` and never enters the fqn. The key space stays flat: `.../resources/configmap@v1beta2`.
 - Transformers file flat under `src/transformers/`, because they have no `apiVersion`.
 - Consumers import a version package explicitly: `res "opmodel.dev/catalogs/opm/resources/v1beta2"`.
+- Catalog 4 takes no new segment. A contract key carries no catalog major, and catalog 5 uses `v1beta2` and `v1alpha2`: one key on both majors makes a Platform with both unroutable, and every render on it fails. So 4.x stays at `v1beta1` and `v1alpha1`, a new member that comes over from `main` moves to these, and a shape that must break waits for the next major. `task vet:segments` refuses any other segment while the module path is `@v4`.
 - Publish's member gate refuses a member whose `modulePath` is flat or names another segment. Nothing checks that the directory matches.
 - Filing is half of a member's registration. The other half is its entry in the catalog map in `src/`, which the listing rule enforces.
 - A new major of the catalog moves every contract to a new segment (`v1beta1` to `v1beta2`, `v1alpha1` to `v1alpha2` at 5.0.0). A contract key carries no catalog major, so two majors on one Platform with the same segments collide on every contract.
