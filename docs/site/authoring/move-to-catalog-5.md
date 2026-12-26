@@ -15,13 +15,14 @@ Catalog 5.0.0 changes one thing in the cluster: each copy of a stateful workload
 | A stateful workload with a `ReadWriteOnce` `persistentClaim` | Change the import lines, and [move the disk](#move-a-disk) once for each running application. |
 | It uses `backup` or `backupCommand` | Your platform needs a backup provider that serves their `v1alpha2` versions. Ask its author before you move. |
 | It names the claim of a stateful workload in a `persistentClaimRef` | That claim gets a new name, `<volume>-<statefulset>-0`. Change the reference. |
+| The name of a StatefulSet is over 54 characters | Set `metadata.resourceName` in the same release as the move, and use the new name for the new claim, see [step 1](#steps). |
 
 A `ReadWriteMany` or `ReadOnlyMany` claim stays one claim that all copies share. A `persistentClaimRef`, a Deployment, a DaemonSet and a task keep what they do.
 
 ## Before you begin
 
-- The `opm` CLI 1.5.0 or newer, and the controller 1.5.0 or newer where you use it. They refuse a new version that would start an application on another disk than the one that holds its data. Older versions do not, and can start it on an empty disk.
-- The newest 4.10 catalog running without errors. Read the 4.10.0 entries of "Upgrade the OPM catalog" first.
+- The `opm` CLI 1.5.0 or newer, and the controller 1.5.0 or newer where you use it. `opm controller install` of the CLI 1.5.0 installs that controller. Both refuse a new version that would start an application on another disk than the one that holds its data. Older versions do not, and can start it on an empty disk.
+- Catalog 4.11.0 running without errors. Read the entries of "Upgrade the OPM catalog" up to it first.
 - `kubectl` and `jq`.
 
 ## Run catalog 4 and catalog 5 on one Platform
@@ -38,7 +39,7 @@ Skip this when your cluster has no Platform: each module then brings its own cat
    spec:
      registry:
        opmodel.dev/catalogs/opm@v4:
-         version: "4.10.1"   # the version you run now
+         version: "4.11.0"   # the version you run now
        opmodel.dev/catalogs/opm@v5:
          version: "5.0.0"
    ```
@@ -59,7 +60,7 @@ Before:
 
 ```cue
 // cue.mod/module.cue
-deps: "opmodel.dev/catalogs/opm@v4": v: "v4.10.1"
+deps: "opmodel.dev/catalogs/opm@v4": v: "v4.11.0"
 
 // components.cue
 bp "opmodel.dev/catalogs/opm/blueprints/v1beta1"
@@ -85,7 +86,14 @@ Catalog 4 rendered one claim, `<instance>-<component>-<volume>`, and the Statefu
 
 Kubernetes does not let a StatefulSet gain a claim template, so the StatefulSet is deleted once and created again.
 
-**If you skip these steps,** `opm` and the controller refuse the new version. Nothing changes, and the old application keeps running. The message names the claim that holds your data and the claim that the new version would use. No setting switches this off: not `--force`, not `spec.rollout.forceConflicts`, not `spec.dataPolicy`. You see the same refusal when you delete the StatefulSet and apply too early.
+**If you skip these steps,** the CLI 1.5.0 and the controller 1.5.0 refuse the new version. Nothing is written, and the old application keeps running.
+
+- `opm instance apply` and its `--dry-run` stop with exit code 2. `opm instance diff` shows the differences and then exits 2.
+- A ModuleInstance reports `Ready` `False` with the reason `DiskRefused`.
+
+The message names the claim that holds your data and the claim that the new version would use. No setting switches this off: not `--force`, not `--delete-data`, not `spec.rollout.forceConflicts`, not `spec.dataPolicy`. You see the same refusal when you delete the StatefulSet and apply too early. The message ends with a command that deletes the old claim. **That command destroys the data.** Do not use it to get past the refusal.
+
+A StatefulSet that somebody deleted can still be restored: when you apply exactly what was last applied with success, and its claim exists, the application comes back on that claim.
 
 **One moment is not protected:** in step 6 the old claim is gone and the new one is not there yet. An apply in that moment starts the application on a new, empty disk. Your data is then still on the volume of step 5, because its policy is `Retain`. So do not apply before the check of step 6 says `Bound`.
 
@@ -95,7 +103,7 @@ What happens to the data of a deleted claim depends on the reclaim policy of its
 
 ### Steps
 
-1. Find the claims to move. Build the new version and read the `volumeClaimTemplates`:
+1. Find the claims to move. Build the new version and read the `volumeClaimTemplates` and the name of the StatefulSet:
 
    ```bash
    opm instance build <instance.cue>
@@ -115,8 +123,11 @@ What happens to the data of a deleted claim depends on the reclaim policy of its
 
    ```bash
    NS=<namespace> STS=<statefulset> VOL=<volume> OLD=<claim>
-   NEW="$VOL-$STS-0"
+   NEWSTS="$STS"
+   NEW="$VOL-$NEWSTS-0"
    ```
+
+   `STS` is the StatefulSet that runs now. When the new version gives it another name, as for a name over 54 characters, set `NEWSTS` to that name and set `NEW` again. In the steps below, delete `$STS` and create `$NEW`.
 
    **A StatefulSet with more than one copy** shared one disk. Copy 0 gets that disk, and every other copy starts empty. Read "A stateful workload with several copies on one disk is refused" in "Upgrade the OPM catalog" first: the data can be damaged already.
 
@@ -200,13 +211,20 @@ kubectl apply -f "back-$NS-$OLD.json"
 
 Then apply the old version.
 
-## You copied the data yourself
+## You copy the data yourself
 
-You can also fill a new claim with the tool of the application, such as a database dump, and keep the old disk as it is. Then two disks of the application exist, and `opm` and the controller refuse to choose. Set `spec.dataPolicy` to `Keep`, or apply without `--delete-data`: the old claim is still on the record of OPM. Then take the label from the old claim. This deletes nothing, and OPM no longer counts it as a disk of this application:
+You can also move the data with the tool of the application, such as a database dump, and keep the old disk as it is.
 
-```bash
-kubectl label pvc "$OLD" -n "$NS" module-instance.opmodel.dev/name-
-```
+1. Make the dump, and check that you can read it.
+2. Do step 3 of the steps above, and delete the StatefulSet as in step 4. While the StatefulSet is there, OPM still refuses, with or without the label of the next step.
+3. Take the label from the old claim. This deletes nothing, and OPM no longer counts it as a disk of this application. The CLI and the controller 1.5.0 then leave it alone, with `--delete-data` and `dataPolicy: Delete` too.
+
+   ```bash
+   kubectl label pvc "$OLD" -n "$NS" module-instance.opmodel.dev/name-
+   ```
+
+4. Apply the new version, as in step 7. The claim `$NEW` starts empty, unless you made and filled it before.
+5. Load the dump into the application, and check the data. Keep the old claim until you are sure.
 
 ## Go back to catalog 4
 
@@ -219,13 +237,18 @@ kubectl label pvc "$OLD" -n "$NS" module-instance.opmodel.dev/name-
 
 Kubernetes never changes a claim template. A new `size`, `storageClass`, a volume that you add, remove or rename: the apply fails with `Forbidden: updates to statefulset spec`, and nothing of the StatefulSet changes, a new image included.
 
+**The name of a claim holds the volume and the StatefulSet: `<volume>-<statefulset>-<n>`.** A new name of either gives other claims.
+
+- A new `metadata.resourceName` on a component with such a claim is refused by the CLI and the controller 1.5.0, because the old claims are still there. To keep the data, move every claim, see "Shorten the name of a StatefulSet on catalog 5" in "Upgrade the OPM catalog".
+- **A renamed volume key, component or instance is not refused.** OPM takes it for a new disk or a new application, and it starts empty. The old claims stay in the cluster.
+
 To grow a disk, when its storage class allows volume expansion:
 
 1. Set the new size on each claim: `kubectl patch pvc <claim> -n <namespace> --type=merge -p '{"spec":{"resources":{"requests":{"storage":"<size>"}}}}'`.
 2. Delete the StatefulSet and keep its pods: `kubectl delete statefulset <name> -n <namespace> --cascade=orphan`.
 3. Apply again. The new StatefulSet takes over the pods and the claims.
 
-For an added volume or a new storage class, steps 2 and 3 are enough. The pods restart, and only a claim that does not exist yet is created from the new template. An existing claim keeps its size and class.
+For an added volume or a new storage class, steps 2 and 3 are enough. For a renamed volume they give an empty disk. The pods restart, and only a claim that does not exist yet is created from the new template. An existing claim keeps its size and class.
 
 With `forceConflicts: true` the controller does step 2 and 3 itself and restarts the pods. **The claims do not grow:** do step 1 yourself.
 
