@@ -220,6 +220,30 @@ jobs:
             --ref "release-please--branches--${GITHUB_REF_NAME}--components--opm" \
             || echo "no open release branch - nothing to trigger"
 
+  # release-please gives GitHub's Latest mark to whatever it released last, so
+  # a 4.x patch would take it from a higher major. This gives it back to the
+  # highest final version. Nothing needs this job, so its failure holds up no
+  # publish. It changes the mark only, never a tag or an asset.
+  mark-latest:
+    name: Keep the Latest mark on the highest version
+    needs: release-please
+    if: needs.release-please.outputs.opm_release_created == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # gh release edit --latest
+    steps:
+      - name: Clone the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Mark the highest final release as Latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.release-please.outputs.opm_tag_name }}
+        run: .github/scripts/mark-latest.sh "$TAG"
+
   publish-cue:
     name: Publish opm
     needs: release-please
