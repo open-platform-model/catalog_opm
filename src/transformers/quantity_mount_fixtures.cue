@@ -53,6 +53,9 @@ _testQuantityDefaults: (#DeploymentTransformer.#transform & {
 }).output
 _testQuantityDefaultsConcrete: json.Marshal(_testQuantityDefaults.spec.template.spec.containers[0].resources) & #"{"limits":{"cpu":"1500m","memory":"1Gi"},"requests":{"cpu":"2","memory":"512Mi"}}"#
 
+// A number in a union with a default is rounded as a number, not as a string.
+_testQuantityUnionRoundingConcrete: [for x in [0.3333, 1.0004] {(schemas.#NormalizeCPU & {"in": number | string | *x}).out}] & ["333m", "1"]
+
 // A mount is its path: the source stays with the volume, the name is the key or
 // the volume's own name, and readOnly is the one of the volume. A mount that
 // sets readOnly keeps its own value.

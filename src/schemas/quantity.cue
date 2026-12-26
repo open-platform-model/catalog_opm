@@ -1,6 +1,7 @@
 package schemas
 
 import (
+	"encoding/json"
 	"math"
 	"strconv"
 	"strings"
@@ -22,13 +23,14 @@ import (
 	let text = "\(in)"
 
 	// A number is rounded to the nearest millicore. A string of cores is
-	// rounded up, as Kubernetes does.
+	// rounded up, as Kubernetes does. The JSON of the value tells which one it
+	// is, also for the default of a union.
 	let exact = [
 		if text =~ "m$" {strconv.Atoi(strings.TrimSuffix(text, "m"))},
 		strconv.ParseFloat(text, 64) * 1000,
 	][0]
 	let m = [
-		if (in & string) == _|_ {math.Round(exact)},
+		if !strings.HasPrefix(json.Marshal(in), "\"") {math.Round(exact)},
 		math.Ceil(exact),
 	][0]
 	if math.Mod(m, 1000) == 0 {
