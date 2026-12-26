@@ -45,6 +45,8 @@ Worked against the vocabulary the publish gate itself prints:
 
 **The escape hatch is a new `apiVersion`.** A breaking reshape ships *alongside* the old contract at `v1beta2`, a new key with no history, which passes trivially. It does not replace the old one; modules matching the old key keep matching it.
 
+**Catalog 4 has no such hatch.** Catalog 5 uses `v1beta2` and `v1alpha2`, and a contract key carries no catalog major, so a 4.x release that took one of them would stop every render on a Platform that holds both majors. Catalog 4 keeps every member at `v1beta1` or `v1alpha1`.
+
 ## The three version-shaped values
 
 Three values on and around a catalog member look like versions. They answer different questions, and only one of them is ever an escape from the rule above (enhancement 0010: a contract is keyed by its own API version, an implementation by its build, and `apiVersion` is authored per primitive):

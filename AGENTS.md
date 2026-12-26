@@ -9,7 +9,7 @@ The catalog is pure CUE plus the tooling to validate, index and publish it. The 
 | Branch | Line | What may land |
 | --- | --- | --- |
 | `main` | `opmodel.dev/catalogs/opm@v4`, stable `v4.x.x` | All catalog work, by PR. It depends on the stable core line, `opmodel.dev/core@v1`. Once `v4` exists, `main` releases no `4.x` version. |
-| `v4` | fixes and minors of `opm` `4.x` | By PR. A fix lands on `main` first, then here as a cherry-pick; when `main` no longer has the code, it comes here directly and the PR says so. No breaking change. |
+| `v4` | fixes and minors of `opm` `4.x` | By PR. A fix lands on `main` first, then here as a cherry-pick; when `main` no longer has the code, it comes here directly and the PR says so. No breaking change, and no new `apiVersion` segment. |
 | `v1` | retired v1 line | Fixes only, `1.0.x` releases. |
 
 Never merge `main` into `v4` or `v1`. `v4` is cut just before the first breaking change on `main`.
@@ -86,6 +86,7 @@ openspec/                OpenSpec workspace: config.yaml (constitution), schemas
 | `task fmt` / `task fmt:check` | Format CUE files / verify formatting. `fmt:check` diffs the git index, so stage first | Before a commit |
 | `task vet` | `cue vet` in both views: shipped (fixture files left out) and `-t fixtures` | After a CUE edit |
 | `task vet:listing` | Every member is a key of its catalog map, and every key a member | After adding or moving a member |
+| `task vet:segments` | While the module path is `@v4`, refuse a segment other than `v1beta1` and `v1alpha1` (offline) | After adding a member, and before a cherry-pick to `v4` |
 | `task vet:descriptions` | Refuse a member without a non-blank `metadata.description` | After adding a member |
 | `task vet:fixtures` | Export every rendered-output transformer fixture | After a transformer or fixture edit |
 | `task vet:fixtures:tagged` | Refuse a `_test*` field in a file without `@if(fixtures)` (offline) | After adding a fixture |
@@ -110,8 +111,8 @@ openspec/                OpenSpec workspace: config.yaml (constitution), schemas
 | `task branch-tag` | Print the deterministic `-dev` tag for HEAD | To predict a branch build |
 | `task deps:release-check` | Fail on a `-0.dev.` pin or a tracked local module file (CI runs it on release branches) | Anywhere, safe |
 | `task -x deps:cascade` (and `:title`, `:body`, `:test`) | The cascade's per-repo task. Always use `-x`: plain `task` turns exit 3 into 201 | Only in a cascade run or its test |
-| `task release:line:check BRANCH=<branch>` (and `release:line:test`) | Refuse a manifest version that the branch may not release (reads `origin`; needs jq) / test that script (offline) | Before a release PR merges / after a script edit |
-| `task check` | fmt check, vet, listing, descriptions, fixtures, fixture tags, unrendered settings, hidden defaults, INDEX, kindgen tests, docs bundle check, doc-comment limit, durable decisions, cascade wiring, release line test | Before you finish |
+| `task release:line:check BRANCH=<branch>` (and `release:line:test`) | Refuse a manifest version that the branch may not release (reads `origin`; needs jq) / test that script and the Latest mark script (offline) | Before a release PR merges / after a script edit |
+| `task check` | fmt check, vet, listing, segments, descriptions, fixtures, fixture tags, unrendered settings, hidden defaults, INDEX, kindgen tests, docs bundle check, doc-comment limit, durable decisions, cascade wiring, release line test | Before you finish |
 | `task check:commit` | fmt check, vet, durable decisions; no lint task exists | Before every commit except a tests commit |
 
 ## Style
