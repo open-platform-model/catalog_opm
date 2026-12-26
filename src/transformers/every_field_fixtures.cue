@@ -3,6 +3,7 @@
 package transformers
 
 import (
+	"strings"
 	"list"
 
 	c "opmodel.dev/core@v1"
@@ -614,4 +615,139 @@ _everyRefusal: {
 		}
 		names: "no field rules.matches"
 	}
+	unknownMount: _everyRefusal & {
+		#t: #DeploymentTransformer
+		component: {
+			_everyRefused
+			res.#Volumes
+			spec: {
+				volumes: {data: emptyDir: {}, cache: emptyDir: {}}
+				container: _everySmallContainer & {volumeMounts: dta: mountPath: "/data"}
+			}
+		}
+		names: "mounts the volume dta, which the component does not have. Its volumes: cache, data."
+	}
+	mountWithoutVolumes: _everyRefusal & {
+		#t: #DeploymentTransformer
+		component: {
+			_everyRefused
+			spec: container: _everySmallContainer & {volumeMounts: data: mountPath: "/data"}
+		}
+		names: "Its volumes: none."
+	}
+	for where in ["initContainers", "sidecarContainers"] {
+		"unknownMount-\(where)": _everyRefusal & {
+			#t: #DeploymentTransformer
+			component: {
+				_everyRefused
+				res.#Volumes
+				tr.#InitContainers
+				tr.#SidecarContainers
+				spec: {
+					container: _everySmallContainer
+					volumes: data: emptyDir: {}
+					(where): [_everySmallContainer & {volumeMounts: dta: mountPath: "/data"}]
+				}
+			}
+			names: "mounts the volume dta, which the component does not have."
+		}
+		"containerName64-\(where)": _everyRefusal & {
+			#t: #DeploymentTransformer
+			component: {
+				_everyRefused
+				tr.#InitContainers
+				tr.#SidecarContainers
+				spec: {
+					container: _everySmallContainer
+					(where): [{image: _everySmallContainer.image, name: strings.Repeat("c", 64)}]
+				}
+			}
+			names: "is 64 characters long, at most 63"
+		}
+	}
+	volumeNameTwice: _everyRefusal & {
+		#t: #DeploymentTransformer
+		component: {
+			_everyRefused
+			res.#Volumes
+			spec: {
+				volumes: {a: {name: "x", emptyDir: {}}, b: {name: "x", emptyDir: {}}}
+				container: _everySmallContainer & {volumeMounts: x: mountPath: "/data"}
+			}
+		}
+		names: "more than one volume has that name"
+	}
+	cronJobName53: _everyRefusal & {
+		#t: #CronJobTransformer
+		component: {
+			_limitWorkload
+			metadata: {labels: "core.opmodel.dev/workload-type": "scheduled-task", resourceName: strings.Repeat("a", 53)}
+			tr.#CronJobConfig
+			spec: {container: _everySmallContainer, cronJobConfig: scheduleCron: "0 3 * * *"}
+		}
+		names: "is 53 characters long, at most 52 are allowed. Set metadata.resourceName on the component"
+	}
+	jobName64: _everyRefusal & {
+		#t: #JobTransformer
+		component: {
+			_limitWorkload
+			metadata: {labels: "core.opmodel.dev/workload-type": "task", resourceName: strings.Repeat("a", 64)}
+			spec: container: _everySmallContainer
+		}
+		names: "is 64 characters long, at most 63"
+	}
+	statefulSetName55: _everyRefusal & {
+		#t: #StatefulsetTransformer
+		component: {
+			_limitWorkload
+			metadata: {labels: "core.opmodel.dev/workload-type": "stateful", resourceName: strings.Repeat("a", 55)}
+			spec: container: _everySmallContainer
+		}
+		names: "is 55 characters long, at most 54 are allowed. Before the first install, set metadata.resourceName"
+	}
+	statefulSetName64NoPods: _everyRefusal & {
+		#t: #StatefulsetTransformer
+		component: {
+			_limitWorkload
+			metadata: {labels: "core.opmodel.dev/workload-type": "stateful", resourceName: strings.Repeat("a", 64)}
+			tr.#Scaling
+			spec: {container: _everySmallContainer, scaling: count: 0}
+		}
+		names: "is 64 characters long, at most 63"
+	}
+	containerName64: _everyRefusal & {
+		#t: #DeploymentTransformer
+		component: {
+			_limitWorkload
+			metadata: {labels: "core.opmodel.dev/workload-type": "stateless"}
+			spec: container: {image: _everySmallContainer.image, name: strings.Repeat("c", 64)}
+		}
+		names: "is 64 characters long, at most 63"
+	}
+	volumeName64: _everyRefusal & {
+		#t: #DeploymentTransformer
+		component: {
+			_limitWorkload
+			metadata: {labels: "core.opmodel.dev/workload-type": "stateless"}
+			res.#Volumes
+			spec: {container: _everySmallContainer, volumes: (strings.Repeat("v", 64)): emptyDir: {}}
+		}
+		names: "is 64 characters long, at most 63"
+	}
+	claimVolumeName64: _everyRefusal & {
+		#t: #PVCTransformer
+		component: {
+			_limitWorkload
+			metadata: {labels: "core.opmodel.dev/workload-type": "stateless"}
+			res.#Volumes
+			spec: {container: _everySmallContainer, volumes: (strings.Repeat("v", 64)): persistentClaim: {size: "1Gi", accessMode: "ReadWriteOnce", storageClass: "standard"}}
+		}
+		names: "is 64 characters long, at most 63"
+	}
+}
+
+_limitWorkload: {
+	res.#Container
+	#instance: {name: "shop", namespace: "apps", uuid: "00000000-0000-0000-0000-000000000000"}
+	metadata: name: "web"
 }

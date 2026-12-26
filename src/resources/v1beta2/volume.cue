@@ -38,12 +38,39 @@ import (
 /////////////////////////////////////////////////////////////////
 
 // Volume mount spec — defines container mount point. Referenced by #ContainerSchema.
+// The name is the key in spec.volumes, by default the key of the mount. The
+// source belongs to the volume; a mount may repeat it, and it is not read.
+// An unset readOnly is the one of the volume.
 #VolumeMountSchema: {
-	#VolumeSchema
-
+	name?:      string
 	mountPath!: string
 	subPath?:   string
-	readOnly:   bool
+	readOnly?:  bool
+
+	emptyDir?:           #EmptyDirSchema
+	persistentClaim?:    #PersistentClaimSchema
+	configMap?:          #ConfigMapSchema
+	secret?:             #SecretVolumeSourceSchema
+	hostPath?:           #HostPathSchema
+	nfs?:                #NFSVolumeSourceSchema
+	configMapRef?:       #ExternalObjectVolumeSourceSchema
+	secretRef?:          #ExternalObjectVolumeSourceSchema
+	persistentClaimRef?: #ExternalClaimVolumeSourceSchema
+	projected?:          #ProjectedVolumeSourceSchema
+
+	// At most one source, as on a volume.
+	matchN(<=1, [
+		{emptyDir!: _},
+		{persistentClaim!: _},
+		{configMap!: _},
+		{secret!: _},
+		{hostPath!: _},
+		{nfs!: _},
+		{configMapRef!: _},
+		{secretRef!: _},
+		{persistentClaimRef!: _},
+		{projected!: _},
+	])
 
 	// WHY: "HostToContainer" is required whenever a controller populates a hostPath
 	// lazily: Istio's CNI agent mounts /host/var/run/netns to enter pod network
@@ -184,7 +211,7 @@ import (
 
 	mountPath?: string
 	subPath?:   string
-	readOnly:   bool
+	readOnly?:  bool
 }
 
 #EmptyDirSchema: {

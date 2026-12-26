@@ -114,6 +114,7 @@ CUE module: `opmodel.dev/catalogs/opm@v5`
 | `#ResourceRequirementsSchema` | `resources/v1beta2/container.cue` |  |
 | `#SeccompProfileSchema` | `resources/v1beta2/container.cue` | A seccomp profile in the Kubernetes shape, accepting only type RuntimeDefault |
 | `#SecurityContextSchema` | `resources/v1beta2/container.cue` |  |
+| `#StatefulNameShape` | `resources/v1beta2/container.cue` | The characters of a DNS label, without its length |
 | `#CRDSchema` | `resources/v1beta2/crd.cue` | Kubernetes CustomResourceDefinition |
 | `#CRDVersionSchema` | `resources/v1beta2/crd.cue` | A single version entry in a CRD |
 | `#CRDs` | `resources/v1beta2/crd.cue` |  |
@@ -160,6 +161,7 @@ CUE module: `opmodel.dev/catalogs/opm@v5`
 | `#LabelsAnnotationsSchema` | `schemas/common.cue` | Labels and annotations schema |
 | `#NameType` | `schemas/common.cue` | DNS label name type (RFC 1123) |
 | `#VersionSchema` | `schemas/common.cue` | Semantic version schema |
+| `#MemoryPattern` | `schemas/quantity.cue` | A memory quantity as a string: a number with a binary or decimal unit |
 | `#NormalizeCPU` | `schemas/quantity.cue` | #NormalizeCPU normalizes CPU input to Kubernetes canonical form |
 | `#NormalizeMemory` | `schemas/quantity.cue` | #NormalizeMemory normalizes memory input to Kubernetes binary format |
 
@@ -653,6 +655,7 @@ CUE module: `opmodel.dev/catalogs/opm@v5`
 |---|---|---|
 | `#AdmissionPolicyTransformer` | `transformers/admission_policy_transformer.cue` | AdmissionPolicyTransformer converts ValidatingAdmissionPolicies resources to Kubernetes ValidatingAdmissionPolicy + ValidatingAdmissionPolicyBinding pairs |
 | `#ConfigMapTransformer` | `transformers/configmap_transformer.cue` | ConfigMapTransformer converts ConfigMaps resources to Kubernetes ConfigMaps |
+| `#ResolveMount` | `transformers/container_helpers.cue` | #ResolveMount finds the volume of a mount |
 | `#ToK8sContainer` | `transformers/container_helpers.cue` | #ToK8sContainer converts an OPM #ContainerSchema to a Kubernetes #Container |
 | `#ToK8sContainers` | `transformers/container_helpers.cue` | #ToK8sContainers converts a list of OPM containers to Kubernetes containers |
 | `#ToK8sKeyToPath` | `transformers/container_helpers.cue` | #ToK8sKeyToPath converts OPM key/path/mode items to K8s KeyToPath entries |
@@ -675,6 +678,9 @@ CUE module: `opmodel.dev/catalogs/opm@v5`
 | `#HttpRouteTransformer` | `transformers/http_route_transformer.cue` | HttpRouteTransformer creates Gateway API HTTPRoutes from components with HttpRoute and Expose traits |
 | `#JobTransformer` | `transformers/job_transformer.cue` | JobTransformer converts task workload components to Kubernetes Jobs |
 | `#MutatingWebhookTransformer` | `transformers/mutating_webhook_transformer.cue` | MutatingWebhookTransformer converts MutatingWebhooks resources to Kubernetes MutatingWebhookConfigurations |
+| `#FitName` | `transformers/name_helpers.cue` | #FitName returns #name when it has at most #limit characters, and stops the render with the name, its length and the limit otherwise |
+| `#LongNameHint` | `transformers/name_helpers.cue` | The way out for a workload name |
+| `#LongStatefulSetNameHint` | `transformers/name_helpers.cue` | The way out for a StatefulSet name |
 | `#ServiceName` | `transformers/name_helpers.cue` | #ServiceName resolves the name of the Service an Expose component renders: expose |
 | `#NamespaceTransformer` | `transformers/namespace_transformer.cue` | NamespaceTransformer converts Namespaces resources to Kubernetes Namespaces |
 | `#NetworkPolicyTransformer` | `transformers/network_policy_transformer.cue` | NetworkPolicyTransformer converts the #NetworkPolicyTrait to a Kubernetes NetworkPolicy whose podSelector is the workload's own rendered pod labels |

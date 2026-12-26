@@ -100,7 +100,7 @@ import (
 			apiVersion: "batch/v1"
 			kind:       "CronJob"
 			metadata: {
-				name:      #component.#names.resourceName
+				name: (#FitName & {#what: "CronJob", #name: #component.#names.resourceName, #limit: 52, #hint: #LongNameHint}).out
 				namespace: #context.#moduleInstanceMetadata.namespace
 				labels:    #context.labels
 				// Include component annotations if present

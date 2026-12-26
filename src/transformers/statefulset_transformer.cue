@@ -135,12 +135,15 @@ import (
 		// The volumes that become claim templates, one claim for each copy.
 		_ownDisks: (#OwnDisks & {#comp: #component}).out
 
+		// A StatefulSet without pods needs no room for their labels, see #FitName.
+		_nameLimit: [if _hasAuto {54}, if _scalingCount > 0 {54}, 63][0]
+
 		// Build StatefulSet resource
 		output: k8sappsv1.#StatefulSet & {
 			apiVersion: "apps/v1"
 			kind:       "StatefulSet"
 			metadata: {
-				name:      #component.#names.resourceName
+				name: (#FitName & {#what: "StatefulSet", #name: #component.#names.resourceName, #limit: _nameLimit, #hint: #LongStatefulSetNameHint}).out
 				namespace: #context.#moduleInstanceMetadata.namespace
 				labels:    #context.labels
 				// Include component annotations if present

@@ -1,5 +1,10 @@
 package transformers
 
+import (
+	"list"
+	"strings"
+)
+
 /////////////////////////////////////////////////////////////////
 //// Pod template helpers
 ////
@@ -22,7 +27,32 @@ package transformers
 		for k, _ in c.securityContext if k == "fsGroup" || k == "supplementalGroups" {"\(c.name).\(k)"},
 	]
 
+	// A container name is a DNS label. It is refused here for the same reason.
+	_long: [for c in #containers if len(c.name) > 63 {(#FitName & {#what: "container", #name: c.name, #limit: 63, #hint: "Use a shorter container name."}).message}]
+
+	// A mount of a volume that the component does not have: every cluster
+	// refuses the pod. The refusal stands on the volumes of the pod.
+	_volumes: [if #comp.spec.volumes != _|_ {#comp.spec.volumes}, {}][0]
+	_names: [for k, _ in _volumes {k}]
+	_unknown: [
+		for c in #containers if c.volumeMounts != _|_
+		for mk, m in c.volumeMounts
+		let r = (#ResolveMount & {#key: mk, #mount: m, #volumes: _volumes})
+		if !r.found {
+			[
+				if r.twice {"container \(c.name) mounts the volume \(r.name), and more than one volume has that name. Give each volume its own name."},
+				"container \(c.name) mounts the volume \(r.name), which the component does not have. Its volumes: \(strings.Join(list.Concat([list.SortStrings(_names), [if len(_names) == 0 {"none"}]]), ", ")).",
+			][0]
+		},
+	]
+
 	out: {
+		if len(_unknown) > 0 {
+			volumes: error(_unknown[0])
+		}
+		if len(_long) > 0 {
+			hostname: error(_long[0])
+		}
 		if len(_refused) > 0 {
 			securityContext: error("fsGroup and supplementalGroups are settings of the pod: move them from the container to the securityContext of the component")
 		}

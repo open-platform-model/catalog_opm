@@ -9,7 +9,7 @@ import (
 
 #StatefulWorkloadSchema: {
 	container: res.#ContainerSchema
-	volumes?: [string]: res.#VolumeSchema
+	volumes?: [volumeName=string]: res.#VolumeSchema & {name: string | *volumeName}
 	scaling?:        tr.#ScalingSchema
 	restartPolicy?:  tr.#RestartPolicySchema
 	updateStrategy?: tr.#UpdateStrategySchema
@@ -38,12 +38,12 @@ import (
 	matchLabels: "core.opmodel.dev/workload-type": "stateful"
 
 	// The StatefulSet name is a DNS label (pod DNS <sts>-<n>.<svc>...): no
-	// dots, 63 runes (enhancement 0019). Kept beside the container resource's
+	// dots (enhancement 0019). The StatefulSet transformer refuses the length. Kept beside the container resource's
 	// conditional (enhancement 0019) and load-bearing, not redundant: on this path the
 	// workload-type key is answered HERE, never on the container entry, so
 	// the container's conditional cannot fire (measured, cue v0.17.1; see
 	// docs/name-constraints.md).
-	#nameConstraint: c.#NameType
+	#nameConstraint: res.#StatefulNameShape
 
 	composedResources: [
 		res.#ContainerResource,

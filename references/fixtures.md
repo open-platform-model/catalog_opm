@@ -12,7 +12,7 @@ Covers where a transformer fixture lives, how it is built so that it evaluates, 
 
 ## The standing gate
 
-- `task vet:fixtures` is in `task check`. It exports every field declared `_test<Name>: (#<Transformer>.#transform & {` under `src/transformers/` and fails naming the file and field. There are 71 such fixtures (counted 2026-10-14).
+- `task vet:fixtures` is in `task check`. It exports every field declared `_test<Name>: (#<Transformer>.#transform & {` under `src/transformers/` and fails naming the file and field. It also exports every field declared `_test<Name>Concrete:`, a pin on such an output: `cue vet` passes a pin whose value is incomplete or absent. Compare a whole struct as `json.Marshal(<value>) & #"…"#`, because a unification with a struct literal adds a missing field instead of refusing it.
 - `cue vet` evaluates the hidden fields of the package it vets and fails on an error-class conflict in one. It passes one that stays incomplete, with or without `-c`. The two checks are complementary: `cue vet` enforces a golden literal once the value is concrete, and the gate makes the value concrete in the first place.
 - Measured 2026-09-15 (cue v0.17.1, core v2.0.0-alpha.9): 44 of the 47 fixtures then in the transformers failed export while `cue vet ./...` exited 0. Every fixture evaluates now, and one that stops evaluating fails the build.
 - Read the field name in the failure, not the count. Fixtures are package-level hidden fields, so one error-class conflict in a single golden literal poisons every export in the module. The gate then reports "N of N rendered-output fixtures do not evaluate", and each file's entry names the conflicting field rather than its own. The first error line under each `FAIL` names the cause.
