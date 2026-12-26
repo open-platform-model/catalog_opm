@@ -680,6 +680,7 @@ CUE module: `opmodel.dev/catalogs/opm@v4`
 | `#MutatingWebhookTransformer` | `transformers/mutating_webhook_transformer.cue` | MutatingWebhookTransformer converts MutatingWebhooks resources to Kubernetes MutatingWebhookConfigurations |
 | `#FitName` | `transformers/name_helpers.cue` | #FitName returns #name when it has at most #limit characters, and stops the render with the name, its length and the limit otherwise |
 | `#LongNameHint` | `transformers/name_helpers.cue` | The way out for a workload name |
+| `#LongStatefulSetNameHint` | `transformers/name_helpers.cue` | The way out for a StatefulSet name |
 | `#ServiceName` | `transformers/name_helpers.cue` | #ServiceName resolves the name of the Service an Expose component renders: expose |
 | `#NamespaceTransformer` | `transformers/namespace_transformer.cue` | NamespaceTransformer converts Namespaces resources to Kubernetes Namespaces |
 | `#NetworkPolicyTransformer` | `transformers/network_policy_transformer.cue` | NetworkPolicyTransformer converts the #NetworkPolicyTrait to a Kubernetes NetworkPolicy whose podSelector is the workload's own rendered pod labels |

@@ -142,7 +142,7 @@ import (
 			apiVersion: "apps/v1"
 			kind:       "StatefulSet"
 			metadata: {
-				name: (#FitName & {#what: "StatefulSet", #name: #component.#names.resourceName, #limit: _nameLimit, #hint: #LongNameHint}).out
+				name: (#FitName & {#what: "StatefulSet", #name: #component.#names.resourceName, #limit: _nameLimit, #hint: #LongStatefulSetNameHint}).out
 				namespace: #context.#moduleInstanceMetadata.namespace
 				labels:    #context.labels
 				// Include component annotations if present

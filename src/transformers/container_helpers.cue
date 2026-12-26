@@ -238,7 +238,10 @@ import (
 	#volumes: _
 
 	let _wanted = [if #mount.name != _|_ {#mount.name}, #key][0]
-	let _named = [for k, v in #volumes if v.name != _|_ if v.name == _wanted {k}]
+
+	// Looked up only when the wanted name is no key, which keeps the render
+	// short for many volumes and mounts.
+	let _named = [if #volumes[_wanted] == _|_ for k, v in #volumes if v.name != _|_ if v.name == _wanted {k}]
 
 	name: [
 		if #volumes[_wanted] != _|_ {_wanted},
@@ -246,6 +249,8 @@ import (
 		_wanted,
 	][0]
 	found: [if #volumes[name] != _|_ {true}, false][0]
+	// More than one volume has the wanted name, and no volume has it as its key.
+	twice: len(_named) > 1
 	readOnly: [
 		if #mount.readOnly != _|_ {#mount.readOnly},
 		if #volumes[name] != _|_ if #volumes[name].readOnly != _|_ {#volumes[name].readOnly},

@@ -633,6 +633,48 @@ _everyRefusal: {
 		}
 		names: "Its volumes: none."
 	}
+	for where in ["initContainers", "sidecarContainers"] {
+		"unknownMount-\(where)": _everyRefusal & {
+			#t: #DeploymentTransformer
+			component: {
+				_everyRefused
+				res.#Volumes
+				tr.#InitContainers
+				tr.#SidecarContainers
+				spec: {
+					container: _everySmallContainer
+					volumes: data: emptyDir: {}
+					(where): [_everySmallContainer & {volumeMounts: dta: mountPath: "/data"}]
+				}
+			}
+			names: "mounts the volume dta, which the component does not have."
+		}
+		"containerName64-\(where)": _everyRefusal & {
+			#t: #DeploymentTransformer
+			component: {
+				_everyRefused
+				tr.#InitContainers
+				tr.#SidecarContainers
+				spec: {
+					container: _everySmallContainer
+					(where): [{image: _everySmallContainer.image, name: strings.Repeat("c", 64)}]
+				}
+			}
+			names: "is 64 characters long, at most 63"
+		}
+	}
+	volumeNameTwice: _everyRefusal & {
+		#t: #DeploymentTransformer
+		component: {
+			_everyRefused
+			res.#Volumes
+			spec: {
+				volumes: {a: {name: "x", emptyDir: {}}, b: {name: "x", emptyDir: {}}}
+				container: _everySmallContainer & {volumeMounts: x: mountPath: "/data"}
+			}
+		}
+		names: "more than one volume has that name"
+	}
 	cronJobName53: _everyRefusal & {
 		#t: #CronJobTransformer
 		component: {
@@ -659,7 +701,7 @@ _everyRefusal: {
 			metadata: {labels: "core.opmodel.dev/workload-type": "stateful", resourceName: strings.Repeat("a", 55)}
 			spec: container: _everySmallContainer
 		}
-		names: "is 55 characters long, at most 54"
+		names: "is 55 characters long, at most 54 are allowed. Before the first install, set metadata.resourceName"
 	}
 	statefulSetName64NoPods: _everyRefusal & {
 		#t: #StatefulsetTransformer

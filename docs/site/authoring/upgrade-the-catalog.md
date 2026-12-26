@@ -9,9 +9,9 @@ This page lists what a running application can see when its module moves to a ne
 
 ## 4.11.0
 
-An application that renders today and that a cluster takes renders the same. A render that a cluster would refuse now stops earlier and names the reason. The one exception is a StatefulSet of 55 characters or more, see below.
+An application that renders today and that a cluster takes renders the same bytes. A render that a cluster would refuse now stops earlier and names the reason. The one exception is a StatefulSet of 55 characters or more, see below.
 
-**Set the Platform to 4.11.0 before a module uses a new form.** On a Platform with 4.10 these fail: `cpu: "2"` or `"0.5"`, a memory string such as `512M`, and a volume mount without the volume in it.
+**Set the Platform to 4.11.0 before a module uses a new form.** On a Platform with 4.10 these fail: `cpu: "2"` or `"0.5"`, a memory string such as `512M`, a volume mount without the volume in it, and a volume or a mount without `readOnly`.
 
 ### A name that is too long stops the render
 
@@ -24,11 +24,31 @@ An application that renders today and that a cluster takes renders the same. A r
 
 The name of a workload is `<instance>-<component>`, or `metadata.resourceName` of the component.
 
-**To shorten one, set `metadata.resourceName` on the component.** It renames the workload and the objects named after it, and keeps the claims, which are named after the instance and the component. It also renames the Service that `expose` makes, so its DNS name changes, unless `expose.name` is set. Do not rename the instance or the component of an application with a claim: the claims get new names and the application starts on an empty disk.
+**Before the first install**, set `metadata.resourceName` on the component, or use a shorter instance or component name. Nothing runs yet, so nothing else is needed.
 
-**A StatefulSet of 53 or 54 characters renders, but can fail in the cluster at a later change.** Each pod gets a label with the name and a hash of the pod template, at most 63 characters together. The hash has up to 10 digits, and a change of the template makes a new one. At 53 characters about 23 of 100 hashes fit, at 54 about 2. Keep the name at 52 or less.
+**Who can set it.** The author of the module sets it on the component. The user of a module can set it in `instance.cue`: `#module: opmModule & {#components: db: metadata: resourceName: "shop-db"}`. A ModuleInstance in the cluster has no field for it, so there the author must.
 
-**A StatefulSet of 55 characters or more is refused.** At most 2 of 1000 hashes fit. If you have one that runs, set `metadata.resourceName` before you move the Platform: the Platform decides, also for a module that did not change.
+`resourceName` renames the workload, the Service that `expose` makes (unless `expose.name` is set), and the routes, the PodDisruptionBudget, the NetworkPolicy and the autoscaler. A new Service name is a new DNS name. Claims, ConfigMaps and Secrets keep their names, because they are named after the instance and the component. A new instance or component name renames them too, and a running application then starts on an empty disk.
+
+### StatefulSet names
+
+A StatefulSet with copies can have 54 characters. Each pod gets a label with the name and a hash of the pod template, at most 63 characters together. The hash has up to 10 digits, and each change of the template makes a new one.
+
+- **52 or less** always fits.
+- **53 or 54** renders. About 23 of 100 hashes fit at 53, and about 2 at 54. A name that works today can stay. A later change of the pod template can stop the new pods, and then you shorten the name with the steps below.
+- **55 or more** is refused. About 2 of 1000 hashes fit. If such a StatefulSet runs, shorten the name with the steps below. This also works after the Platform moved.
+
+### Shorten the name of a running StatefulSet
+
+**Do not only rename it.** The CLI and the controller apply the new StatefulSet before they remove the old one. Both pods then write to the same disk, and two databases in one folder destroy each other's data.
+
+Do not use `--no-prune`, or `spec.prune: false`, for these steps: the old StatefulSet then stays.
+
+1. Set `scaling.count` of the component to `0`, and apply. Take `scaling.auto` out if the component has it.
+2. Wait until `kubectl get pods -n <namespace>` shows no pod of the StatefulSet.
+3. Set `metadata.resourceName`, set the old `scaling` again, and apply.
+
+The application is down between step 1 and step 3, and starts with the same disk. If the module does not let you set `scaling`, ask its author.
 
 ### A mount of a volume that does not exist stops the render
 

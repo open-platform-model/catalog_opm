@@ -84,5 +84,11 @@ import (
 }
 
 // The way out for a workload name. A claim is named after the instance and the
-// component, so only resourceName keeps the disks.
-#LongNameHint: "Set metadata.resourceName on the component to a shorter name. That renames the workload, and its Service unless expose.name is set, and keeps the claims. A new instance or component name renames the claims too, and the app starts on an empty disk."
+// component, so resourceName keeps the disks.
+#LongNameHint: "Set metadata.resourceName on the component to a shorter name, or, before the first install, use a shorter instance or component name."
+
+// WHY: a StatefulSet that runs and gets a new name starts beside the old one,
+// because the tools apply before they prune, and both write to the same disk.
+
+// The way out for a StatefulSet name.
+#LongStatefulSetNameHint: "Before the first install, set metadata.resourceName on the component to a shorter name. If the application runs, do not only rename it: follow the steps under Shorten the name of a running StatefulSet on the page Upgrade the OPM catalog."

@@ -38,7 +38,12 @@ import (
 		for c in #containers if c.volumeMounts != _|_
 		for mk, m in c.volumeMounts
 		let r = (#ResolveMount & {#key: mk, #mount: m, #volumes: _volumes})
-		if !r.found {"container \(c.name) mounts the volume \(r.name), which the component does not have. Its volumes: \(strings.Join(list.Concat([list.SortStrings(_names), [if len(_names) == 0 {"none"}]]), ", "))."},
+		if !r.found {
+			[
+				if r.twice {"container \(c.name) mounts the volume \(r.name), and more than one volume has that name. Give each volume its own name."},
+				"container \(c.name) mounts the volume \(r.name), which the component does not have. Its volumes: \(strings.Join(list.Concat([list.SortStrings(_names), [if len(_names) == 0 {"none"}]]), ", ")).",
+			][0]
+		},
 	]
 
 	out: {
