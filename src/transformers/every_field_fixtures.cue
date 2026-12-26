@@ -613,6 +613,26 @@ _everyRefusal: {
 		}
 		names: "no field rules.matches"
 	}
+	unknownMount: _everyRefusal & {
+		#t: #DeploymentTransformer
+		component: {
+			_everyRefused
+			res.#Volumes
+			spec: {
+				volumes: {data: emptyDir: {}, cache: emptyDir: {}}
+				container: _everySmallContainer & {volumeMounts: dta: mountPath: "/data"}
+			}
+		}
+		names: "mounts the volume dta, which the component does not have. Its volumes: cache, data."
+	}
+	mountWithoutVolumes: _everyRefusal & {
+		#t: #DeploymentTransformer
+		component: {
+			_everyRefused
+			spec: container: _everySmallContainer & {volumeMounts: data: mountPath: "/data"}
+		}
+		names: "Its volumes: none."
+	}
 	cronJobName53: _everyRefusal & {
 		#t: #CronJobTransformer
 		component: {
@@ -621,7 +641,7 @@ _everyRefusal: {
 			tr.#CronJobConfig
 			spec: {container: _everySmallContainer, cronJobConfig: scheduleCron: "0 3 * * *"}
 		}
-		names: "is 53 characters long, at most 52"
+		names: "is 53 characters long, at most 52 are allowed. Set metadata.resourceName on the component"
 	}
 	jobName64: _everyRefusal & {
 		#t: #JobTransformer

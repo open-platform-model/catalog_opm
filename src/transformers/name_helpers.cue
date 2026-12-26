@@ -83,5 +83,6 @@ import (
 	}
 }
 
-// The way out for a name that is derived from the instance and the component.
-#ShortenObjectName: "Use a shorter instance or component name, or set metadata.resourceName on the component."
+// The way out for a workload name. A claim is named after the instance and the
+// component, so only resourceName keeps the disks.
+#LongNameHint: "Set metadata.resourceName on the component to a shorter name. That renames the workload, and its Service unless expose.name is set, and keeps the claims. A new instance or component name renames the claims too, and the app starts on an empty disk."
