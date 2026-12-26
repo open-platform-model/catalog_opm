@@ -655,6 +655,7 @@ CUE module: `opmodel.dev/catalogs/opm@v4`
 |---|---|---|
 | `#AdmissionPolicyTransformer` | `transformers/admission_policy_transformer.cue` | AdmissionPolicyTransformer converts ValidatingAdmissionPolicies resources to Kubernetes ValidatingAdmissionPolicy + ValidatingAdmissionPolicyBinding pairs |
 | `#ConfigMapTransformer` | `transformers/configmap_transformer.cue` | ConfigMapTransformer converts ConfigMaps resources to Kubernetes ConfigMaps |
+| `#ResolveMount` | `transformers/container_helpers.cue` | #ResolveMount finds the volume of a mount |
 | `#ToK8sContainer` | `transformers/container_helpers.cue` | #ToK8sContainer converts an OPM #ContainerSchema to a Kubernetes #Container |
 | `#ToK8sContainers` | `transformers/container_helpers.cue` | #ToK8sContainers converts a list of OPM containers to Kubernetes containers |
 | `#ToK8sKeyToPath` | `transformers/container_helpers.cue` | #ToK8sKeyToPath converts OPM key/path/mode items to K8s KeyToPath entries |
@@ -678,8 +679,8 @@ CUE module: `opmodel.dev/catalogs/opm@v4`
 | `#JobTransformer` | `transformers/job_transformer.cue` | JobTransformer converts task workload components to Kubernetes Jobs |
 | `#MutatingWebhookTransformer` | `transformers/mutating_webhook_transformer.cue` | MutatingWebhookTransformer converts MutatingWebhooks resources to Kubernetes MutatingWebhookConfigurations |
 | `#FitName` | `transformers/name_helpers.cue` | #FitName returns #name when it has at most #limit characters, and stops the render with the name, its length and the limit otherwise |
+| `#LongNameHint` | `transformers/name_helpers.cue` | The way out for a workload name |
 | `#ServiceName` | `transformers/name_helpers.cue` | #ServiceName resolves the name of the Service an Expose component renders: expose |
-| `#ShortenObjectName` | `transformers/name_helpers.cue` | The way out for a name that is derived from the instance and the component |
 | `#NamespaceTransformer` | `transformers/namespace_transformer.cue` | NamespaceTransformer converts Namespaces resources to Kubernetes Namespaces |
 | `#NetworkPolicyTransformer` | `transformers/network_policy_transformer.cue` | NetworkPolicyTransformer converts the #NetworkPolicyTrait to a Kubernetes NetworkPolicy whose podSelector is the workload's own rendered pod labels |
 | `#ObjectsTransformer` | `transformers/objects_transformer.cue` | ObjectsTransformer renders each entry of an objects resource as written |
