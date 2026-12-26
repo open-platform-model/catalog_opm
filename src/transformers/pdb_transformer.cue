@@ -4,8 +4,8 @@ import (
 	id "opmodel.dev/catalogs/opm/identity"
 	k8spolicyv1 "opmodel.dev/catalogs/opm/schemas/kubernetes/policy/v1"
 	c "opmodel.dev/core@v1"
-	res "opmodel.dev/catalogs/opm/resources/v1beta1"
-	tr "opmodel.dev/catalogs/opm/traits/v1beta1"
+	res "opmodel.dev/catalogs/opm/resources/v1beta2"
+	tr "opmodel.dev/catalogs/opm/traits/v1beta2"
 )
 
 // WHY: Like #ScalingTrait's `auto` block, #DisruptionBudgetSchema has existed since

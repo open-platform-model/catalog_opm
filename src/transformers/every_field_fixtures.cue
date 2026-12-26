@@ -7,10 +7,10 @@ import (
 	"list"
 
 	c "opmodel.dev/core@v1"
-	bp "opmodel.dev/catalogs/opm/blueprints/v1beta1"
-	res "opmodel.dev/catalogs/opm/resources/v1beta1"
-	resa "opmodel.dev/catalogs/opm/resources/v1alpha1"
-	tr "opmodel.dev/catalogs/opm/traits/v1beta1"
+	bp "opmodel.dev/catalogs/opm/blueprints/v1beta2"
+	res "opmodel.dev/catalogs/opm/resources/v1beta2"
+	resa "opmodel.dev/catalogs/opm/resources/v1alpha2"
+	tr "opmodel.dev/catalogs/opm/traits/v1beta2"
 )
 
 // The inputs of task vet:fields (tools/fieldcheck). Together they set every
@@ -298,6 +298,8 @@ _everyStateful: {
 		statefulWorkload: {
 			container: _everyContainer
 			volumes:   _everyVolumes
+			// A claim template, the one volume source that no other workload renders.
+			volumes: "zz-own": {name: "zz-own", readOnly: false, persistentClaim: {size: "9Gi", accessMode: "ReadWriteOnce", storageClass: "zz-ownclass"}}
 			scaling: {count: 54, auto: _everyAuto}
 			restartPolicy: "Always"
 			updateStrategy: {type: "RollingUpdate", rollingUpdate: {maxUnavailable: 55, partition: 56}}
@@ -468,7 +470,7 @@ _everyRegistration: {
 	spec: transformerRegistration: {
 		catalog: "opmodel.dev/catalogs/zz@v1"
 		version: "1.2.3"
-		provides: ["opmodel.dev/catalogs/opm/traits/backup@v1alpha1"]
+		provides: ["opmodel.dev/catalogs/opm/traits/backup@v1alpha2"]
 	}
 }
 
@@ -675,6 +677,55 @@ _everyRefusal: {
 		}
 		names: "more than one volume has that name"
 	}
+	claimTemplateVolume64: _everyRefusal & {
+		#t: #StatefulsetTransformer
+		component: {
+			_limitWorkload
+			res.#Volumes
+			metadata: {labels: "core.opmodel.dev/workload-type": "stateful"}
+			spec: {
+				container: _everySmallContainer & {volumeMounts: {}}
+				volumes: (strings.Repeat("v", 64)): persistentClaim: {size: "1Gi", accessMode: "ReadWriteOnce", storageClass: "standard"}
+			}
+		}
+		names: "the volume name vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv is 64 characters long, at most 63"
+	}
+	claimTemplateStatefulSetName55: _everyRefusal & {
+		#t: #StatefulsetTransformer
+		component: {
+			_limitWorkload
+			res.#Volumes
+			metadata: {labels: "core.opmodel.dev/workload-type": "stateful", resourceName: strings.Repeat("a", 55)}
+			spec: {
+				container: _everySmallContainer & {volumeMounts: data: mountPath: "/data"}
+				volumes: data: persistentClaim: {size: "1Gi", accessMode: "ReadWriteOnce", storageClass: "standard"}
+			}
+		}
+		names: "is 55 characters long, at most 54"
+	}
+	claimTemplateUnknownMount: _everyRefusal & {
+		#t: #StatefulsetTransformer
+		component: {
+			_limitWorkload
+			res.#Volumes
+			metadata: {labels: "core.opmodel.dev/workload-type": "stateful"}
+			spec: {
+				container: _everySmallContainer & {volumeMounts: dta: mountPath: "/data"}
+				volumes: data: persistentClaim: {size: "1Gi", accessMode: "ReadWriteOnce", storageClass: "standard"}
+			}
+		}
+		names: "mounts the volume dta, which the component does not have. Its volumes: data."
+	}
+	autoscaledStatefulSetName55: _everyRefusal & {
+		#t: #StatefulsetTransformer
+		component: {
+			_limitWorkload
+			metadata: {labels: "core.opmodel.dev/workload-type": "stateful", resourceName: strings.Repeat("a", 55)}
+			tr.#Scaling
+			spec: {container: _everySmallContainer, scaling: {count: 0, auto: {min: 1, max: 3, metrics: [{type: "cpu", target: averageUtilization: 80}]}}}
+		}
+		names: "is 55 characters long, at most 54"
+	}
 	cronJobName53: _everyRefusal & {
 		#t: #CronJobTransformer
 		component: {
@@ -701,7 +752,7 @@ _everyRefusal: {
 			metadata: {labels: "core.opmodel.dev/workload-type": "stateful", resourceName: strings.Repeat("a", 55)}
 			spec: container: _everySmallContainer
 		}
-		names: "is 55 characters long, at most 54 are allowed. Before the first install, set metadata.resourceName"
+		names: "is 55 characters long, at most 54 are allowed. Before the first install, set metadata.resourceName on the component to a shorter name. If the application runs, do not only rename it: the claim of each copy carries the StatefulSet name."
 	}
 	statefulSetName64NoPods: _everyRefusal & {
 		#t: #StatefulsetTransformer

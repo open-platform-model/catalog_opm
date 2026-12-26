@@ -17,7 +17,7 @@ labels: #context.labels & {"volume.opmodel.dev/name": volumeName}
 ```
 
 where `volumeName` is the component's **volume map key** — exactly what
-`backup@v1alpha1`'s `volumes` field names.
+`backup@v1alpha2`'s `volumes` field names.
 
 **An adapter that backs up, snapshots or otherwise selects one of a component's volumes
 MUST match on this label.** There is no other stable way to tell one of a component's PVCs
@@ -86,7 +86,7 @@ the guard must exist at all.
 
 ## 5. Quoting a module's shell line is the adapter's job
 
-`backup-command@v1alpha1`'s `command` is "a shell line", with no restriction on which
+`backup-command@v1alpha2`'s `command` is "a shell line", with no restriction on which
 characters it contains. An engine that wraps it in its own shell invocation (k8up's
 `sh -c '...'`) must escape the line or use an exec form. The contract deliberately carries
 no quote ban: banning one character in the contract only moves the breakage to the next one
@@ -95,7 +95,7 @@ and makes every module pay for one engine's wrapper.
 ## 6. OPM-only input on a passthrough object is a definition field, never a hidden one
 
 Some members carry objects the transformer renders as written, yet the transformer needs one
-fact the object does not hold: `objects@v1alpha1` needs each custom resource's scope
+fact the object does not hold: `objects@v1alpha2` needs each custom resource's scope
 (`Namespaced` or `Cluster`) to decide whether the instance namespace applies. That fact is
 OPM's input, and it must never reach the cluster.
 
@@ -131,11 +131,11 @@ if o.#scope == "Namespaced" if o.metadata.namespace == _|_ {
 
 A refusal that depends on such a field sits in the member's schema, behind guards that hold
 only for a concrete entry, never in the transformer (rule 3). See
-`src/resources/v1alpha1/objects.cue` for the schema side.
+`src/resources/v1alpha2/objects.cue` for the schema side.
 
 ## 7. A field of the shared security context is wired at every scope it renders at
 
-`#SecurityContextSchema` (`resources/v1beta1/container.cue`) is one schema for two
+`#SecurityContextSchema` (`resources/v1beta2/container.cue`) is one schema for two
 scopes: a container's `securityContext`, and the pod-level `securityContext` of the
 `security-context` trait. Adding a field to it is not done until every renderer of each
 scope Kubernetes accepts it at carries it:
@@ -168,5 +168,5 @@ the copy, and it brings a removed account back. A pod template without an identi
 
 The CLI hides values in messages, so a conflict of two strings does not show them, and a
 value that is interpolated inside an `error()` call reads `(not shown)`. Build the message in a
-field of its own and hand that field to `error()` (`#SharedDisk`, measured 2026-12-25 with
+field of its own and hand that field to `error()` (measured 2026-12-25 with
 CLI 1.3.1). Keep the `error()` behind a guard, on a field of the output.

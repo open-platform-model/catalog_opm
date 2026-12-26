@@ -4,8 +4,8 @@ package transformers
 
 import (
 	c "opmodel.dev/core@v1"
-	res "opmodel.dev/catalogs/opm/resources/v1alpha1"
-	tra "opmodel.dev/catalogs/opm/traits/v1alpha1"
+	res "opmodel.dev/catalogs/opm/resources/v1alpha2"
+	tra "opmodel.dev/catalogs/opm/traits/v1alpha2"
 )
 
 /////////////////////////////////////////////////////////////////
@@ -17,7 +17,7 @@ _testTransformerRegistrationComponent: res.#TransformerRegistration & {
 	spec: transformerRegistration: {
 		catalog: "opmodel.dev/catalogs/k8up@v1"
 		version: "1.0.0"
-		provides: ["opmodel.dev/catalogs/opm/traits/backup@v1alpha1"]
+		provides: ["opmodel.dev/catalogs/opm/traits/backup@v1alpha2"]
 	}
 }
 
@@ -57,7 +57,7 @@ _testTransformerRegistrationOutput: {
 	spec: {
 		catalog: "opmodel.dev/catalogs/k8up@v1"
 		version: "1.0.0"
-		provides: ["opmodel.dev/catalogs/opm/traits/backup@v1alpha1"]
+		provides: ["opmodel.dev/catalogs/opm/traits/backup@v1alpha2"]
 		providerRef: {name: "k8up", namespace: "backup-system"}
 	}
 }
@@ -131,7 +131,7 @@ _testPreBoundTraitOutput: (#TransformerRegistrationTransformer.#transform & {
 _testPreBoundTraitOutput: spec: {
 	catalog: "opmodel.dev/catalogs/k8up@v1"
 	version: "1.0.0"
-	provides: ["opmodel.dev/catalogs/opm/traits/backup@v1alpha1"]
+	provides: ["opmodel.dev/catalogs/opm/traits/backup@v1alpha2"]
 }
 
 // requiredResources alone is enough; the resource is synthetic because opm
@@ -201,7 +201,7 @@ _testPreBoundDedupOutput: (#TransformerRegistrationTransformer.#transform & {
 }).output
 
 _testPreBoundDedupOutput: spec: provides: [
-	"opmodel.dev/catalogs/opm/traits/backup@v1alpha1",
+	"opmodel.dev/catalogs/opm/traits/backup@v1alpha2",
 ]
 
 // A catalog-fulfilled requirement is not a claim: the declaring catalog
@@ -253,6 +253,6 @@ _testPreBoundMultiOutput: (#TransformerRegistrationTransformer.#transform & {
 }).output
 
 _testPreBoundMultiOutput: spec: provides: [
-	"opmodel.dev/catalogs/opm/traits/backup-command@v1alpha1",
-	"opmodel.dev/catalogs/opm/traits/backup@v1alpha1",
+	"opmodel.dev/catalogs/opm/traits/backup-command@v1alpha2",
+	"opmodel.dev/catalogs/opm/traits/backup@v1alpha2",
 ]

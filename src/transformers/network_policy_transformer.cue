@@ -3,7 +3,7 @@ package transformers
 import (
 	id "opmodel.dev/catalogs/opm/identity"
 	c "opmodel.dev/core@v1"
-	tr "opmodel.dev/catalogs/opm/traits/v1beta1"
+	tr "opmodel.dev/catalogs/opm/traits/v1beta2"
 )
 
 // WHY: #context.componentLabels is computed by core per (component, transformer)

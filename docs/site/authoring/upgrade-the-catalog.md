@@ -7,6 +7,43 @@ weight: 30
 
 This page lists what a running application can see when its module moves to a newer version of `opmodel.dev/catalogs/opm`. A module moves when it pins the new version. Read the entries of each version that you skip, the oldest first.
 
+## 5.0.0
+
+Catalog 5 is a new major. A module moves to it by changing its import lines, and catalog 4 keeps working beside it on one Platform, so nothing moves until you move it. [Move to catalog 5](/docs/authoring/move-to-catalog-5/) has the steps. This entry is for a module that comes from 4.11.0.
+
+**Upgrade first:** the `opm` CLI to 1.5.0 and the controller to 1.5.0 or newer. An older one can start a moved application on an empty disk and report it as ready.
+
+### A stateful application needs its disk moved once
+
+- **Who:** a stateful workload with a `ReadWriteOnce` `persistentClaim`.
+- **Before:** one claim, `<instance>-<component>-<volume>`, that every copy mounted.
+- **Now:** a claim for each copy, `<volume>-<statefulset>-<n>`, made by Kubernetes from a claim template.
+- **If you do nothing:** the CLI and the controller refuse the new version (`DiskRefused`), and the old one keeps running.
+
+### What else changes for such a workload
+
+- **Copies no longer share a disk.** Each copy starts with its own, empty one. The refusal of several copies on one disk is gone. An application whose copies must share files takes `ReadWriteMany`, or `persistentClaimRef`.
+- **A claim template cannot change:** not the size, the storage class or the list of volumes. See "Change a disk later" on the move page.
+- **The claims are not removed with the application,** also with `--delete-data` or `dataPolicy: Delete`.
+- **The claims have fewer labels:** the component, the instance and the volume, and the selector labels. Component annotations, `managed-by` and the instance UUID are not on them. A backup tool that selects claims finds them by `volume.opmodel.dev/name`, not by a claim name.
+- **A `persistentClaimRef` to such a claim** must name the new claim.
+
+### Every block has a new version
+
+Resources, traits and blueprints are `v1beta2` and `v1alpha2`. A platform provider of `backup` or `backupCommand` must serve the new versions.
+
+### Shorten the name of a StatefulSet on catalog 5
+
+The name limits of 4.11.0 hold, and a volume name can have 63 characters also for a claim template. **A new name of the StatefulSet gives other claims,** so the steps of 4.11.0 are not enough. Before the first install, set `metadata.resourceName` and you are done. For an application that runs:
+
+1. Suspend the controller and set `dataPolicy` to `Keep`, as in step 3 of the move page.
+2. Keep the labels of the StatefulSet, as in step 1 of the move page.
+3. Delete the StatefulSet: `kubectl delete statefulset <name> -n <namespace> --cascade=foreground`.
+4. For every copy and every volume with a claim of its own, do steps 4 to 6 of the move page, with `STS` set to the old name, `OLD` to `<volume>-<statefulset>-<n>` and `NEW` to `<volume>-<new name>-<n>`.
+5. Set `metadata.resourceName` to the new name, apply, set the reclaim policies back, and resume the controller.
+
+The refusal looks only for data that it can find by name and labels. It is no proof that every claim is moved: count them.
+
 ## 4.11.0
 
 An application that renders today and that a cluster takes renders the same bytes. A render that a cluster would refuse now stops earlier and names the reason. The one exception is a StatefulSet of 55 characters or more, see below.
@@ -28,7 +65,7 @@ The name of a workload is `<instance>-<component>`, or `metadata.resourceName` o
 
 **Who can set it.** The author of the module sets it on the component. The user of a module can set it in `instance.cue`: `#module: opmModule & {#components: db: metadata: resourceName: "shop-db"}`. A ModuleInstance in the cluster has no field for it, so there the author must.
 
-`resourceName` renames the workload, the Service that `expose` makes (unless `expose.name` is set), and the routes, the PodDisruptionBudget, the NetworkPolicy and the autoscaler. A new Service name is a new DNS name. Claims, ConfigMaps and Secrets keep their names, because they are named after the instance and the component. A new instance or component name renames them too, and a running application then starts on an empty disk.
+`resourceName` renames the workload, the Service that `expose` makes (unless `expose.name` is set), and the routes, the PodDisruptionBudget, the NetworkPolicy and the autoscaler. A new Service name is a new DNS name. On catalog 4, claims, ConfigMaps and Secrets keep their names, because they are named after the instance and the component. On catalog 5 the claims of a claim template do not, see [5.0.0](#shorten-the-name-of-a-statefulset-on-catalog-5). A new instance or component name renames them too, and a running application then starts on an empty disk.
 
 ### StatefulSet names
 
@@ -39,6 +76,8 @@ A StatefulSet with copies can have 54 characters. Each pod gets a label with the
 - **55 or more** is refused. About 2 of 1000 hashes fit. If such a StatefulSet runs, shorten the name with the steps below. This also works after the Platform moved.
 
 ### Shorten the name of a running StatefulSet
+
+These steps are for catalog 4. On catalog 5 they are not enough, see [5.0.0](#shorten-the-name-of-a-statefulset-on-catalog-5).
 
 **Do not only rename it.** The CLI and the controller apply the new StatefulSet before they remove the old one. Both pods then write to the same disk, and two databases in one folder destroy each other's data.
 

@@ -5,8 +5,8 @@ package transformers
 import (
 	"strings"
 
-	res "opmodel.dev/catalogs/opm/resources/v1beta1"
-	tr "opmodel.dev/catalogs/opm/traits/v1beta1"
+	res "opmodel.dev/catalogs/opm/resources/v1beta2"
+	tr "opmodel.dev/catalogs/opm/traits/v1beta2"
 )
 
 // The longest names that still render. The first longer ones are refusals in

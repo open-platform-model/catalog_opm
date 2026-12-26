@@ -5,8 +5,8 @@ import (
 	"list"
 	k8sappsv1 "opmodel.dev/catalogs/opm/schemas/kubernetes/apps/v1"
 	c "opmodel.dev/core@v1"
-	res "opmodel.dev/catalogs/opm/resources/v1beta1"
-	tr "opmodel.dev/catalogs/opm/traits/v1beta1"
+	res "opmodel.dev/catalogs/opm/resources/v1beta2"
+	tr "opmodel.dev/catalogs/opm/traits/v1beta2"
 )
 
 // StatefulsetTransformer converts stateful workload components to Kubernetes StatefulSets
@@ -132,10 +132,12 @@ import (
 			_initContainers: #component.spec.initContainers
 		}
 
-		_shared: #SharedDisk & {#comp: #component, #name: #context.#componentMetadata.name}
+		// The volumes that become claim templates, one claim for each copy.
+		_ownDisks: (#OwnDisks & {#comp: #component}).out
 
 		// A StatefulSet without pods needs no room for their labels, see #FitName.
-		_nameLimit: [if _shared.copies > 0 {54}, 63][0]
+		// With an autoscaler the count here stays at its default of 1.
+		_nameLimit: [if _scalingCount > 0 {54}, 63][0]
 
 		// Build StatefulSet resource
 		output: k8sappsv1.#StatefulSet & {
@@ -165,12 +167,8 @@ import (
 					if #component.spec.expose != _|_ {(#ServiceName & {#comp: #component}).out},
 					#component.#names.dns.short,
 				][0]
-				// One claim cannot serve several writers; see #SharedDisk.
-				if len(_shared.volumes) == 0 if !_hasAuto {
+				if !_hasAuto {
 					replicas: _scalingCount
-				}
-				if len(_shared.volumes) > 0 {
-					replicas: error(_shared.message)
 				}
 				selector: matchLabels: #context.componentLabels
 				template: {
@@ -217,9 +215,15 @@ import (
 							imagePullSecrets: #component.spec.imagePullSecrets
 						}
 
-						// Volumes: convert OPM volume specs to Kubernetes volume specs
+						// Volumes: convert OPM volume specs to Kubernetes volume specs.
+						// A volume with a claim template is not listed here: the
+						// StatefulSet controller adds it to each pod.
 						if #component.spec.volumes != _|_ {
-							volumes: (#ToK8sVolumes & {"in": #component.spec.volumes, #instancePrefix: "\(#context.#moduleInstanceMetadata.name)-\(#context.#componentMetadata.name)"}).out
+							let _all = (#ToK8sVolumes & {"in": #component.spec.volumes, #instancePrefix: "\(#context.#moduleInstanceMetadata.name)-\(#context.#componentMetadata.name)"}).out
+							let _pod = [for v in _all if _ownDisks[v.name] == _|_ {v}]
+							if len(_pod) > 0 || len(_ownDisks) == 0 {
+								volumes: _pod
+							}
 						}
 
 						// Graceful shutdown: pod-level termination grace period
@@ -227,6 +231,33 @@ import (
 							terminationGracePeriodSeconds: #component.spec.gracefulShutdown.terminationGracePeriodSeconds
 						}
 					}
+				}
+
+				// WHY these labels and no others: Kubernetes refuses every later
+				// change of a claim template. So no module or catalog version, no
+				// managed-by (the cli and the controller differ), no instance UUID
+				// (it moves with the module path) and no annotation. No retention
+				// policy either: the Kubernetes default keeps the claims. The order
+				// is by key: Kubernetes compares the list in order.
+				if len(_ownDisks) > 0 {
+					volumeClaimTemplates: [for key in list.SortStrings([for k, _ in _ownDisks {k}]) let claim = _ownDisks[key] {
+						metadata: {
+							// The key, as the mounts and the pod volumes are named.
+							name: key
+							labels: {
+								"app.kubernetes.io/name":           #context.#componentMetadata.name
+								"module-instance.opmodel.dev/name": #context.#moduleInstanceMetadata.name
+								"volume.opmodel.dev/name":          key
+							}
+						}
+						spec: {
+							accessModes: [claim.accessMode]
+							resources: requests: storage: claim.size
+							if claim.storageClass != _|_ {
+								storageClassName: claim.storageClass
+							}
+						}
+					}]
 				}
 
 				if _updateStrategy != null {

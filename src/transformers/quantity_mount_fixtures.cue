@@ -6,10 +6,10 @@ import (
 	"encoding/json"
 	"strings"
 
-	bp "opmodel.dev/catalogs/opm/blueprints/v1beta1"
+	bp "opmodel.dev/catalogs/opm/blueprints/v1beta2"
 	schemas "opmodel.dev/catalogs/opm/schemas"
-	res "opmodel.dev/catalogs/opm/resources/v1beta1"
-	tr "opmodel.dev/catalogs/opm/traits/v1beta1"
+	res "opmodel.dev/catalogs/opm/resources/v1beta2"
+	tr "opmodel.dev/catalogs/opm/traits/v1beta2"
 )
 
 // The quantity forms of Kubernetes.

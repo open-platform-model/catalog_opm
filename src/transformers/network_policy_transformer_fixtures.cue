@@ -3,7 +3,7 @@
 package transformers
 
 import (
-	tr "opmodel.dev/catalogs/opm/traits/v1beta1"
+	tr "opmodel.dev/catalogs/opm/traits/v1beta2"
 )
 
 /////////////////////////////////////////////////////////////////

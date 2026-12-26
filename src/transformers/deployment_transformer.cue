@@ -5,8 +5,8 @@ import (
 	"list"
 	k8sappsv1 "opmodel.dev/catalogs/opm/schemas/kubernetes/apps/v1"
 	c "opmodel.dev/core@v1"
-	res "opmodel.dev/catalogs/opm/resources/v1beta1"
-	tr "opmodel.dev/catalogs/opm/traits/v1beta1"
+	res "opmodel.dev/catalogs/opm/resources/v1beta2"
+	tr "opmodel.dev/catalogs/opm/traits/v1beta2"
 )
 
 // DeploymentTransformer converts stateless workload components to Kubernetes Deployments

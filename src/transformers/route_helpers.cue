@@ -34,7 +34,7 @@ import (
 	}
 }
 
-// WHY: the four route schemas are open, and a published v1beta1 contract may
+// WHY: the four route schemas are open, and a published v1beta2 contract may
 // not be closed (the compat gate of a publish refuses it). So the transformer
 // refuses what it does not render, and a misspelt field cannot widen a route:
 // without this, `hostname` for `hostnames` answered for every host.

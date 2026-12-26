@@ -3,7 +3,7 @@
 package transformers
 
 import (
-	res "opmodel.dev/catalogs/opm/resources/v1beta1"
+	res "opmodel.dev/catalogs/opm/resources/v1beta2"
 )
 
 // The security context of a container is its own plus what the pod level has on

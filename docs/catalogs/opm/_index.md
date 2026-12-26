@@ -43,7 +43,7 @@ Worked against the vocabulary the publish gate itself prints:
 | Narrow `replicas: int` to `replicas: int & <=10` | Refused: `domain narrowed`. |
 | Add an option to a disjunction | Legal, additive in the other direction. |
 
-**The escape hatch is a new `apiVersion`.** A breaking reshape ships *alongside* the old contract at `v1beta2`, a new key with no history, which passes trivially. It does not replace the old one; modules matching the old key keep matching it.
+**The escape hatch is a new `apiVersion`.** A breaking reshape ships *alongside* the old contract at `v1beta3`, a new key with no history, which passes trivially. It does not replace the old one; modules matching the old key keep matching it.
 
 **Catalog 4 has no such hatch.** Catalog 5 uses `v1beta2` and `v1alpha2`, and a contract key carries no catalog major, so a 4.x release that took one of them would stop every render on a Platform that holds both majors. Catalog 4 keeps every member at `v1beta1` or `v1alpha1`.
 

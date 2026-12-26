@@ -3,7 +3,7 @@
 package transformers
 
 import (
-	res "opmodel.dev/catalogs/opm/resources/v1beta1"
+	res "opmodel.dev/catalogs/opm/resources/v1beta2"
 )
 
 // Non-immutable secret: K8s name = {prefix}-{secret.name}, no hash suffix.

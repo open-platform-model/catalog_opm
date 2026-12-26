@@ -4,7 +4,7 @@ version: "3"
 silent: true
 
 vars:
-  # The one CUE module this repo publishes: opmodel.dev/catalogs/opm@v4. The
+  # The one CUE module this repo publishes: opmodel.dev/catalogs/opm@v5. The
   # directory is src; the release-please component and tag prefix stay opm.
   MODULE_DIR: src
   # The Kubernetes release the cue.dev/x/k8s.io pin in src/cue.mod/module.cue

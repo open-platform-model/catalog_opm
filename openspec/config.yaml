@@ -19,7 +19,7 @@ context: |
   ## Core Principles (First-Party Catalog)
 
   This repo defines and publishes the first-party OPM catalog, one CUE module rooted at `src/`
-  (`opmodel.dev/catalogs/opm@v4`, the abstraction catalog). It is typed entirely against
+  (`opmodel.dev/catalogs/opm@v5`, the abstraction catalog). It is typed entirely against
   `opmodel.dev/core@v1` and instantiates its constructs (`#Resource`, `#Trait`, `#Blueprint`,
   `#ComponentTransformer`); it defines no new core constructs. Platforms subscribe to it and
   modules demand contracts from it, always as a published dependency, never by filesystem path.
@@ -78,7 +78,7 @@ context: |
     directory is `src`; the module path, the release-please component and the tag prefix are
     `opm` (release-please package path `src`, component `opm`, tags `opm-vX.Y.Z`). Never add a
     second module beside it; a Kubernetes object no abstraction models goes through
-    `objects@v1alpha1`.
+    `objects@v1alpha2`.
   - Contract members file under `src/<kind>/<apiVersion>/` with the package clause equal to
     the version segment (enhancement 0010, "Contract kinds file under a version segment (`<kind>/<apiVersion>/`) derived from the key"). Transformers file flat under
     `src/transformers/`. The segment never enters the fqn; the catalog's key space is flat.
@@ -93,7 +93,7 @@ context: |
   - Defer speculative fields, extension points and open structs until a module actually requires
     one.
   - A member that exists so that something *could* be expressed, with no module expressing it, is
-    surface without a consumer; leave it out. Experimental candidates go to `v1alpha1`, where alpha
+    surface without a consumer; leave it out. Experimental candidates go to `v1alpha2`, where alpha
     promises nothing (enhancement 0010, "Contract API versions follow the Kubernetes ladder, and the promise is keyed to the level").
 
   ### VI. Mergeable Sections (Iterative & Incremental Delivery)
